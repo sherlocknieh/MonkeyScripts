@@ -1,4 +1,5 @@
 {
+  "name": "nsfw-tools",
   "type": "module",
   "scripts": {
     "dev": "vite",

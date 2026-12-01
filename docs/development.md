@@ -18,7 +18,7 @@ npm run dev
 严格 CSP 的站点会拦掉 localhost 注入，这时把 userscript-dev 技能里的 `dev-kit.mjs` 拷到 `.dev/`，用它拉取构建产物再注入：
 
 ```shell
-node .dev/dev-kit.mjs --bundle .dev/build/pornhub-tool.user.js --build "vite build --watch --outDir .dev/build"
+node .dev/dev-kit.mjs --bundle .dev/build/nsfw-tools.user.js --build "vite build --watch --outDir .dev/build"
 ```
 
 `dev-kit.mjs` 是按需拷贝的调试工具，不属于本仓库源码；调试产物写进 `.dev/build/`（已在 `.gitignore` 里），不覆盖要提交的 `dist/`。
@@ -31,7 +31,7 @@ node .dev/dev-kit.mjs --bundle .dev/build/pornhub-tool.user.js --build "vite bui
 - `npm run release "feat: …"`：升版本 → 构建 → commit → tag → push；`npm run release "feat: …" -- --no-push` 只做本地提交与标签（`--` 让 npm 把参数透传给脚本），`--dry-run` 只预览版本号
 - `npm run build`：只构建，不改版本号
 
-源码、版本号与 `dist/pornhub-tools.user.js` 永远在同一个提交里。
+源码、版本号与 `dist/nsfw-tools.user.js` 永远在同一个提交里。
 
 ## 相关文档
 

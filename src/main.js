@@ -20,7 +20,7 @@ function dispose() {
         try {
             cleanup();
         } catch (error) {
-            console.warn('[PornhubTools] 清理失败', error);
+            console.warn('[NSFW Tools] 清理失败', error);
         }
     }
     ElementTracker.disposeInstance();

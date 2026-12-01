@@ -8,11 +8,11 @@ export default defineConfig({
   plugins: [
     monkey({
       entry: 'src/main.js',
-      build: { fileName: 'pornhub-tools.user.js' },
+      build: { fileName: 'nsfw-tools.user.js' },
       userscript: {
-        name: 'PornhubTools',
+        name: 'NSFW Tools',
         namespace: 'https://github.com/sherlocknieh/',
-        version: '2026.12.01.1806',
+        version: '2026.12.01.1808',
         description: '增强一些XX网站的浏览体验',
         icon: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON_SVG),
         match: MATCH_PATTERNS,

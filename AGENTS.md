@@ -1,6 +1,6 @@
-# PornHubTools
+# NSFW Tools
 
-Vite 构建的浏览器用户脚本（原生 ES modules，无框架），增强 PornHub、GreasyFork、Tekjam 等站点；产物 `dist/pornhub-tools.user.js`。
+Vite 构建的浏览器用户脚本（原生 ES modules，无框架），增强 PornHub、GreasyFork、Tekjam、Imagefree 等站点；产物 `dist/nsfw-tools.user.js`。
 
 ## 文档地图
 

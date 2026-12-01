@@ -1,4 +1,4 @@
-# PornHubTool
+# NSFW Tools
 
 增强 PornHub 网站体验的油猴脚本。
 
@@ -14,7 +14,7 @@
 
 - Greasyfork 和 Sleazyfork 页面互链
 
-安装地址: https://github.com/sherlocknieh/PornHubTool/raw/main/dist/pornhub-tools.user.js
+安装地址: https://github.com/sherlocknieh/NSFW/raw/main/dist/nsfw-tools.user.js
 
 ## 开发
 

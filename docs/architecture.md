@@ -27,7 +27,7 @@
 - `src/handlers/imagefree.js`：imagefree 生成器增强；提示词框随内容长高（82–320px，超出框内滚动），生成结果预览框按图片原生比例撑开并完整显示图片。
 - `src/handlers/photoGrid.js`：通用图库窄屏多列（≤767px 两列）；不登记站点或容器 id，只在整页按结构特征识别图库（容器或子项被砌砖脚本写了内联定位，且子项成片是图片链接），命中后由共享样式统一覆盖。窄屏布局由脚本接管：每张图仅在插入时算一次位置（`--pg-x/--pg-y`），新格子放进当前较矮的一列，已有格子不复排；高度按站点的 `--ratio` 或图片固有比例提前占位（兜底 2:3）；桌面交回站点自己的砌砖脚本。
 - `vite.config.js`：userscript 元数据、匹配域名与构建产物配置；`match` 引用 `src/core/sites.js`。
-- `dist/pornhub-tools.user.js`：构建产物，由构建脚本生成。
+- `dist/nsfw-tools.user.js`：构建产物，由构建脚本生成。
 - `.dev/`：开发构建相关代码。
   - `bump-and-build.mjs`：升版本 + 构建，提交前钩子调用。
   - `release.mjs`：发布（升版本 → 构建 → commit → tag → push）。
@@ -57,4 +57,4 @@
 
 - `vite.config.js` 的 `userscript.version` 由 `.dev/bump-and-build.mjs` 按本地时间写入，格式 `YYYY.MM.DD.HHmm`。
 - `npm run build` 只构建；`npm run release "<msg>"` 升版本、构建、commit、tag、push。
-- 源码、版本号与 `dist/pornhub-tools.user.js` 始终在同一个提交里。
+- 源码、版本号与 `dist/nsfw-tools.user.js` 始终在同一个提交里。

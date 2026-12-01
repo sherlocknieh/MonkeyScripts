@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PornhubTools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.11.25.1714
+// @version      2026.12.01.1806
 // @description  增强一些XX网站的浏览体验
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.75%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2232%22%20y%3D%2232%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20font-size%3D%2232%22%20fill%3D%22%23fff%22%3EPH%3C%2Ftext%3E%0A%3C%2Fsvg%3E
 // @match        https://greasyfork.org/*
@@ -16,6 +16,7 @@
 // @match        https://*.hotnakedwomen.com/*
 // @match        https://*.hdpornpictures.com/*
 // @match        https://*.pornpics.com/*
+// @match        https://*.imagefree.org/*
 // @grant        none
 // ==/UserScript==
 
@@ -404,6 +405,81 @@
 		(document.head || document.documentElement).appendChild(style);
 		return () => style.remove();
 	}
+	var PROMPT_SELECTOR = "#prompt";
+	var PREVIEW_SELECTOR = "#preview-container";
+	var IMAGE_SELECTOR = "#generated-image";
+	var PROMPT_MIN_HEIGHT = 82;
+	var PROMPT_MAX_HEIGHT = 320;
+	var promptCleanups = new Map();
+	var imageCleanups = new Map();
+	function resizePrompt(el) {
+		el.style.height = "auto";
+		const border = el.offsetHeight - el.clientHeight;
+		const contentHeight = el.scrollHeight + border;
+		el.style.height = `${Math.max(PROMPT_MIN_HEIGHT, Math.min(contentHeight, PROMPT_MAX_HEIGHT))}px`;
+		el.style.minHeight = `${PROMPT_MIN_HEIGHT}px`;
+		el.style.maxHeight = `${PROMPT_MAX_HEIGHT}px`;
+		el.style.overflowY = contentHeight > PROMPT_MAX_HEIGHT ? "auto" : "hidden";
+	}
+	function bindPrompt(el) {
+		if (promptCleanups.has(el)) return;
+		const original = {
+			height: el.style.height,
+			minHeight: el.style.minHeight,
+			maxHeight: el.style.maxHeight,
+			overflowY: el.style.overflowY
+		};
+		const onInput = () => resizePrompt(el);
+		el.addEventListener("input", onInput);
+		el.addEventListener("change", onInput);
+		resizePrompt(el);
+		promptCleanups.set(el, () => {
+			el.removeEventListener("input", onInput);
+			el.removeEventListener("change", onInput);
+			el.style.height = original.height;
+			el.style.minHeight = original.minHeight;
+			el.style.maxHeight = original.maxHeight;
+			el.style.overflowY = original.overflowY;
+		});
+	}
+	function bindImage(image) {
+		if (imageCleanups.has(image)) return;
+		const container = image.closest(PREVIEW_SELECTOR);
+		if (!container) return;
+		const original = {
+			aspectRatio: container.style.aspectRatio,
+			objectFit: image.style.objectFit,
+			height: image.style.height
+		};
+		const apply = () => {
+			if (!image.naturalWidth || !image.naturalHeight) return;
+			container.style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
+			image.style.objectFit = "contain";
+			image.style.height = "auto";
+		};
+		image.addEventListener("load", apply);
+		if (image.complete) apply();
+		imageCleanups.set(image, () => {
+			image.removeEventListener("load", apply);
+			if (original.aspectRatio) container.style.aspectRatio = original.aspectRatio;
+			else container.style.removeProperty("aspect-ratio");
+			image.style.objectFit = original.objectFit;
+			image.style.height = original.height;
+		});
+	}
+	function initImagefreeHandler() {
+		const { hostname } = window.location;
+		if (hostname !== "imagefree.org" && !hostname.endsWith(".imagefree.org")) return;
+		const tracker = new ElementTracker();
+		tracker.track(PROMPT_SELECTOR, bindPrompt);
+		tracker.track(IMAGE_SELECTOR, bindImage);
+		return () => {
+			for (const cleanup of promptCleanups.values()) cleanup();
+			promptCleanups.clear();
+			for (const cleanup of imageCleanups.values()) cleanup();
+			imageCleanups.clear();
+		};
+	}
 	var GRID_ATTR = "data-photo-grid";
 	var MIN_ITEMS = 6;
 	var NARROW_QUERY = "(max-width: 767px)";
@@ -691,6 +767,7 @@
 		run(initPornhubHandler);
 		run(initGreasyforkHandler);
 		run(initTekjamHandler);
+		run(initImagefreeHandler);
 		run(initPhotoGridHandler);
 	}
 	var host = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;

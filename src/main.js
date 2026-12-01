@@ -3,6 +3,7 @@ import initVideoHandler from './handlers/video.js';
 import initPornhubHandler from './handlers/pornhub/index.js';
 import initGreasyforkHandler from './handlers/greasyfork.js';
 import initTekjamHandler from './handlers/tekjam.js';
+import initImagefreeHandler from './handlers/imagefree.js';
 import initPhotoGridHandler from './handlers/photoGrid.js';
 
 // handler 各自返回清理函数，这里统一登记；热更新或重复注入时按逆序执行
@@ -34,6 +35,7 @@ function initialize() {
     run(initPornhubHandler);
     run(initGreasyforkHandler);
     run(initTekjamHandler);
+    run(initImagefreeHandler);
     run(initPhotoGridHandler);
 }
 

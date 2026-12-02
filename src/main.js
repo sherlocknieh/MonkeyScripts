@@ -4,7 +4,6 @@ import initPornhubHandler from './handlers/pornhub/index.js';
 import initGreasyforkHandler from './handlers/greasyfork.js';
 import initTekjamHandler from './handlers/tekjam.js';
 import initImagefreeHandler from './handlers/imagefree.js';
-import initSelectionToImagefreeHandler from './handlers/selectionToImagefree.js';
 import initVeniceHandler from './handlers/venice.js';
 import initPhotoGridHandler from './handlers/photoGrid.js';
 
@@ -38,7 +37,6 @@ function initialize() {
     run(initGreasyforkHandler);
     run(initTekjamHandler);
     run(initImagefreeHandler);
-    run(initSelectionToImagefreeHandler);
     run(initVeniceHandler);
     run(initPhotoGridHandler);
 }

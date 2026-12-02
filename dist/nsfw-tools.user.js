@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.02.2111
+// @version      2026.12.02.2113
 // @description  增强一些XX网站的浏览体验
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.75%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2232%22%20y%3D%2232%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20font-size%3D%2232%22%20fill%3D%22%23fff%22%3EPH%3C%2Ftext%3E%0A%3C%2Fsvg%3E
 // @match        https://greasyfork.org/*
@@ -443,7 +443,7 @@
 	var PROMPT_MAX_HEIGHT = 320;
 	var promptCleanups = new Map();
 	var imageCleanups = new Map();
-	var pendingPrompt$1 = "";
+	var pendingPrompt = "";
 	function resizePrompt(el) {
 		el.style.height = "auto";
 		const border = el.offsetHeight - el.clientHeight;
@@ -460,9 +460,9 @@
 		window.history.replaceState(window.history.state, "", url);
 	}
 	function applyPendingPrompt(el) {
-		if (!pendingPrompt$1) return;
-		const text = pendingPrompt$1;
-		pendingPrompt$1 = "";
+		if (!pendingPrompt) return;
+		const text = pendingPrompt;
+		pendingPrompt = "";
 		if (!el.value.trim()) {
 			el.value = text;
 			el.dispatchEvent(new Event("input", { bubbles: true }));
@@ -519,41 +519,17 @@
 	function initImagefreeHandler() {
 		const { hostname } = window.location;
 		if (hostname !== "imagefree.org" && !hostname.endsWith(".imagefree.org")) return;
-		pendingPrompt$1 = readImagefreePrompt();
+		pendingPrompt = readImagefreePrompt();
 		const tracker = new ElementTracker();
 		tracker.track(PROMPT_SELECTOR, bindPrompt);
 		tracker.track(IMAGE_SELECTOR, bindImage);
 		return () => {
-			pendingPrompt$1 = "";
+			pendingPrompt = "";
 			for (const cleanup of promptCleanups.values()) cleanup();
 			promptCleanups.clear();
 			for (const cleanup of imageCleanups.values()) cleanup();
 			imageCleanups.clear();
 		};
-	}
-	var MATCH_PATTERNS = [
-		"https://greasyfork.org/*",
-		"https://sleazyfork.org/*",
-		"https://*.pornhub.com/*",
-		"https://musedam.cc/*",
-		"https://nsfw.xxx/*",
-		"https://rule34.xxx/*",
-		"https://anacams.com/post/*",
-		"https://www.tekjam.com/album/*",
-		"https://*.elitebabes.com/*",
-		"https://*.hotnakedwomen.com/*",
-		"https://*.hdpornpictures.com/*",
-		"https://*.pornpics.com/*",
-		"https://*.imagefree.org/*",
-		"https://venice.ai/*"
-	];
-	function patternToRegExp(pattern) {
-		const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&");
-		return new RegExp(`^${escaped.replace(/\*\\\./g, "(?:[^/]+\\.)?").replace(/\*/g, ".*")}$`);
-	}
-	var PATTERN_REGEXPS = MATCH_PATTERNS.map(patternToRegExp);
-	function isSupportedUrl(url = window.location.href) {
-		return PATTERN_REGEXPS.some((re) => re.test(url));
 	}
 	function openInBackground(url) {
 		if (typeof GM_openInTab === "function") {
@@ -561,103 +537,6 @@
 			return;
 		}
 		window.open(url, "_blank", "noopener,noreferrer");
-	}
-	var BUTTON_ID = "nsfw-imagefree-selection";
-	var MAX_PROMPT_LENGTH$1 = 5e3;
-	var SHOW_DELAY = 180;
-	var button = null;
-	var pendingPrompt = "";
-	var showTimer = null;
-	function hideButton() {
-		clearTimeout(showTimer);
-		showTimer = null;
-		if (button) button.style.display = "none";
-		pendingPrompt = "";
-	}
-	function openImagefree() {
-		if (!pendingPrompt) return;
-		const url = buildImagefreePromptUrl(pendingPrompt);
-		hideButton();
-		openInBackground(url);
-	}
-	function ensureButton() {
-		if (button && button.isConnected) return button;
-		button = document.createElement("button");
-		button.id = BUTTON_ID;
-		button.type = "button";
-		button.textContent = "Imagefree 生成图片";
-		button.title = "用选中的文字打开 Imagefree 生成图片";
-		button.style.all = "initial";
-		Object.assign(button.style, {
-			position: "fixed",
-			zIndex: "2147483647",
-			display: "none",
-			padding: "6px 10px",
-			border: "0",
-			borderRadius: "999px",
-			background: "rgba(0, 0, 0, 0.85)",
-			color: "#fff",
-			font: "12px/1.4 system-ui, sans-serif",
-			whiteSpace: "nowrap",
-			cursor: "pointer",
-			boxShadow: "0 2px 8px rgba(0, 0, 0, 0.35)"
-		});
-		button.addEventListener("mousedown", (event) => event.preventDefault());
-		button.addEventListener("click", openImagefree);
-		document.body.appendChild(button);
-		return button;
-	}
-	function showForSelection() {
-		const selection = window.getSelection();
-		if (!selection || selection.isCollapsed || !selection.rangeCount) {
-			hideButton();
-			return;
-		}
-		const text = selection.toString().trim();
-		if (!text) {
-			hideButton();
-			return;
-		}
-		const rect = selection.getRangeAt(0).getBoundingClientRect();
-		if (!rect.width && !rect.height) {
-			hideButton();
-			return;
-		}
-		pendingPrompt = text.slice(0, MAX_PROMPT_LENGTH$1);
-		const el = ensureButton();
-		el.style.display = "block";
-		const { width, height } = el.getBoundingClientRect();
-		const left = Math.min(Math.max(8, rect.right - width), Math.max(8, window.innerWidth - width - 8));
-		const below = rect.bottom + 8;
-		const top = below + height <= window.innerHeight ? below : rect.top - height - 8;
-		el.style.left = `${left}px`;
-		el.style.top = `${Math.max(8, top)}px`;
-	}
-	function scheduleShow() {
-		clearTimeout(showTimer);
-		showTimer = setTimeout(showForSelection, SHOW_DELAY);
-	}
-	function onMouseDown(event) {
-		if (event.target?.closest?.(`#${BUTTON_ID}`)) return;
-		hideButton();
-	}
-	function initSelectionToImagefreeHandler() {
-		const { hostname } = window.location;
-		if (!isSupportedUrl()) return;
-		if (hostname === "imagefree.org" || hostname.endsWith(".imagefree.org")) return;
-		document.addEventListener("selectionchange", scheduleShow);
-		document.addEventListener("mousedown", onMouseDown, true);
-		window.addEventListener("scroll", hideButton, true);
-		window.addEventListener("resize", hideButton);
-		return () => {
-			document.removeEventListener("selectionchange", scheduleShow);
-			document.removeEventListener("mousedown", onMouseDown, true);
-			window.removeEventListener("scroll", hideButton, true);
-			window.removeEventListener("resize", hideButton);
-			hideButton();
-			button?.remove();
-			button = null;
-		};
 	}
 	var CODEBLOCK_SELECTOR = "div.codeblock";
 	var HEADER_SELECTOR = ".code-block-header";
@@ -1024,7 +903,6 @@
 		run(initGreasyforkHandler);
 		run(initTekjamHandler);
 		run(initImagefreeHandler);
-		run(initSelectionToImagefreeHandler);
 		run(initVeniceHandler);
 		run(initPhotoGridHandler);
 	}

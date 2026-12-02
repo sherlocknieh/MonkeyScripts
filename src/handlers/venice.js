@@ -13,7 +13,7 @@ const ACTIONS_SELECTOR = '.minds-chat-message-actions';
 const MESSAGE_SELECTOR = '.assistant';
 const OPEN_ALL_CLASS = 'nsfw-imagefree-open-all';
 const OPEN_ALL_ICON = '<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M15 3h6v6"></path><path d="M10 14L21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>';
-// 与选区入口一致，避免超长代码把 URL 撑到浏览器上限
+// 与站点分享提示词的上限一致，避免超长代码把 URL 撑到浏览器上限
 const MAX_PROMPT_LENGTH = 5000;
 
 // 代码块/操作栏 -> 清理函数；tracker 可能重复回调，这里保证每个位置只加一次按钮

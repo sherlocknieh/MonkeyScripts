@@ -1,4 +1,4 @@
-// imagefree 生成器的提示词直传：外站入口把选中文字塞进 URL hash，imagefree 页面读取后填进输入框。
+// imagefree 生成器的提示词直传：Venice 代码块入口把代码文本塞进 URL hash，imagefree 页面读取后填进输入框。
 // 用 hash 而不是 query：长提示词不会撞到服务器请求行长度上限，也不会出现在访问日志里。
 export const PROMPT_HASH_KEY = 'nsfw_prompt';
 

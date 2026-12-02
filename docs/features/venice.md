@@ -19,7 +19,3 @@ Venice 回复里的代码块结构是 `div.codeblock > .code-block-header > [rol
 - 图标按钮的 `class` 复制自操作栏第一个按钮，尺寸、hover 与主题跟随站点。
 - 用户消息的操作栏、以及没有代码块的回答不加按钮；`decorateActions` 幂等，tracker 重复回调也只加一个。
 - 无脚本管理器时回退 `window.open`，浏览器可能只放行第一个后台标签。
-
-## 与选区入口的关系
-
-同一页面上仍可用「选中文字 → Imagefree」；代码块按钮解决整段生成好的提示词一键带走，不需要先手动全选。

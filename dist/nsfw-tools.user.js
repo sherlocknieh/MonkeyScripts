@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.02.2154
+// @version      2026.12.02.2330
 // @description  增强一些XX网站的浏览体验
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.75%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2232%22%20y%3D%2232%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20font-size%3D%2232%22%20fill%3D%22%23fff%22%3EPH%3C%2Ftext%3E%0A%3C%2Fsvg%3E
 // @match        https://greasyfork.org/*
@@ -458,11 +458,24 @@
 	var PREVIEW_SELECTOR = "#preview-container";
 	var GENERATE_SELECTOR = "#generate-btn";
 	var IMAGE_SELECTOR = "#generated-image";
+	var LOADING_SELECTOR = "#loading-state";
 	var SCROLL_TARGETS = [PREVIEW_SELECTOR, GENERATE_SELECTOR];
 	var PROMPT_MIN_HEIGHT = 82;
 	var PROMPT_MAX_HEIGHT = 320;
+	var SPINNER_FRAME_COUNT = 8;
+	var SPINNER_INTERVAL = 100;
+	var SUCCESS_ICON = "data:image/svg+xml," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#16a34a\"/><path d=\"M17 33l10 10 20-22\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>");
 	var promptCleanups = new Map();
 	var imageCleanups = new Map();
+	var loadingCleanups = new Map();
+	var progressState = "idle";
+	var spinnerFrames = null;
+	var spinnerFrameIndex = 0;
+	var spinnerTimer = 0;
+	var pendingTimer = 0;
+	var iconLink = null;
+	var iconOriginal = null;
+	var createdIcon = false;
 	var pendingPrompt = "";
 	var pendingScroll = false;
 	var scrollRaf = 0;
@@ -519,6 +532,133 @@
 			el.style.overflowY = original.overflowY;
 		});
 	}
+	function ensureIconLink() {
+		if (iconLink?.isConnected) return iconLink;
+		iconLink = document.querySelector("link[rel~=\"icon\"]");
+		if (iconLink) {
+			createdIcon = false;
+			iconOriginal = {
+				href: iconLink.getAttribute("href"),
+				type: iconLink.getAttribute("type")
+			};
+		} else {
+			iconLink = document.createElement("link");
+			iconLink.rel = "icon";
+			document.head.appendChild(iconLink);
+			createdIcon = true;
+			iconOriginal = null;
+		}
+		return iconLink;
+	}
+	function setTabIcon(url, type) {
+		const link = ensureIconLink();
+		link.href = url;
+		link.type = type;
+	}
+	function restoreTabIcon() {
+		if (!iconLink) return;
+		if (createdIcon) iconLink.remove();
+		else if (iconLink.isConnected) {
+			if (iconOriginal?.href == null) iconLink.removeAttribute("href");
+			else iconLink.setAttribute("href", iconOriginal.href);
+			if (iconOriginal?.type == null) iconLink.removeAttribute("type");
+			else iconLink.setAttribute("type", iconOriginal.type);
+		}
+		iconLink = null;
+		iconOriginal = null;
+		createdIcon = false;
+	}
+	function buildSpinnerFrames() {
+		const size = 64;
+		const canvas = document.createElement("canvas");
+		canvas.width = size;
+		canvas.height = size;
+		const ctx = canvas.getContext("2d");
+		const frames = [];
+		const center = size / 2;
+		for (let i = 0; i < SPINNER_FRAME_COUNT; i++) {
+			ctx.clearRect(0, 0, size, size);
+			ctx.lineWidth = 9;
+			ctx.lineCap = "round";
+			ctx.strokeStyle = "rgba(22, 163, 74, 0.25)";
+			ctx.beginPath();
+			ctx.arc(center, center, 24, 0, Math.PI * 2);
+			ctx.stroke();
+			const start = i / SPINNER_FRAME_COUNT * Math.PI * 2 - Math.PI / 2;
+			ctx.strokeStyle = "#16a34a";
+			ctx.beginPath();
+			ctx.arc(center, center, 24, start, start + Math.PI * 1.25);
+			ctx.stroke();
+			frames.push(canvas.toDataURL("image/png"));
+		}
+		return frames;
+	}
+	function stopSpinner() {
+		clearInterval(spinnerTimer);
+		spinnerTimer = 0;
+	}
+	function showSpinner() {
+		spinnerFrames ||= buildSpinnerFrames();
+		stopSpinner();
+		spinnerFrameIndex = 0;
+		setTabIcon(spinnerFrames[0], "image/png");
+		spinnerTimer = setInterval(() => {
+			spinnerFrameIndex = (spinnerFrameIndex + 1) % spinnerFrames.length;
+			setTabIcon(spinnerFrames[spinnerFrameIndex], "image/png");
+		}, SPINNER_INTERVAL);
+	}
+	function startGenerating() {
+		progressState = "generating";
+		clearTimeout(pendingTimer);
+		pendingTimer = 0;
+		showSpinner();
+	}
+	function markSuccess() {
+		if (progressState === "success") return;
+		progressState = "success";
+		clearTimeout(pendingTimer);
+		pendingTimer = 0;
+		stopSpinner();
+		setTabIcon(SUCCESS_ICON, "image/svg+xml");
+	}
+	function markInterrupted() {
+		progressState = "idle";
+		clearTimeout(pendingTimer);
+		pendingTimer = 0;
+		stopSpinner();
+		restoreTabIcon();
+	}
+	function isLoading(loading) {
+		return getComputedStyle(loading).display !== "none";
+	}
+	function syncProgress(loading) {
+		if (isLoading(loading)) {
+			if (progressState !== "generating") startGenerating();
+			return;
+		}
+		if (progressState !== "generating") return;
+		const image = document.querySelector(IMAGE_SELECTOR);
+		if (!(image && getComputedStyle(image).display !== "none" && image.getAttribute("src"))) {
+			markInterrupted();
+			return;
+		}
+		progressState = "success-pending";
+		if (image.complete && image.naturalWidth) markSuccess();
+		else pendingTimer = setTimeout(markInterrupted, 1e4);
+	}
+	function onGeneratedImageLoad() {
+		if (progressState === "generating" || progressState === "success-pending") markSuccess();
+	}
+	function bindLoading(el) {
+		if (loadingCleanups.has(el)) return;
+		const observer = new MutationObserver(() => syncProgress(el));
+		observer.observe(el, {
+			attributes: true,
+			attributeFilter: ["style", "class"]
+		});
+		syncProgress(el);
+		loadingCleanups.set(el, () => observer.disconnect());
+	}
 	function bindImage(image) {
 		if (imageCleanups.has(image)) return;
 		const container = image.closest(PREVIEW_SELECTOR);
@@ -535,9 +675,11 @@
 			image.style.height = "auto";
 		};
 		image.addEventListener("load", apply);
+		image.addEventListener("load", onGeneratedImageLoad);
 		if (image.complete) apply();
 		imageCleanups.set(image, () => {
 			image.removeEventListener("load", apply);
+			image.removeEventListener("load", onGeneratedImageLoad);
 			if (original.aspectRatio) container.style.aspectRatio = original.aspectRatio;
 			else container.style.removeProperty("aspect-ratio");
 			image.style.objectFit = original.objectFit;
@@ -554,6 +696,7 @@
 			if (pendingScroll) scrollToTarget();
 		});
 		tracker.track(IMAGE_SELECTOR, bindImage);
+		tracker.track(LOADING_SELECTOR, bindLoading);
 		return () => {
 			pendingPrompt = "";
 			pendingScroll = false;
@@ -562,6 +705,14 @@
 			promptCleanups.clear();
 			for (const cleanup of imageCleanups.values()) cleanup();
 			imageCleanups.clear();
+			for (const cleanup of loadingCleanups.values()) cleanup();
+			loadingCleanups.clear();
+			clearTimeout(pendingTimer);
+			pendingTimer = 0;
+			stopSpinner();
+			restoreTabIcon();
+			progressState = "idle";
+			spinnerFrames = null;
 		};
 	}
 	function openInBackground(url) {

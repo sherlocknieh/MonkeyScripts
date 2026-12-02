@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.02.2109
+// @version      2026.12.02.2111
 // @description  增强一些XX网站的浏览体验
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.75%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2232%22%20y%3D%2232%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20font-size%3D%2232%22%20fill%3D%22%23fff%22%3EPH%3C%2Ftext%3E%0A%3C%2Fsvg%3E
 // @match        https://greasyfork.org/*
@@ -663,6 +663,10 @@
 	var HEADER_SELECTOR = ".code-block-header";
 	var CODE_SELECTOR = "pre code";
 	var BUTTON_CLASS = "nsfw-imagefree-codeblock";
+	var ACTIONS_SELECTOR = ".minds-chat-message-actions";
+	var MESSAGE_SELECTOR = ".assistant";
+	var OPEN_ALL_CLASS = "nsfw-imagefree-open-all";
+	var OPEN_ALL_ICON = "<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M15 3h6v6\"></path><path d=\"M10 14L21 3\"></path><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"></path></svg>";
 	var MAX_PROMPT_LENGTH = 5e3;
 	var cleanups = new Map();
 	function readCode(block) {
@@ -692,12 +696,41 @@
 			button.remove();
 		});
 	}
+	function openAllCodeblocks(group) {
+		const message = group.closest(MESSAGE_SELECTOR);
+		if (!message) return;
+		for (const block of message.querySelectorAll(CODEBLOCK_SELECTOR)) {
+			const prompt = readCode(block);
+			if (prompt) openInBackground(buildImagefreePromptUrl(prompt));
+		}
+	}
+	function decorateActions(group) {
+		if (!group || cleanups.has(group)) return;
+		if (!group.closest(MESSAGE_SELECTOR)) return;
+		if (group.querySelector(`.${OPEN_ALL_CLASS}`)) return;
+		const sample = group.querySelector("button");
+		const button = document.createElement("button");
+		button.type = "button";
+		if (sample) button.className = sample.className;
+		button.classList.add(OPEN_ALL_CLASS);
+		button.setAttribute("aria-label", "在 Imagefree 中打开本回答的所有代码");
+		button.title = "在后台打开本回答每个代码块对应的 Imagefree";
+		button.innerHTML = OPEN_ALL_ICON;
+		const onClick = () => openAllCodeblocks(group);
+		button.addEventListener("click", onClick);
+		group.appendChild(button);
+		cleanups.set(group, () => {
+			button.removeEventListener("click", onClick);
+			button.remove();
+		});
+	}
 	function initVeniceHandler() {
 		const { hostname } = window.location;
 		if (hostname !== "venice.ai" && !hostname.endsWith(".venice.ai")) return;
 		const tracker = new ElementTracker();
 		tracker.track(CODEBLOCK_SELECTOR, decorate);
 		tracker.track(HEADER_SELECTOR, (header) => decorate(header.closest(CODEBLOCK_SELECTOR)));
+		tracker.track(ACTIONS_SELECTOR, decorateActions);
 		return () => {
 			for (const cleanup of cleanups.values()) cleanup();
 			cleanups.clear();

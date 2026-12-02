@@ -15,6 +15,7 @@ export const MATCH_PATTERNS = [
     'https://*.hdpornpictures.com/*',
     'https://*.pornpics.com/*',
     'https://*.imagefree.org/*',
+    'https://venice.ai/*',
 ];
 
 // @match 语法：* 匹配任意字符；`*.` 前缀表示域名及其子域；其余字符按字面量处理。

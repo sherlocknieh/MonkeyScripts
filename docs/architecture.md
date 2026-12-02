@@ -49,6 +49,7 @@
 | Anacams 帖子页 | `anacams.com/post/*` |
 | Tekjam 相册页 | `www.tekjam.com/album/*` |
 | Imagefree | `imagefree.org` 及子域 |
+| Venice | `venice.ai` |
 | Elite Babes / Hot Naked Women / HD Porn Pictures / PornPics 及子域 | 对应域名 |
 
 新增站点只改 `MATCH_PATTERNS`，元数据与运行时判断会同时生效。

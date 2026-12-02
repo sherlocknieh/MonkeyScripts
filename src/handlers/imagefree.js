@@ -1,5 +1,5 @@
 import ElementTracker from '../core/ElementTracker.js';
-import { PROMPT_HASH_KEY, readImagefreePrompt } from '../core/imagefreePrompt.js';
+import { readImagefreePrompt } from '../core/imagefreePrompt.js';
 
 // imagefree 的生成器把提示词框锁成固定高度、预览框锁成 1:1：
 // 长提示词只能在框内滚动，非方形图片被 object-cover 裁掉边缘。
@@ -32,13 +32,6 @@ function resizePrompt(el) {
     el.style.overflowY = contentHeight > PROMPT_MAX_HEIGHT ? 'auto' : 'hidden';
 }
 
-function clearPromptHash() {
-    if (!window.location.hash.startsWith(`#${PROMPT_HASH_KEY}=`)) return;
-    const url = new URL(window.location.href);
-    url.hash = '';
-    window.history.replaceState(window.history.state, '', url);
-}
-
 function scrollToGenerate() {
     const button = document.querySelector(GENERATE_SELECTOR);
     if (!button) return;
@@ -53,12 +46,11 @@ function applyPendingPrompt(el) {
     if (!pendingPrompt) return;
     const text = pendingPrompt;
     pendingPrompt = '';
-    // 站点已从分享链接回填提示词时不覆盖；清掉 hash，刷新时不再重复填
+    // 站点已从分享链接回填提示词时不覆盖；hash 保留在地址栏，刷新时还能再次带入
     if (!el.value.trim()) {
         el.value = text;
         el.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    clearPromptHash();
     // 带提示词打开时直接落到生成按钮，省去手动下滑
     pendingScrollToGenerate = true;
     scrollToGenerate();

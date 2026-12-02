@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.02.2341
+// @version      2026.12.02.2345
 // @description  增强一些XX网站的浏览体验
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.75%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2232%22%20y%3D%2232%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20font-size%3D%2232%22%20fill%3D%22%23fff%22%3EPH%3C%2Ftext%3E%0A%3C%2Fsvg%3E
 // @match        https://greasyfork.org/*
@@ -465,7 +465,7 @@
 	function iconSvg(content) {
 		return "data:image/svg+xml," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">" + content + "</svg>");
 	}
-	var GENERATING_ICON = iconSvg("<circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#16a34a\"/><rect x=\"18\" y=\"14\" width=\"28\" height=\"5\" rx=\"2.5\" fill=\"#fff\"/><rect x=\"18\" y=\"45\" width=\"28\" height=\"5\" rx=\"2.5\" fill=\"#fff\"/><path d=\"M21 19h22L32 32z\" fill=\"#fff\"/><path d=\"M21 45h22L32 32z\" fill=\"#fff\"/>");
+	var GENERATING_ICON = iconSvg("<defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"64\" y2=\"64\"><stop offset=\"0\" stop-color=\"#60a5fa\"/><stop offset=\"1\" stop-color=\"#4f46e5\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"url(#g)\"/><circle cx=\"32\" cy=\"32\" r=\"18\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\"/><path d=\"M32 21v12l8 5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>");
 	var SUCCESS_ICON = iconSvg("<circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#16a34a\"/><path d=\"M17 33l10 10 20-22\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>");
 	var FAIL_ICON = iconSvg("<circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#facc15\"/><path d=\"M32 14v22\" stroke=\"#1f2937\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"48\" r=\"4\" fill=\"#1f2937\"/>");
 	var promptCleanups = new Map();

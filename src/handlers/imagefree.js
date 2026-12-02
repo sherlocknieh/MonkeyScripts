@@ -16,19 +16,22 @@ const PROMPT_MAX_HEIGHT = 320;
 
 // 标签栏进度：站点用 #loading-state 的 display 表示生成中，结果图加载完成表示成功。
 // 生成失败/超时时 loading 被隐藏但图片仍隐藏，因此把「结束」和「成功」分开判断。
-// 状态只用静态图标：生成中沙漏、成功对勾、失败红色警告，避免标签栏持续动画。
+// 状态只用静态图标：生成中蓝色时钟、成功绿色对勾、失败黄色圆形感叹号，避免标签栏持续动画。
 function iconSvg(content) {
     return 'data:image/svg+xml,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + content + '</svg>',
     );
 }
 
+// 生成中用蓝色时钟，与站点绿色的成功/生成按钮区分开
 const GENERATING_ICON = iconSvg(
-    '<circle cx="32" cy="32" r="32" fill="#16a34a"/>'
-    + '<rect x="18" y="14" width="28" height="5" rx="2.5" fill="#fff"/>'
-    + '<rect x="18" y="45" width="28" height="5" rx="2.5" fill="#fff"/>'
-    + '<path d="M21 19h22L32 32z" fill="#fff"/>'
-    + '<path d="M21 45h22L32 32z" fill="#fff"/>',
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="64" y2="64">'
+    + '<stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#4f46e5"/>'
+    + '</linearGradient></defs>'
+    + '<circle cx="32" cy="32" r="32" fill="url(#g)"/>'
+    + '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="5"/>'
+    + '<path d="M32 21v12l8 5" fill="none" stroke="#fff" stroke-width="5" '
+    + 'stroke-linecap="round" stroke-linejoin="round"/>',
 );
 
 const SUCCESS_ICON = iconSvg(

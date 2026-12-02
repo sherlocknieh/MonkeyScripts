@@ -38,9 +38,9 @@ const SUCCESS_ICON = iconSvg(
 );
 
 const FAIL_ICON = iconSvg(
-    '<path d="M32 6l30 52H2z" fill="#f59e0b"/>'
-    + '<path d="M32 22v16" stroke="#1f2937" stroke-width="6" stroke-linecap="round"/>'
-    + '<circle cx="32" cy="48" r="3.5" fill="#1f2937"/>',
+    '<circle cx="32" cy="32" r="32" fill="#facc15"/>'
+    + '<path d="M32 14v22" stroke="#1f2937" stroke-width="7" stroke-linecap="round"/>'
+    + '<circle cx="32" cy="48" r="4" fill="#1f2937"/>',
 );
 
 // 元素 -> 它那对监听的清理函数；tracker 的回调可能重复触发，这里保证只绑一次
@@ -179,7 +179,7 @@ function markSuccess() {
     setTabIcon(SUCCESS_ICON, 'image/svg+xml');
 }
 
-// 失败/超时：loading 隐藏但结果图没有出现，换成黄色警告图标并保持到下次生成
+// 失败/超时：loading 隐藏但结果图没有出现，换成黄色圆形感叹号并保持到下次生成
 function markFailed() {
     progressState = 'failed';
     clearTimeout(pendingTimer);

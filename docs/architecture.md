@@ -26,7 +26,7 @@
 - `src/handlers/pornhub/searchSwitch.js`：在 Video/GIF 搜索页之间跳转或添加切换按钮；跳转 GIF 搜索页时把搜索词清理为字母、数字和空格。
 - `src/handlers/greasyfork.js`：在 GreasyFork 与 SleazyFork 页面之间添加互链。
 - `src/handlers/tekjam.js`：在 Tekjam 相册页恢复移动端视图切换控件，并让图片列表使用响应式多列瀑布流（默认 4 列，中等宽度 3 列，窄屏 2 列）；选择 Large photos 时尊重页面的 `data-aview="large"` 状态并恢复单列。
-- `src/handlers/imagefree.js`：imagefree 生成器增强；提示词框随内容长高（82–320px，超出框内滚动），生成结果预览框按图片原生比例撑开并完整显示图片；从外站链接的 `#nsfw_prompt=` 回填提示词；生成中在标签栏显示静态沙漏，成功显示对勾，失败显示黄色警告图标。
+- `src/handlers/imagefree.js`：imagefree 生成器增强；提示词框随内容长高（82–320px，超出框内滚动），生成结果预览框按图片原生比例撑开并完整显示图片；从外站链接的 `#nsfw_prompt=` 回填提示词；生成中在标签栏显示静态沙漏，成功显示对勾，失败显示黄色圆形感叹号。
 - `src/handlers/venice.js`：Venice 回复代码块增强；代码块头部加「Imagefree」按钮（单个代码块），回答操作栏加一键按钮（该回答的全部代码块各开一个后台 imagefree 标签）。
 - `src/handlers/photoGrid.js`：通用图库窄屏多列（≤767px 两列）；不登记站点或容器 id，只在整页按结构特征识别图库（容器或子项被砌砖脚本写了内联定位，且子项成片是图片链接），命中后由共享样式统一覆盖。窄屏布局由脚本接管：每张图仅在插入时算一次位置（`--pg-x/--pg-y`），新格子放进当前较矮的一列，已有格子不复排；高度按站点的 `--ratio` 或图片固有比例提前占位（兜底 2:3）；桌面交回站点自己的砌砖脚本。
 - `vite.config.js`：userscript 元数据、匹配域名与构建产物配置；`match` 引用 `src/core/sites.js`。

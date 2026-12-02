@@ -4,6 +4,7 @@ import { PROMPT_HASH_KEY, readImagefreePrompt } from '../core/imagefreePrompt.js
 // imagefree 的生成器把提示词框锁成固定高度、预览框锁成 1:1：
 // 长提示词只能在框内滚动，非方形图片被 object-cover 裁掉边缘。
 const PROMPT_SELECTOR = '#prompt';
+const GENERATE_SELECTOR = '#generate-btn';
 const PREVIEW_SELECTOR = '#preview-container';
 const IMAGE_SELECTOR = '#generated-image';
 // 站点默认高度 82px；长到上限后不再变高，改为内部滚动，避免生成按钮被推到屏幕外
@@ -15,6 +16,9 @@ const promptCleanups = new Map();
 const imageCleanups = new Map();
 // 从外站链接带进来的提示词；输入框出现后填一次
 let pendingPrompt = '';
+// 填入提示词后把生成按钮滚到视野内；按钮可能比输入框晚出现，先记标记
+let pendingScrollToGenerate = false;
+let scrollRaf = 0;
 
 function resizePrompt(el) {
     // 先归零再量：内容变短时高度才会跟着缩回去
@@ -35,6 +39,16 @@ function clearPromptHash() {
     window.history.replaceState(window.history.state, '', url);
 }
 
+function scrollToGenerate() {
+    const button = document.querySelector(GENERATE_SELECTOR);
+    if (!button) return;
+    pendingScrollToGenerate = false;
+    // 等一帧让输入框长高、验证区布局稳定后再滚，block: center 避免被吸顶栏挡住
+    scrollRaf = requestAnimationFrame(() => {
+        button.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+}
+
 function applyPendingPrompt(el) {
     if (!pendingPrompt) return;
     const text = pendingPrompt;
@@ -45,6 +59,9 @@ function applyPendingPrompt(el) {
         el.dispatchEvent(new Event('input', { bubbles: true }));
     }
     clearPromptHash();
+    // 带提示词打开时直接落到生成按钮，省去手动下滑
+    pendingScrollToGenerate = true;
+    scrollToGenerate();
 }
 
 function bindPrompt(el) {
@@ -111,10 +128,16 @@ export default function initImagefreeHandler() {
     pendingPrompt = readImagefreePrompt();
     const tracker = new ElementTracker();
     tracker.track(PROMPT_SELECTOR, bindPrompt);
+    // 生成按钮若晚于输入框出现（或直接访问时已在页面），在这里补一次滚动
+    tracker.track(GENERATE_SELECTOR, () => {
+        if (pendingScrollToGenerate) scrollToGenerate();
+    });
     tracker.track(IMAGE_SELECTOR, bindImage);
 
     return () => {
         pendingPrompt = '';
+        pendingScrollToGenerate = false;
+        cancelAnimationFrame(scrollRaf);
         for (const cleanup of promptCleanups.values()) cleanup();
         promptCleanups.clear();
         for (const cleanup of imageCleanups.values()) cleanup();

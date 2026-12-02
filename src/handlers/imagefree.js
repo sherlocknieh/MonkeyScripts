@@ -16,14 +16,31 @@ const PROMPT_MAX_HEIGHT = 320;
 
 // 标签栏进度：站点用 #loading-state 的 display 表示生成中，结果图加载完成表示成功。
 // 生成失败/超时时 loading 被隐藏但图片仍隐藏，因此把「结束」和「成功」分开判断。
-const SPINNER_FRAME_COUNT = 8;
-const SPINNER_INTERVAL = 100;
-const SUCCESS_ICON = 'data:image/svg+xml,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-    + '<circle cx="32" cy="32" r="32" fill="#16a34a"/>'
+// 状态只用静态图标：生成中沙漏、成功对勾、失败红色警告，避免标签栏持续动画。
+function iconSvg(content) {
+    return 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + content + '</svg>',
+    );
+}
+
+const GENERATING_ICON = iconSvg(
+    '<circle cx="32" cy="32" r="32" fill="#16a34a"/>'
+    + '<rect x="18" y="14" width="28" height="5" rx="2.5" fill="#fff"/>'
+    + '<rect x="18" y="45" width="28" height="5" rx="2.5" fill="#fff"/>'
+    + '<path d="M21 19h22L32 32z" fill="#fff"/>'
+    + '<path d="M21 45h22L32 32z" fill="#fff"/>',
+);
+
+const SUCCESS_ICON = iconSvg(
+    '<circle cx="32" cy="32" r="32" fill="#16a34a"/>'
     + '<path d="M17 33l10 10 20-22" fill="none" stroke="#fff" stroke-width="7" '
-    + 'stroke-linecap="round" stroke-linejoin="round"/>'
-    + '</svg>',
+    + 'stroke-linecap="round" stroke-linejoin="round"/>',
+);
+
+const FAIL_ICON = iconSvg(
+    '<path d="M32 6l30 52H2z" fill="#f59e0b"/>'
+    + '<path d="M32 22v16" stroke="#1f2937" stroke-width="6" stroke-linecap="round"/>'
+    + '<circle cx="32" cy="48" r="3.5" fill="#1f2937"/>',
 );
 
 // 元素 -> 它那对监听的清理函数；tracker 的回调可能重复触发，这里保证只绑一次
@@ -31,11 +48,8 @@ const promptCleanups = new Map();
 const imageCleanups = new Map();
 const loadingCleanups = new Map();
 
-// idle / generating / success-pending / success；pending 表示生成已结束、结果图还在加载
+// idle / generating / success-pending / success / failed；pending 表示生成已结束、结果图还在加载
 let progressState = 'idle';
-let spinnerFrames = null;
-let spinnerFrameIndex = 0;
-let spinnerTimer = 0;
 let pendingTimer = 0;
 let iconLink = null;
 let iconOriginal = null;
@@ -150,55 +164,11 @@ function restoreTabIcon() {
     createdIcon = false;
 }
 
-// 用 canvas 逐帧画旋转的绿色圆弧，比 GIF 更可控，也不依赖外链资源
-function buildSpinnerFrames() {
-    const size = 64;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    const frames = [];
-    const center = size / 2;
-    for (let i = 0; i < SPINNER_FRAME_COUNT; i++) {
-        ctx.clearRect(0, 0, size, size);
-        ctx.lineWidth = 9;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = 'rgba(22, 163, 74, 0.25)';
-        ctx.beginPath();
-        ctx.arc(center, center, 24, 0, Math.PI * 2);
-        ctx.stroke();
-
-        const start = (i / SPINNER_FRAME_COUNT) * Math.PI * 2 - Math.PI / 2;
-        ctx.strokeStyle = '#16a34a';
-        ctx.beginPath();
-        ctx.arc(center, center, 24, start, start + Math.PI * 1.25);
-        ctx.stroke();
-        frames.push(canvas.toDataURL('image/png'));
-    }
-    return frames;
-}
-
-function stopSpinner() {
-    clearInterval(spinnerTimer);
-    spinnerTimer = 0;
-}
-
-function showSpinner() {
-    spinnerFrames ||= buildSpinnerFrames();
-    stopSpinner();
-    spinnerFrameIndex = 0;
-    setTabIcon(spinnerFrames[0], 'image/png');
-    spinnerTimer = setInterval(() => {
-        spinnerFrameIndex = (spinnerFrameIndex + 1) % spinnerFrames.length;
-        setTabIcon(spinnerFrames[spinnerFrameIndex], 'image/png');
-    }, SPINNER_INTERVAL);
-}
-
 function startGenerating() {
     progressState = 'generating';
     clearTimeout(pendingTimer);
     pendingTimer = 0;
-    showSpinner();
+    setTabIcon(GENERATING_ICON, 'image/svg+xml');
 }
 
 function markSuccess() {
@@ -206,17 +176,15 @@ function markSuccess() {
     progressState = 'success';
     clearTimeout(pendingTimer);
     pendingTimer = 0;
-    stopSpinner();
     setTabIcon(SUCCESS_ICON, 'image/svg+xml');
 }
 
-// 失败/超时：loading 隐藏但结果图没有出现，停掉动画并还原站点图标
-function markInterrupted() {
-    progressState = 'idle';
+// 失败/超时：loading 隐藏但结果图没有出现，换成黄色警告图标并保持到下次生成
+function markFailed() {
+    progressState = 'failed';
     clearTimeout(pendingTimer);
     pendingTimer = 0;
-    stopSpinner();
-    restoreTabIcon();
+    setTabIcon(FAIL_ICON, 'image/svg+xml');
 }
 
 function isLoading(loading) {
@@ -230,20 +198,20 @@ function syncProgress(loading) {
     }
     if (progressState !== 'generating') return;
 
-    // 页面先隐藏 loading 再显示结果图；图片可见说明是在等加载，不是中断
+    // 页面先隐藏 loading 再显示结果图；图片可见说明是在等加载，不是失败
     const image = document.querySelector(IMAGE_SELECTOR);
     const waitingImage = image
         && getComputedStyle(image).display !== 'none'
         && image.getAttribute('src');
     if (!waitingImage) {
-        markInterrupted();
+        markFailed();
         return;
     }
 
     progressState = 'success-pending';
     if (image.complete && image.naturalWidth) markSuccess();
-    // 结果图加载失败或长时间无响应时按中断处理，不能让标签页一直转
-    else pendingTimer = setTimeout(markInterrupted, 10000);
+    // 结果图加载失败或长时间无响应时按失败处理，不能让图标一直停在生成中
+    else pendingTimer = setTimeout(markFailed, 10000);
 }
 
 // 结果图加载完成才是成功；图片元素在 handler 里已经绑定，这里复用同一个 load 事件
@@ -319,9 +287,7 @@ export default function initImagefreeHandler() {
         loadingCleanups.clear();
         clearTimeout(pendingTimer);
         pendingTimer = 0;
-        stopSpinner();
         restoreTabIcon();
         progressState = 'idle';
-        spinnerFrames = null;
     };
 }

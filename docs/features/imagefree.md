@@ -27,9 +27,10 @@
 
 ## 从外站带入提示词
 
-在脚本支持的其它站点（imagefree 自身除外）选中文字，选区右下会浮现「Imagefree 生成图片」按钮，点击后新标签页打开生成器并自动填入这段文字。
+在脚本支持的其它站点（imagefree 自身除外）选中文字，选区右下会浮现「Imagefree 生成图片」按钮，点击后在后台新标签页打开生成器并自动填入这段文字。
 
 - 入口在 `src/handlers/selectionToImagefree.js`：`selectionchange` 停顿 180ms 后按选区矩形定位按钮；点按钮以外的位置、滚动或窗口缩放都会收起。
+- 后台标签用 `GM_openInTab(url, { active: false })`（`@grant GM_openInTab`）；没有脚本管理器环境时退回 `window.open`，此时由浏览器决定是否切到新标签。
 - 选中文字最多带 5000 字（与站点分享提示词的上限一致），编码与链接格式由 `src/core/imagefreePrompt.js` 提供。
 - 提示词放在 hash（`#nsfw_prompt=<base64url>`）而不是 query：不会发给服务器，长文本不受请求行长度限制，也不与站点自己的 `?prompts=<hash>` 分享链接冲突；base64url 比 percent-encoding 短，中文不会把 URL 撑得很大。
 - imagefree 页面读取 hash 后等 `#prompt` 出现再写入，并派发 `input` 让提示词框随内容长高；站点已从分享链接回填时不覆盖；填完用 `history.replaceState` 去掉 hash，刷新不会重复填入。

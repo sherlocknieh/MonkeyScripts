@@ -20,11 +20,21 @@ function hideButton() {
     pendingPrompt = '';
 }
 
+function openInBackground(url) {
+    // GM_openInTab 是唯一能让浏览器把新标签放在后台的接口（grant 见 vite.config.js）；
+    // 没有脚本管理器环境时退回普通新标签
+    if (typeof GM_openInTab === 'function') {
+        GM_openInTab(url, { active: false });
+        return;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 function openImagefree() {
     if (!pendingPrompt) return;
     const url = buildImagefreePromptUrl(pendingPrompt);
     hideButton();
-    window.open(url, '_blank', 'noopener,noreferrer');
+    openInBackground(url);
 }
 
 function ensureButton() {
@@ -99,7 +109,8 @@ function scheduleShow() {
 
 function onMouseDown(event) {
     // 点在按钮上时保留当前选区；点别处就收起按钮
-    if (event.target instanceof Element && event.target.closest(`#${BUTTON_ID}`)) return;
+    // 脚本在用户脚本沙箱里运行时 `instanceof Element` 可能跨 realm 失配，直接判断 closest
+    if (event.target?.closest?.(`#${BUTTON_ID}`)) return;
     hideButton();
 }
 

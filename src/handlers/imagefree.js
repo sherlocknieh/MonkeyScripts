@@ -1,4 +1,5 @@
 import ElementTracker from '../core/ElementTracker.js';
+import { PROMPT_HASH_KEY, readImagefreePrompt } from '../core/imagefreePrompt.js';
 
 // imagefree 的生成器把提示词框锁成固定高度、预览框锁成 1:1：
 // 长提示词只能在框内滚动，非方形图片被 object-cover 裁掉边缘。
@@ -12,6 +13,8 @@ const PROMPT_MAX_HEIGHT = 320;
 // 元素 -> 它那对监听的清理函数；tracker 的回调可能重复触发，这里保证只绑一次
 const promptCleanups = new Map();
 const imageCleanups = new Map();
+// 从外站链接带进来的提示词；输入框出现后填一次
+let pendingPrompt = '';
 
 function resizePrompt(el) {
     // 先归零再量：内容变短时高度才会跟着缩回去
@@ -23,6 +26,25 @@ function resizePrompt(el) {
     el.style.maxHeight = `${PROMPT_MAX_HEIGHT}px`;
     // 没到上限时不留滚动条，超过后框内滚动
     el.style.overflowY = contentHeight > PROMPT_MAX_HEIGHT ? 'auto' : 'hidden';
+}
+
+function clearPromptHash() {
+    if (!window.location.hash.startsWith(`#${PROMPT_HASH_KEY}=`)) return;
+    const url = new URL(window.location.href);
+    url.hash = '';
+    window.history.replaceState(window.history.state, '', url);
+}
+
+function applyPendingPrompt(el) {
+    if (!pendingPrompt) return;
+    const text = pendingPrompt;
+    pendingPrompt = '';
+    // 站点已从分享链接回填提示词时不覆盖；清掉 hash，刷新时不再重复填
+    if (!el.value.trim()) {
+        el.value = text;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    clearPromptHash();
 }
 
 function bindPrompt(el) {
@@ -39,6 +61,7 @@ function bindPrompt(el) {
     el.addEventListener('change', onInput);
     // 从分享链接带提示词进来时页面脚本直接写 value，不触发 input，初始化先量一次
     resizePrompt(el);
+    applyPendingPrompt(el);
 
     promptCleanups.set(el, () => {
         el.removeEventListener('input', onInput);
@@ -85,11 +108,13 @@ export default function initImagefreeHandler() {
     const { hostname } = window.location;
     if (hostname !== 'imagefree.org' && !hostname.endsWith('.imagefree.org')) return;
 
+    pendingPrompt = readImagefreePrompt();
     const tracker = new ElementTracker();
     tracker.track(PROMPT_SELECTOR, bindPrompt);
     tracker.track(IMAGE_SELECTOR, bindImage);
 
     return () => {
+        pendingPrompt = '';
         for (const cleanup of promptCleanups.values()) cleanup();
         promptCleanups.clear();
         for (const cleanup of imageCleanups.values()) cleanup();

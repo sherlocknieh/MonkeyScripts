@@ -29,5 +29,6 @@
 
 Venice 代码块上的「Imagefree」/「一键打开全部代码」按钮会在后台标签打开 `imagefree.org/zh/#nsfw_prompt=<base64url>`（入口见 `docs/features/venice.md`）。本页只负责接收：
 
-- 编码与链接格式由 `src/core/imagefreePrompt.js` 提供；提示词放在 hash 而不是 query，不会发给服务器，长文本不受请求行长度限制，也不与站点自己的 `?prompts=<hash>` 分享链接冲突；base64url 比 percent-encoding 短，中文不会把 URL 撑得很大。
+- 编码与链接格式由 `src/core/imagefreePrompt.js` 提供：hash 值支持 base64url（脚本生成的链接，更短）和纯文本（如 `#nsfw_prompt=你好`，浏览器会把中文/空格 percent-encode）。读取时先按 base64url 解，解不出可读文本再 `decodeURIComponent`；因此形如 `TWFu` 的纯文本会被当作 base64 解成 `Man`。
+- 提示词放在 hash 而不是 query，不会发给服务器，长文本不受请求行长度限制，也不与站点自己的 `?prompts=<hash>` 分享链接冲突；base64url 比 percent-encoding 短，中文不会把 URL 撑得很大。
 - imagefree 页面读取 hash 后等 `#prompt` 出现再写入，并派发 `input` 让提示词框随内容长高；站点已从分享链接回填时不覆盖；填完用 `history.replaceState` 去掉 hash，刷新不会重复填入。

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.02.2113
+// @version      2026.12.02.2125
 // @description  增强一些XX网站的浏览体验
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.75%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2232%22%20y%3D%2232%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20font-size%3D%2232%22%20fill%3D%22%23fff%22%3EPH%3C%2Ftext%3E%0A%3C%2Fsvg%3E
 // @match        https://greasyfork.org/*
@@ -411,6 +411,8 @@
 	var IMAGEFREE_ORIGIN = "https://imagefree.org";
 	var IMAGEFREE_PATH = "/zh/";
 	var PROMPT_HASH_PREFIX = `#${PROMPT_HASH_KEY}=`;
+	var BASE64URL_RE = /^[A-Za-z0-9_-]+$/;
+	var CONTROL_CHAR_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/;
 	function encodeBase64Url(text) {
 		const bytes = new TextEncoder().encode(text);
 		let binary = "";
@@ -426,15 +428,31 @@
 	function buildImagefreePromptUrl(prompt) {
 		return `${IMAGEFREE_ORIGIN}${IMAGEFREE_PATH}${PROMPT_HASH_PREFIX}${encodeBase64Url(prompt)}`;
 	}
+	function tryDecodeBase64Url(value) {
+		try {
+			const text = decodeBase64Url(value);
+			if (text.includes("�") || CONTROL_CHAR_RE.test(text)) return "";
+			return text;
+		} catch {
+			return "";
+		}
+	}
+	function decodePlainText(value) {
+		try {
+			return decodeURIComponent(value);
+		} catch {
+			return value;
+		}
+	}
 	function readImagefreePrompt(hash = window.location.hash) {
 		if (!hash.startsWith(PROMPT_HASH_PREFIX)) return "";
 		const value = hash.slice(PROMPT_HASH_PREFIX.length);
 		if (!value) return "";
-		try {
-			return decodeBase64Url(value);
-		} catch {
-			return "";
+		if (value.length % 4 !== 1 && BASE64URL_RE.test(value)) {
+			const decoded = tryDecodeBase64Url(value);
+			if (decoded) return decoded;
 		}
+		return decodePlainText(value);
 	}
 	var PROMPT_SELECTOR = "#prompt";
 	var PREVIEW_SELECTOR = "#preview-container";

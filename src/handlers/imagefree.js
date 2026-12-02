@@ -4,9 +4,11 @@ import { readImagefreePrompt } from '../core/imagefreePrompt.js';
 // imagefree 的生成器把提示词框锁成固定高度、预览框锁成 1:1：
 // 长提示词只能在框内滚动，非方形图片被 object-cover 裁掉边缘。
 const PROMPT_SELECTOR = '#prompt';
-const GENERATE_SELECTOR = '#generate-btn';
 const PREVIEW_SELECTOR = '#preview-container';
+const GENERATE_SELECTOR = '#generate-btn';
 const IMAGE_SELECTOR = '#generated-image';
+// 填入提示词后滚到这里：优先图片预览区，结构改版缺失时退回生成按钮
+const SCROLL_TARGETS = [PREVIEW_SELECTOR, GENERATE_SELECTOR];
 // 站点默认高度 82px；长到上限后不再变高，改为内部滚动，避免生成按钮被推到屏幕外
 const PROMPT_MIN_HEIGHT = 82;
 const PROMPT_MAX_HEIGHT = 320;
@@ -16,8 +18,8 @@ const promptCleanups = new Map();
 const imageCleanups = new Map();
 // 从外站链接带进来的提示词；输入框出现后填一次
 let pendingPrompt = '';
-// 填入提示词后把生成按钮滚到视野内；按钮可能比输入框晚出现，先记标记
-let pendingScrollToGenerate = false;
+// 填入提示词后把图片区滚到视野内；目标可能比输入框晚出现，先记标记
+let pendingScroll = false;
 let scrollRaf = 0;
 
 function resizePrompt(el) {
@@ -32,13 +34,13 @@ function resizePrompt(el) {
     el.style.overflowY = contentHeight > PROMPT_MAX_HEIGHT ? 'auto' : 'hidden';
 }
 
-function scrollToGenerate() {
-    const button = document.querySelector(GENERATE_SELECTOR);
-    if (!button) return;
-    pendingScrollToGenerate = false;
-    // 等一帧让输入框长高、验证区布局稳定后再滚，block: center 避免被吸顶栏挡住
+function scrollToTarget() {
+    const target = SCROLL_TARGETS.map(selector => document.querySelector(selector)).find(Boolean);
+    if (!target) return;
+    pendingScroll = false;
+    // 等一帧让输入框长高、预览区布局稳定后再滚，block: center 避免被吸顶栏挡住
     scrollRaf = requestAnimationFrame(() => {
-        button.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 }
 
@@ -51,9 +53,9 @@ function applyPendingPrompt(el) {
         el.value = text;
         el.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    // 带提示词打开时直接落到生成按钮，省去手动下滑
-    pendingScrollToGenerate = true;
-    scrollToGenerate();
+    // 带提示词打开时直接落到图片预览区，省去手动下滑
+    pendingScroll = true;
+    scrollToTarget();
 }
 
 function bindPrompt(el) {
@@ -120,15 +122,15 @@ export default function initImagefreeHandler() {
     pendingPrompt = readImagefreePrompt();
     const tracker = new ElementTracker();
     tracker.track(PROMPT_SELECTOR, bindPrompt);
-    // 生成按钮若晚于输入框出现（或直接访问时已在页面），在这里补一次滚动
-    tracker.track(GENERATE_SELECTOR, () => {
-        if (pendingScrollToGenerate) scrollToGenerate();
+    // 预览区/生成按钮若晚于输入框出现，在这里补一次滚动
+    tracker.track(SCROLL_TARGETS.join(','), () => {
+        if (pendingScroll) scrollToTarget();
     });
     tracker.track(IMAGE_SELECTOR, bindImage);
 
     return () => {
         pendingPrompt = '';
-        pendingScrollToGenerate = false;
+        pendingScroll = false;
         cancelAnimationFrame(scrollRaf);
         for (const cleanup of promptCleanups.values()) cleanup();
         promptCleanups.clear();

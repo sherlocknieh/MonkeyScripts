@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.02.2150
+// @version      2026.12.02.2154
 // @description  增强一些XX网站的浏览体验
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.75%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2232%22%20y%3D%2232%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20font-size%3D%2232%22%20fill%3D%22%23fff%22%3EPH%3C%2Ftext%3E%0A%3C%2Fsvg%3E
 // @match        https://greasyfork.org/*
@@ -455,15 +455,16 @@
 		return decodePlainText(value);
 	}
 	var PROMPT_SELECTOR = "#prompt";
-	var GENERATE_SELECTOR = "#generate-btn";
 	var PREVIEW_SELECTOR = "#preview-container";
+	var GENERATE_SELECTOR = "#generate-btn";
 	var IMAGE_SELECTOR = "#generated-image";
+	var SCROLL_TARGETS = [PREVIEW_SELECTOR, GENERATE_SELECTOR];
 	var PROMPT_MIN_HEIGHT = 82;
 	var PROMPT_MAX_HEIGHT = 320;
 	var promptCleanups = new Map();
 	var imageCleanups = new Map();
 	var pendingPrompt = "";
-	var pendingScrollToGenerate = false;
+	var pendingScroll = false;
 	var scrollRaf = 0;
 	function resizePrompt(el) {
 		el.style.height = "auto";
@@ -474,12 +475,12 @@
 		el.style.maxHeight = `${PROMPT_MAX_HEIGHT}px`;
 		el.style.overflowY = contentHeight > PROMPT_MAX_HEIGHT ? "auto" : "hidden";
 	}
-	function scrollToGenerate() {
-		const button = document.querySelector(GENERATE_SELECTOR);
-		if (!button) return;
-		pendingScrollToGenerate = false;
+	function scrollToTarget() {
+		const target = SCROLL_TARGETS.map((selector) => document.querySelector(selector)).find(Boolean);
+		if (!target) return;
+		pendingScroll = false;
 		scrollRaf = requestAnimationFrame(() => {
-			button.scrollIntoView({
+			target.scrollIntoView({
 				behavior: "smooth",
 				block: "center"
 			});
@@ -493,8 +494,8 @@
 			el.value = text;
 			el.dispatchEvent(new Event("input", { bubbles: true }));
 		}
-		pendingScrollToGenerate = true;
-		scrollToGenerate();
+		pendingScroll = true;
+		scrollToTarget();
 	}
 	function bindPrompt(el) {
 		if (promptCleanups.has(el)) return;
@@ -549,13 +550,13 @@
 		pendingPrompt = readImagefreePrompt();
 		const tracker = new ElementTracker();
 		tracker.track(PROMPT_SELECTOR, bindPrompt);
-		tracker.track(GENERATE_SELECTOR, () => {
-			if (pendingScrollToGenerate) scrollToGenerate();
+		tracker.track(SCROLL_TARGETS.join(","), () => {
+			if (pendingScroll) scrollToTarget();
 		});
 		tracker.track(IMAGE_SELECTOR, bindImage);
 		return () => {
 			pendingPrompt = "";
-			pendingScrollToGenerate = false;
+			pendingScroll = false;
 			cancelAnimationFrame(scrollRaf);
 			for (const cleanup of promptCleanups.values()) cleanup();
 			promptCleanups.clear();

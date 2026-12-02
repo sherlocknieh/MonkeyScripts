@@ -1,5 +1,6 @@
 import { isSupportedUrl } from '../core/sites.js';
 import { buildImagefreePromptUrl } from '../core/imagefreePrompt.js';
+import openInBackground from '../core/openInBackground.js';
 
 // 在已支持的站点选中文字后浮现一个按钮，点开 imagefree 生成器并自动带入选中的提示词。
 // imagefree 侧由 imagefree.js 读取 hash 填入 #prompt。
@@ -18,16 +19,6 @@ function hideButton() {
     showTimer = null;
     if (button) button.style.display = 'none';
     pendingPrompt = '';
-}
-
-function openInBackground(url) {
-    // GM_openInTab 是唯一能让浏览器把新标签放在后台的接口（grant 见 vite.config.js）；
-    // 没有脚本管理器环境时退回普通新标签
-    if (typeof GM_openInTab === 'function') {
-        GM_openInTab(url, { active: false });
-        return;
-    }
-    window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 function openImagefree() {

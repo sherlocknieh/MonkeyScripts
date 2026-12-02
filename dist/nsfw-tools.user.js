@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.02.2105
+// @version      2026.12.02.2109
 // @description  增强一些XX网站的浏览体验
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.75%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2232%22%20y%3D%2232%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20font-size%3D%2232%22%20fill%3D%22%23fff%22%3EPH%3C%2Ftext%3E%0A%3C%2Fsvg%3E
 // @match        https://greasyfork.org/*
@@ -555,8 +555,15 @@
 	function isSupportedUrl(url = window.location.href) {
 		return PATTERN_REGEXPS.some((re) => re.test(url));
 	}
+	function openInBackground(url) {
+		if (typeof GM_openInTab === "function") {
+			GM_openInTab(url, { active: false });
+			return;
+		}
+		window.open(url, "_blank", "noopener,noreferrer");
+	}
 	var BUTTON_ID = "nsfw-imagefree-selection";
-	var MAX_PROMPT_LENGTH = 5e3;
+	var MAX_PROMPT_LENGTH$1 = 5e3;
 	var SHOW_DELAY = 180;
 	var button = null;
 	var pendingPrompt = "";
@@ -566,13 +573,6 @@
 		showTimer = null;
 		if (button) button.style.display = "none";
 		pendingPrompt = "";
-	}
-	function openInBackground(url) {
-		if (typeof GM_openInTab === "function") {
-			GM_openInTab(url, { active: false });
-			return;
-		}
-		window.open(url, "_blank", "noopener,noreferrer");
 	}
 	function openImagefree() {
 		if (!pendingPrompt) return;
@@ -623,7 +623,7 @@
 			hideButton();
 			return;
 		}
-		pendingPrompt = text.slice(0, MAX_PROMPT_LENGTH);
+		pendingPrompt = text.slice(0, MAX_PROMPT_LENGTH$1);
 		const el = ensureButton();
 		el.style.display = "block";
 		const { width, height } = el.getBoundingClientRect();
@@ -657,6 +657,50 @@
 			hideButton();
 			button?.remove();
 			button = null;
+		};
+	}
+	var CODEBLOCK_SELECTOR = "div.codeblock";
+	var HEADER_SELECTOR = ".code-block-header";
+	var CODE_SELECTOR = "pre code";
+	var BUTTON_CLASS = "nsfw-imagefree-codeblock";
+	var MAX_PROMPT_LENGTH = 5e3;
+	var cleanups = new Map();
+	function readCode(block) {
+		return (block.querySelector(CODE_SELECTOR) || block.querySelector("pre"))?.textContent?.trim().slice(0, MAX_PROMPT_LENGTH) || "";
+	}
+	function decorate(block) {
+		if (!block || cleanups.has(block)) return;
+		const header = block.querySelector(HEADER_SELECTOR);
+		if (!header) return;
+		const group = header.querySelector("[role=\"group\"]") || header;
+		if (group.querySelector(`.${BUTTON_CLASS}`)) return;
+		const sample = Array.from(group.querySelectorAll("button")).find((btn) => /copy/i.test(btn.textContent)) || group.querySelector("button");
+		const button = document.createElement("button");
+		button.type = "button";
+		if (sample) button.className = sample.className;
+		button.classList.add(BUTTON_CLASS);
+		button.textContent = "Imagefree";
+		button.title = "在后台打开 Imagefree 并填入此代码块";
+		const onClick = () => {
+			const prompt = readCode(block);
+			if (prompt) openInBackground(buildImagefreePromptUrl(prompt));
+		};
+		button.addEventListener("click", onClick);
+		group.appendChild(button);
+		cleanups.set(block, () => {
+			button.removeEventListener("click", onClick);
+			button.remove();
+		});
+	}
+	function initVeniceHandler() {
+		const { hostname } = window.location;
+		if (hostname !== "venice.ai" && !hostname.endsWith(".venice.ai")) return;
+		const tracker = new ElementTracker();
+		tracker.track(CODEBLOCK_SELECTOR, decorate);
+		tracker.track(HEADER_SELECTOR, (header) => decorate(header.closest(CODEBLOCK_SELECTOR)));
+		return () => {
+			for (const cleanup of cleanups.values()) cleanup();
+			cleanups.clear();
 		};
 	}
 	var GRID_ATTR = "data-photo-grid";
@@ -948,6 +992,7 @@
 		run(initTekjamHandler);
 		run(initImagefreeHandler);
 		run(initSelectionToImagefreeHandler);
+		run(initVeniceHandler);
 		run(initPhotoGridHandler);
 	}
 	var host = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;

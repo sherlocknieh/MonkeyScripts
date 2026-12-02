@@ -4,7 +4,7 @@
 
 ## 入口与生命周期
 
-- `src/main.js` 是唯一运行入口，按 `video → pornhub → greasyfork → tekjam → imagefree → selectionToImagefree → photoGrid` 顺序初始化。
+- `src/main.js` 是唯一运行入口，按 `video → pornhub → greasyfork → tekjam → imagefree → selectionToImagefree → venice → photoGrid` 顺序初始化。
 - 每个 handler 的初始化函数返回清理函数，入口把它们登记进 `disposers`，重复注入时按注册逆序执行清理，最后释放 `ElementTracker` 单例。
 - 入口把清理函数挂到 `unsafeWindow.__USERSCRIPT_TEARDOWN__`；脚本管理器重新执行同一份脚本时先调用它，避免观察器、监听器、注入节点和原型包装叠加成多份。
 - `runtime.initialized` 只表示当前是否已初始化，重复调用 `initialize()` 会先 `dispose()` 再重建。
@@ -14,6 +14,7 @@
 - `src/core/ElementTracker.js`：基于 `MutationObserver` 的动态 DOM 跟踪器；单例，所有 handler 共用一条监听；实例只由入口调 `disposeInstance()` 释放。
 - `src/core/sites.js`：`@match` 列表的唯一真源；构建时 `vite.config.js` 直接引用，运行期各 handler 用 `isSupportedUrl()` 判断当前页是否受支持。
 - `src/core/imagefreePrompt.js`：imagefree 提示词直传的 URL 编码/解码；提示词放在 hash 里的 base64url 中，外站入口与 imagefree handler 共用。
+- `src/core/openInBackground.js`：后台新标签打开链接；优先 `GM_openInTab(url, { active: false })`，无脚本管理器环境退回 `window.open`。
 - `src/assets/icon.js`：脚本图标 SVG，`@icon` 与站点 favicon 共用；黑圆白字，圆的填充留 25% 透明（原因见 `known-issues.md`）。
 - `src/handlers/video.js`：通用 `<video>` 处理；音量设为 50%、取消静音，并在 Musedam 页面尝试自动播放。
 - `src/handlers/pornhub/index.js`：PornHub handler 聚合入口；判断域名后组合年龄验证、背景播放、favicon、标题、GIF 链接与搜索切换。
@@ -26,7 +27,8 @@
 - `src/handlers/greasyfork.js`：在 GreasyFork 与 SleazyFork 页面之间添加互链。
 - `src/handlers/tekjam.js`：在 Tekjam 相册页恢复移动端视图切换控件，并让图片列表使用响应式多列瀑布流（默认 4 列，中等宽度 3 列，窄屏 2 列）；选择 Large photos 时尊重页面的 `data-aview="large"` 状态并恢复单列。
 - `src/handlers/imagefree.js`：imagefree 生成器增强；提示词框随内容长高（82–320px，超出框内滚动），生成结果预览框按图片原生比例撑开并完整显示图片；从外站链接的 `#nsfw_prompt=` 回填提示词。
-- `src/handlers/selectionToImagefree.js`：在 imagefree 之外的受支持站点监听选区，选中文字后浮现「Imagefree 生成图片」按钮，点击新标签页打开带提示词的 imagefree 生成器。
+- `src/handlers/selectionToImagefree.js`：在 imagefree 之外的受支持站点监听选区，选中文字后浮现「Imagefree 生成图片」按钮，点击在后台新标签页打开带提示词的 imagefree 生成器。
+- `src/handlers/venice.js`：Venice 回复代码块增强；在代码块头部的按钮组里加「Imagefree」按钮，点按整段代码作为提示词在后台标签打开 imagefree。
 - `src/handlers/photoGrid.js`：通用图库窄屏多列（≤767px 两列）；不登记站点或容器 id，只在整页按结构特征识别图库（容器或子项被砌砖脚本写了内联定位，且子项成片是图片链接），命中后由共享样式统一覆盖。窄屏布局由脚本接管：每张图仅在插入时算一次位置（`--pg-x/--pg-y`），新格子放进当前较矮的一列，已有格子不复排；高度按站点的 `--ratio` 或图片固有比例提前占位（兜底 2:3）；桌面交回站点自己的砌砖脚本。
 - `vite.config.js`：userscript 元数据、匹配域名与构建产物配置；`match` 引用 `src/core/sites.js`。
 - `dist/nsfw-tools.user.js`：构建产物，由构建脚本生成。

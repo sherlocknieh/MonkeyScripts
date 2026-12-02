@@ -5,6 +5,7 @@ import initGreasyforkHandler from './handlers/greasyfork.js';
 import initTekjamHandler from './handlers/tekjam.js';
 import initImagefreeHandler from './handlers/imagefree.js';
 import initSelectionToImagefreeHandler from './handlers/selectionToImagefree.js';
+import initVeniceHandler from './handlers/venice.js';
 import initPhotoGridHandler from './handlers/photoGrid.js';
 
 // handler 各自返回清理函数，这里统一登记；热更新或重复注入时按逆序执行
@@ -38,6 +39,7 @@ function initialize() {
     run(initTekjamHandler);
     run(initImagefreeHandler);
     run(initSelectionToImagefreeHandler);
+    run(initVeniceHandler);
     run(initPhotoGridHandler);
 }
 

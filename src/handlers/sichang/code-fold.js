@@ -27,6 +27,7 @@ const CSS = `
 .chat-message-markdown .sichang-code-collapsed {
     max-height: var(--sichang-code-peek);
     overflow: hidden;
+    cursor: pointer;
 }
 ${CODE_ACTIONS_SELECTOR} {
     display: flex;
@@ -85,16 +86,18 @@ function codeText(pre) {
     return (pre.querySelector('code') || pre).textContent || '';
 }
 
-// 两行代码 + 上下内边距；用 code 的行高而不是 pre，站点把行高写在 code 上。
+// 恰好两行代码：max-height 是 border-box，overflow 从 padding box 裁，
+// 所以只加上内边距，不能再加下内边距，否则会多露出半行。
 function peekHeight(pre) {
     const code = pre.querySelector('code') || pre;
     const codeStyle = getComputedStyle(code);
     const fontSize = parseFloat(codeStyle.fontSize) || 14;
     const lineHeight = parseFloat(codeStyle.lineHeight) || fontSize * 1.5;
     const preStyle = getComputedStyle(pre);
-    const padding = (parseFloat(preStyle.paddingTop) || 0)
-        + (parseFloat(preStyle.paddingBottom) || 0);
-    return Math.ceil(padding + lineHeight * PEEK_LINES + 2);
+    const paddingTop = parseFloat(preStyle.paddingTop) || 0;
+    const border = (parseFloat(preStyle.borderTopWidth) || 0)
+        + (parseFloat(preStyle.borderBottomWidth) || 0);
+    return Math.ceil(border + paddingTop + lineHeight * PEEK_LINES);
 }
 
 function ensureActions(pre, id, canFold, collapsed) {
@@ -193,10 +196,17 @@ export function createCodeFold() {
             return;
         }
         const fold = target.closest(CODE_FOLD_TOGGLE_SELECTOR);
-        if (!fold) return;
-        event.preventDefault();
-        event.stopPropagation();
-        toggle(preOf(fold));
+        if (fold) {
+            event.preventDefault();
+            event.stopPropagation();
+            toggle(preOf(fold));
+            return;
+        }
+        // 折叠状态下点内容区直接展开；正在拖选文字时不抢点击，避免复制代码时误触
+        const block = target.closest(CHAT_CODE_BLOCK_SELECTOR);
+        if (!block || !block.classList.contains(COLLAPSED_CLASS)) return;
+        if (!window.getSelection()?.isCollapsed) return;
+        toggle(block);
     }
 
     ensure();

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.03.1402
+// @version      2026.12.03.1754
 // @description  增强一些XX网站的浏览体验；接管思畅 AI 朗读与聊天增强
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%20%20%3CradialGradient%20id%3D%22bg%22%20cx%3D%2235%25%22%20cy%3D%2228%25%22%20r%3D%2285%25%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23333333%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000000%22%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22url(%23bg)%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2226.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff9000%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%3C!--%2018%2B%20%E5%B7%B2%E8%BD%AC%E8%BD%AE%E5%BB%93%EF%BC%88Liberation%20Sans%20Bold%2022px%EF%BC%89%EF%BC%8Cbbox%20%E4%B8%AD%E5%BF%83%E5%AF%B9%E9%BD%90%20(32%2C32)%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E5%AD%97%E4%BD%93%E5%92%8C%20dominant-baseline%20--%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M24.72%2039.57L14.48%2039.57L14.48%2037.33L18.23%2037.33L18.23%2027L14.60%2029.27L14.60%2026.90L18.39%2024.44L21.25%2024.44L21.25%2037.33L24.72%2037.33L24.72%2039.57M36.89%2035.31Q36.89%2037.44%2035.48%2038.61Q34.07%2039.79%2031.46%2039.79Q28.87%2039.79%2027.45%2038.62Q26.03%2037.45%2026.03%2035.33Q26.03%2033.88%2026.87%2032.89Q27.70%2031.89%2029.11%2031.66L29.11%2031.61Q27.89%2031.34%2027.13%2030.40Q26.38%2029.45%2026.38%2028.22Q26.38%2026.36%2027.70%2025.29Q29.01%2024.21%2031.42%2024.21Q33.88%2024.21%2035.20%2025.26Q36.51%2026.31%2036.51%2028.24Q36.51%2029.48%2035.77%2030.41Q35.02%2031.34%2033.76%2031.59L33.76%2031.63Q35.22%2031.87%2036.06%2032.83Q36.89%2033.79%2036.89%2035.31M33.41%2028.40Q33.41%2027.33%2032.91%2026.83Q32.42%2026.33%2031.42%2026.33Q29.46%2026.33%2029.46%2028.40Q29.46%2030.57%2031.44%2030.57Q32.43%2030.57%2032.92%2030.07Q33.41%2029.56%2033.41%2028.40M33.76%2035.06Q33.76%2032.69%2031.40%2032.69Q30.30%2032.69%2029.72%2033.31Q29.13%2033.93%2029.13%2035.10Q29.13%2036.44%2029.71%2037.05Q30.29%2037.66%2031.48%2037.66Q32.66%2037.66%2033.21%2037.05Q33.76%2036.44%2033.76%2035.06M49.52%2033.46L45.20%2033.46L45.20%2037.84L42.77%2037.84L42.77%2033.46L38.49%2033.46L38.49%2031.05L42.77%2031.05L42.77%2026.67L45.20%2026.67L45.20%2031.05L49.52%2031.05%22%2F%3E%0A%3C%2Fsvg%3E%0A
 // @match        https://greasyfork.org/*
@@ -18,6 +18,7 @@
 // @match        https://*.pornpics.com/*
 // @match        https://*.imagefree.org/*
 // @match        https://venice.ai/*
+// @match        https://grok.com/*
 // @match        https://sichang.xyz/*
 // @grant        GM_openInTab
 // @grant        unsafeWindow
@@ -678,64 +679,87 @@
 		}
 		window.open(url, "_blank", "noopener,noreferrer");
 	}
-	var CODEBLOCK_SELECTOR = "div.codeblock";
-	var CODE_SELECTOR = "pre code";
-	var ACTIONS_SELECTOR = ".minds-chat-message-actions";
-	var MESSAGE_SELECTOR$1 = ".assistant";
 	var OPEN_ALL_CLASS = "nsfw-imagefree-open-all";
 	var OPEN_ALL_ICON = "<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M15 3h6v6\"></path><path d=\"M10 14L21 3\"></path><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"></path></svg>";
 	var MAX_PROMPT_LENGTH$1 = 5e3;
-	var cleanups = new Map();
-	function readCode(block) {
-		return (block.querySelector(CODE_SELECTOR) || block.querySelector("pre"))?.textContent?.trim().slice(0, MAX_PROMPT_LENGTH$1) || "";
+	var STRIP_SELECTOR = "button, svg, script, style";
+	var SITE_CONFIGS = [{
+		host: "venice.ai",
+		actions: ".minds-chat-message-actions",
+		message: ".assistant",
+		codeblocks: "div.codeblock",
+		code: "pre code, pre"
+	}, {
+		host: "grok.com",
+		actions: "[data-testid=\"response-footer-actions\"]",
+		message: "[id^=\"response-\"]",
+		bar: "[role=\"toolbar\"]",
+		codeblocks: "[data-markdown-code]",
+		code: "pre code, pre"
+	}];
+	function readCode(config, block) {
+		return block.querySelector(config.code)?.textContent?.trim().slice(0, MAX_PROMPT_LENGTH$1) || "";
 	}
-	function readMessageText(message) {
+	function readMessageText(config, message) {
 		const clone = message.cloneNode(true);
-		clone.querySelectorAll(`${ACTIONS_SELECTOR}, button, svg, script, style`).forEach((node) => node.remove());
+		clone.querySelectorAll(`${config.actions}, ${STRIP_SELECTOR}`).forEach((node) => node.remove());
 		return clone.textContent.replace(/\s+/g, " ").trim().slice(0, MAX_PROMPT_LENGTH$1);
 	}
-	function openAllCodeblocks(group) {
-		const message = group.closest(MESSAGE_SELECTOR$1);
+	function openAll(config, actions) {
+		const message = actions.closest(config.message);
 		if (!message) return;
-		const blocks = message.querySelectorAll(CODEBLOCK_SELECTOR);
+		const blocks = message.querySelectorAll(config.codeblocks);
 		if (!blocks.length) {
-			const prompt = readMessageText(message);
+			const prompt = readMessageText(config, message);
 			if (prompt) openInBackground(buildImagefreePromptUrl(prompt));
 			return;
 		}
 		for (const block of blocks) {
-			const prompt = readCode(block);
+			const prompt = readCode(config, block);
 			if (prompt) openInBackground(buildImagefreePromptUrl(prompt));
 		}
 	}
-	function decorateActions(group) {
-		if (!group || cleanups.has(group)) return;
-		if (!group.closest(MESSAGE_SELECTOR$1)) return;
-		if (group.querySelector(`.${OPEN_ALL_CLASS}`)) return;
-		const sample = group.querySelector("button");
-		const button = document.createElement("button");
-		button.type = "button";
-		if (sample) button.className = sample.className;
-		button.classList.add(OPEN_ALL_CLASS);
-		button.setAttribute("aria-label", "在 Imagefree 中打开本回答");
-		button.title = "在后台打开 Imagefree：有代码块时逐个打开，否则用回答正文";
-		button.innerHTML = OPEN_ALL_ICON;
-		const onClick = () => openAllCodeblocks(group);
-		button.addEventListener("click", onClick);
-		group.appendChild(button);
-		cleanups.set(group, () => {
-			button.removeEventListener("click", onClick);
-			button.remove();
-		});
-	}
-	function initVeniceHandler() {
-		const { hostname } = window.location;
-		if (hostname !== "venice.ai" && !hostname.endsWith(".venice.ai")) return;
-		new ElementTracker().track(ACTIONS_SELECTOR, decorateActions);
-		return () => {
-			for (const cleanup of cleanups.values()) cleanup();
-			cleanups.clear();
+	function createDecorator(config) {
+		const buttons = new Map();
+		function decorateActions(actions) {
+			if (!actions?.closest(config.message)) return;
+			const bar = config.bar && actions.querySelector(config.bar) || actions;
+			if (bar.querySelector(`.${OPEN_ALL_CLASS}`)) return;
+			const sample = bar.querySelector("button");
+			const button = document.createElement("button");
+			button.type = "button";
+			if (sample) {
+				button.className = sample.className;
+				if (sample.hasAttribute("data-icon-button")) button.setAttribute("data-icon-button", "");
+			}
+			button.classList.add(OPEN_ALL_CLASS);
+			button.setAttribute("aria-label", "在 Imagefree 中打开本回答");
+			button.title = "在后台打开 Imagefree：有代码块时逐个打开，否则用回答正文";
+			button.innerHTML = OPEN_ALL_ICON;
+			const onClick = () => openAll(config, actions);
+			button.addEventListener("click", onClick);
+			bar.appendChild(button);
+			buttons.set(button, onClick);
+		}
+		function dispose() {
+			for (const [button, onClick] of buttons) {
+				button.removeEventListener("click", onClick);
+				button.remove();
+			}
+			buttons.clear();
+		}
+		return {
+			decorateActions,
+			dispose
 		};
+	}
+	function initChatImagefreeHandler() {
+		const { hostname } = window.location;
+		const config = SITE_CONFIGS.find((site) => hostname === site.host || hostname.endsWith(`.${site.host}`));
+		if (!config) return;
+		const { decorateActions, dispose } = createDecorator(config);
+		new ElementTracker().track(config.actions, decorateActions);
+		return dispose;
 	}
 	var GRID_ATTR = "data-photo-grid";
 	var MIN_ITEMS = 6;
@@ -7358,7 +7382,7 @@ button[${BUSY_ATTR}]::before {
 		run(initGreasyforkHandler);
 		run(initTekjamHandler);
 		run(initImagefreeHandler);
-		run(initVeniceHandler);
+		run(initChatImagefreeHandler);
 		run(initPhotoGridHandler);
 		run(initSichangHandler);
 	}

@@ -4,7 +4,7 @@
 
 ## 入口与生命周期
 
-- `src/main.js` 是唯一运行入口，按 `video → pornhub → greasyfork → tekjam → imagefree → venice → photoGrid → sichang` 顺序初始化。
+- `src/main.js` 是唯一运行入口，按 `video → pornhub → greasyfork → tekjam → imagefree → chatImagefree → photoGrid → sichang` 顺序初始化。
 - 每个 handler 的初始化函数返回清理函数，入口把它们登记进 `disposers`，重复注入时按注册逆序执行清理，最后释放 `ElementTracker` 单例。
 - 入口把清理函数挂到 `unsafeWindow.__USERSCRIPT_TEARDOWN__`；脚本管理器重新执行同一份脚本时先调用它，避免观察器、监听器、注入节点和原型包装叠加成多份。
 - `runtime.initialized` 只表示当前是否已初始化，重复调用 `initialize()` 会先 `dispose()` 再重建。
@@ -13,7 +13,7 @@
 
 - `src/core/ElementTracker.js`：基于 `MutationObserver` 的动态 DOM 跟踪器；单例，所有 handler 共用一条监听；实例只由入口调 `disposeInstance()` 释放。
 - `src/core/sites.js`：`@match` 列表的唯一真源；构建时 `vite.config.js` 直接引用，运行期各 handler 用 `isSupportedUrl()` 判断当前页是否受支持。
-- `src/core/imagefreePrompt.js`：imagefree 提示词直传的 URL 编码/解码；提示词放在 hash 里的 base64url 中，Venice 代码块入口与 imagefree handler 共用。
+- `src/core/imagefreePrompt.js`：imagefree 提示词直传的 URL 编码/解码；提示词放在 hash 里的 base64url 中，聊天回答入口（Venice / Grok）与 imagefree handler 共用。
 - `src/core/openInBackground.js`：后台新标签打开链接；优先 `GM_openInTab(url, { active: false })`，无脚本管理器环境退回 `window.open`。
 - `src/core/pageWindow.js`：页面自己的 `window`。脚本带 `@grant`，运行在脚本管理器沙箱里；需要包装页面 `fetch` 时必须用这里的 `pageWindow.fetch`，沙箱里的 `window.fetch` 拦不到页面请求。
 - `src/assets/icon.svg`：脚本清单图标，只用于 `@icon`（`vite.config.js` 直接读文件）；炭黑径向渐变圆（`#333333`→`#000000`）配橙环 `#ff9000` 和白字，走 PornHub 黑橙体系，圆底留 15% 透明作兜底。黑底只在开启算法深色化（force dark）时才会被白化，普通深色模式与手机默认环境都不受影响，故**有意接受**该取舍（见 `known-issues.md`）；若被影响，把圆底换回亮橙 `#ff9000` 即可，环与字形路径不用动。`18+` 已转成轮廓路径并按包围盒居中，不受字体回退和 `dominant-baseline` 支持差异影响。
@@ -30,7 +30,7 @@
 - `src/handlers/greasyfork.js`：在 GreasyFork 与 SleazyFork 页面之间添加互链。
 - `src/handlers/tekjam.js`：在 Tekjam 相册页恢复移动端视图切换控件，并让图片列表使用响应式多列瀑布流（默认 4 列，中等宽度 3 列，窄屏 2 列）；选择 Large photos 时尊重页面的 `data-aview="large"` 状态并恢复单列。
 - `src/handlers/imagefree.js`：imagefree 生成器增强；提示词框随内容长高（82–320px，超出框内滚动），生成结果预览框按图片原生比例撑开并完整显示图片；从外站链接的 `#nsfw_prompt=` 回填提示词；生成中在标签栏显示静态蓝色时钟，成功显示对勾，失败显示黄色圆形感叹号。
-- `src/handlers/venice.js`：Venice 回复增强；回答操作栏加一键按钮（该回答的全部代码块各开一个后台 imagefree 标签，没有代码块时用回答正文）。
+- `src/handlers/chatImagefree.js`：聊天回答增强，Venice 与 Grok 共用；按域名选站点契约，在回答操作栏加一键按钮（该回答的全部代码块各开一个后台 imagefree 标签，没有代码块时用回答正文）。契约表见 `docs/features/chat-imagefree.md`。
 - `src/handlers/photoGrid.js`：通用图库窄屏多列（≤767px 两列）；不登记站点或容器 id，只在整页按结构特征识别图库（容器或子项被砌砖脚本写了内联定位，且子项成片是图片链接），命中后由共享样式统一覆盖。窄屏布局由脚本接管：每张图仅在插入时算一次位置（`--pg-x/--pg-y`），新格子放进当前较矮的一列，已有格子不复排；高度按站点的 `--ratio` 或图片固有比例提前占位（兜底 2:3）；桌面交回站点自己的砌砖脚本。
 - `src/handlers/sichang/index.js`：思畅 AI handler 的装配入口；判断 `sichang.xyz` 域名后创建 `host`（记录、选中、正在播放的音频/会话/时间线等共享状态），按依赖顺序登记各模块，清理时逆序撤销监听器与 `fetch` 包装。
 - `src/handlers/sichang/`：思畅站点的功能模块，按职责拆分（面板与布局、输入区、记录/分段、实时时间线与顺序播放、合成与重生成、官方会话接口、删除/克隆/合并/fork、Imagefree 跳转、图片提示词、消息隐藏信息、积分与官方 TTS 偏好等）。模块统一导出 `createX(host)` 并返回 `{ api, dispose }`，跨模块调用走 `host.fn()`。完整文件清单、装配顺序与选择器契约见 `docs/anchors/sichang.md` 与 `docs/features/sichang.md`。
@@ -56,6 +56,7 @@
 | Tekjam 相册页 | `www.tekjam.com/album/*` |
 | Imagefree | `imagefree.org` 及子域 |
 | Venice | `venice.ai` |
+| Grok | `grok.com` |
 | 思畅 AI | `sichang.xyz` |
 | Elite Babes / Hot Naked Women / HD Porn Pictures / PornPics 及子域 | 对应域名 |
 

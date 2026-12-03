@@ -16,6 +16,7 @@ export const MATCH_PATTERNS = [
     'https://*.pornpics.com/*',
     'https://*.imagefree.org/*',
     'https://venice.ai/*',
+    'https://grok.com/*',
     'https://sichang.xyz/*',
 ];
 

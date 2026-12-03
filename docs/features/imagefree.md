@@ -37,9 +37,9 @@
 - 元素到清理函数的映射在 handler 模块内维护，`ElementTracker` 的回调重复触发也只绑一次。
 - 清理时移除监听与 observer、清除定时器并还原输入框、容器、图片、favicon 被改过的属性。
 
-## 从 Venice 代码块带入提示词
+## 从聊天回答带入提示词
 
-Venice 代码块上的「Imagefree」/「一键打开全部代码」按钮会在后台标签打开 `imagefree.org/zh/#nsfw_prompt=<base64url>`（入口见 `docs/features/venice.md`）。本页只负责接收：
+Venice 与 Grok 回答操作栏末尾的「在 Imagefree 中打开」按钮会在后台标签打开 `imagefree.org/zh/#nsfw_prompt=<base64url>`（入口见 `docs/features/chat-imagefree.md`）。本页只负责接收：
 
 - 编码与链接格式由 `src/core/imagefreePrompt.js` 提供：hash 值支持 base64url（脚本生成的链接，更短）和纯文本（如 `#nsfw_prompt=你好`，浏览器会把中文/空格 percent-encode）。读取时先按 base64url 解，解不出可读文本再 `decodeURIComponent`；因此形如 `TWFu` 的纯文本会被当作 base64 解成 `Man`。
 - 提示词放在 hash 而不是 query，不会发给服务器，长文本不受请求行长度限制，也不与站点自己的 `?prompts=<hash>` 分享链接冲突；base64url 比 percent-encoding 短，中文不会把 URL 撑得很大。

@@ -4,7 +4,7 @@ import initPornhubHandler from './handlers/pornhub/index.js';
 import initGreasyforkHandler from './handlers/greasyfork.js';
 import initTekjamHandler from './handlers/tekjam.js';
 import initImagefreeHandler from './handlers/imagefree.js';
-import initVeniceHandler from './handlers/venice.js';
+import initChatImagefreeHandler from './handlers/chatImagefree.js';
 import initPhotoGridHandler from './handlers/photoGrid.js';
 import initSichangHandler from './handlers/sichang/index.js';
 
@@ -38,7 +38,7 @@ function initialize() {
     run(initGreasyforkHandler);
     run(initTekjamHandler);
     run(initImagefreeHandler);
-    run(initVeniceHandler);
+    run(initChatImagefreeHandler);
     run(initPhotoGridHandler);
     run(initSichangHandler);
 }

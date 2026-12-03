@@ -86,18 +86,20 @@ function codeText(pre) {
     return (pre.querySelector('code') || pre).textContent || '';
 }
 
-// 恰好一行代码：max-height 是 border-box，overflow 从 padding box 裁，
-// 所以只加上内边距，不能再加下内边距，否则会多露出半行。
+// 恰好一行字：max-height 是 border-box，overflow 从 padding box 裁，
+// 所以只加上内边距；再补半行行距，让下边框落在第二行字的顶边，
+// 第一行下面不会显得贴得太紧，也不会把第二行文字露出来。
 function peekHeight(pre) {
     const code = pre.querySelector('code') || pre;
     const codeStyle = getComputedStyle(code);
     const fontSize = parseFloat(codeStyle.fontSize) || 14;
     const lineHeight = parseFloat(codeStyle.lineHeight) || fontSize * 1.5;
+    const leading = Math.max(0, lineHeight - fontSize) / 2;
     const preStyle = getComputedStyle(pre);
     const paddingTop = parseFloat(preStyle.paddingTop) || 0;
     const border = (parseFloat(preStyle.borderTopWidth) || 0)
         + (parseFloat(preStyle.borderBottomWidth) || 0);
-    return Math.ceil(border + paddingTop + lineHeight * PEEK_LINES);
+    return Math.ceil(border + paddingTop + lineHeight * PEEK_LINES + leading);
 }
 
 function ensureActions(pre, id, canFold, collapsed) {

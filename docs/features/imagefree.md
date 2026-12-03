@@ -24,11 +24,11 @@
 
 用静态 favicon 反馈生成状态，不播放动画、不碰页面标题：
 
-- **生成中**：观察 `#loading-state` 的 `display` 变为可见，换成白底绿弧的进度环图标（白盘 + 绿色缺口圆弧，与站点的生成按钮同色系；白盘带一圈 8% 黑描边，浅色标签栏里也能保住边界）。
+- **生成中**：观察 `#loading-state` 的 `display` 变为可见，换成无底色的绿色进度环（环贴最外圈，与站点的生成按钮同色系；约 70% 的弧，缺口朝右上约 1:30 方向，未走到的部分用 18% 淡绿底环补齐）。
 - **成功**：`#generated-image` 的 `load` 触发后换成绿色对勾图标，并在下一次生成开始前保持不变。
 - **失败**：loading 隐藏但结果图仍隐藏（失败、超时）时换成黄色圆形感叹号，同样保持到下一次生成。
 - 三张状态图在 `src/assets/icons/imagefree-{generating,success,fail}.svg`，由 `src/handlers/imagefree.js` 以 `?raw` 导入后转成 favicon 的 data URI。
-- 生成态图标的重设计过程（7 个思路、5 组配色、与成功/失败同框的对照页）在 `docs/design/imagefree-generating/`，最终采用的「绿弧白盘」已写入 `src/assets/icons/imagefree-generating.svg`；以后再改图标只需覆盖该文件，脚本无需改动。
+- 生成态图标的对照页（深浅标签栏、16px 实况、与成功/失败同框）在 `docs/design/imagefree-generating/preview.html`，最终采用的「绿弧环」已写入 `src/assets/icons/imagefree-generating.svg`；以后再改图标只需覆盖该文件，脚本无需改动。
 - 成功瞬间页面先隐藏 loading、再显示结果图；因此 loading 隐藏时若图片已可见，进入 `success-pending` 等待 `load`，超过 10 秒仍无结果才按失败处理。
 - 脚本晚注入时会在绑定时同步一次状态，已在生成中就直接显示生成中图标。
 - 站点没有 icon 链接时临时创建一个，清理时移除；有的话只改 `href`/`type`，清理时还原原值。

@@ -26,6 +26,14 @@
 
 **规避**：只改 `src/handlers/pornhub/dom.js`；把选择器写成契约，业务代码不做兜底拼接。
 
+## PornHub 图标不换、其他功能也一起失效
+
+**现象**：PornHub 标签页图标仍是站点原图标，且背景播放、年龄弹窗、GIF 链接等一并不生效；控制台报 `InvalidCharacterError: Failed to execute 'btoa' on 'Window'`。
+
+**原因**：`favicon.js` 在模块顶层用 `btoa()` 编码 SVG，而 `pornhub-favicon.svg` 的注释是中文，`btoa` 只接受 Latin-1 会直接抛错。该模块被 `main.js` 静态引入，顶层抛错会让整个脚本初始化中断，所以表现为「所有功能都没了」，不是 favicon 单独的问题。`52c5d23` 引入，`b95e8f0` 修复。
+
+**规避**：SVG/任意文本转 data URI 一律用 `encodeURIComponent` + `data:image/svg+xml;charset=utf-8,`，不要用 `btoa`；模块顶层不要放可能抛错的编码/解析，能放进函数就放进函数。改完用 `npm run dev` 在目标页确认 `__USERSCRIPT_TEARDOWN__` 已挂上（说明初始化跑完了）。
+
 ## 图库列高来回跳
 
 **现象**：图片陆续加载时列内容不断重新平衡，正在看的图被挤走。

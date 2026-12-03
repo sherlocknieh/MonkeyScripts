@@ -17,7 +17,7 @@
 - `src/core/openInBackground.js`：后台新标签打开链接；优先 `GM_openInTab(url, { active: false })`，无脚本管理器环境退回 `window.open`。
 - `src/core/pageWindow.js`：页面自己的 `window`。脚本带 `@grant`，运行在脚本管理器沙箱里；需要包装页面 `fetch` 时必须用这里的 `pageWindow.fetch`，沙箱里的 `window.fetch` 拦不到页面请求。
 - `src/assets/icon.svg`：脚本清单图标，只用于 `@icon`（`vite.config.js` 直接读文件）；亮橙圆白字加白环，彩色底不会被深色模式判定为暗色图标，圆底另留 15% 透明作兜底（原因见 `known-issues.md`）。`18+` 已转成轮廓路径并按包围盒居中，不受字体回退和 `dominant-baseline` 支持差异影响。
-- `src/assets/pornhub-favicon.svg`：PornHub 标签页图标，只由 `src/handlers/pornhub/favicon.js` 以 `?raw` 导入；设计可与脚本图标相同，但独立维护，改一边不会影响另一边。
+- `src/assets/pornhub-favicon.svg`：PornHub 标签页图标，只由 `src/handlers/pornhub/favicon.js` 以 `?raw` 导入；黑底白环加白色 `18+`，与脚本图标的橙底区分，独立维护，改一边不会影响另一边。
 - `src/handlers/video.js`：通用 `<video>` 处理；音量设为 50%、取消静音，并在 Musedam 页面尝试自动播放。
 - `src/handlers/pornhub/index.js`：PornHub handler 聚合入口；判断域名后组合年龄验证、背景播放、favicon、标题、GIF 链接与搜索切换。
 - `src/handlers/pornhub/dom.js`：PornHub 选择器契约；站点 class 名是混淆产物，改版时只改这里。

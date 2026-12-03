@@ -1,4 +1,4 @@
-import { ICON_SVG } from '../../assets/icon.js';
+import ICON_SVG from '../../assets/icon.svg?raw';
 
 const FAVICON_URL = 'data:image/svg+xml;base64,' + btoa(ICON_SVG);
 

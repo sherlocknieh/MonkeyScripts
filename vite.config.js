@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import monkey from 'vite-plugin-monkey';
-import { ICON_SVG } from './src/assets/icon.js';
 import { MATCH_PATTERNS } from './src/core/sites.js';
+
+const ICON_SVG = readFileSync(new URL('./src/assets/icon.svg', import.meta.url), 'utf8');
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -12,7 +14,7 @@ export default defineConfig({
       userscript: {
         name: 'NSFW Tools',
         namespace: 'https://github.com/sherlocknieh/',
-        version: '2026.12.03.1250',
+        version: '2026.12.03.1300',
         description: '增强一些XX网站的浏览体验；接管思畅 AI 朗读与聊天增强',
         icon: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON_SVG),
         match: MATCH_PATTERNS,

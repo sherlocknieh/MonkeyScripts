@@ -1,7 +1,8 @@
 import ElementTracker from '../core/ElementTracker.js';
 
-// 标签分类栏：头部按钮的结构是「标题 span.font-bold + 类型 div + 折叠箭头」，
-// 不用文案判断，切换语言后仍能命中。
+// 标签分类栏：头部按钮的结构是「标题/占位 div + 类型 div + 折叠箭头」，
+// 不用文案判断，切换语言后仍能命中。数据未到时标题位置是骨架 div，
+// 不能要求 span.font-bold；ElementTracker 每个按钮只回调一次，骨架阶段漏掉就再也不会处理。
 const TAG_HEADER_SELECTOR = 'button[class*="justify-between"]';
 // 站点 SSR 先输出分类栏、React 水合后才绑定点击事件；未绑定时点击无效，
 // 因此点完确认箭头状态，没折叠就短暂重试（最多约 5 秒）。
@@ -17,9 +18,8 @@ function isCreatePage() {
 
 function isTagHeader(button) {
     return Boolean(
-        button.querySelector(':scope > span.font-bold') &&
         button.querySelector(':scope > div') &&
-        button.querySelector(':scope > span > svg'),
+        button.querySelector(':scope > span:last-child > svg'),
     );
 }
 

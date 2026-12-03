@@ -66,6 +66,14 @@
 
 **规避**：`tekjam.js` 读取该状态，为 `large` 时恢复单列，其余情况才接管多列。
 
+## CreatePorn 创建页分类栏不折叠
+
+**现象**：创建页 21 个分类保持展开，控制台无报错，`__USERSCRIPT_TEARDOWN__` 正常。
+
+**原因**：标签数据未到时分类头先以骨架渲染，标题位置是 `div` 占位。旧选择器要求 `span.font-bold`，`ElementTracker` 在骨架阶段回调后就把按钮记为已处理；真实标题随后替换子节点，但按钮本身没有再次插入，不会二次回调。
+
+**规避**：`isTagHeader()` 只认 `div` + 末位 `span > svg`，骨架阶段直接折叠；详见 `features/createporn.md`。
+
 ## 思畅 AI（sichang.xyz）
 
 以下为思畅站点的改版与接口问题。

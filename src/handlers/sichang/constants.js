@@ -28,6 +28,11 @@ export const MERGE_BUTTON_LABEL = '合并会话';
 // 官方输入区：按钮组顺序固定为「生成语音 → 加号 → 发送消息」，都读写同一个 textarea。
 export const OFFICIAL_SEND_SELECTOR = 'button[aria-label="发送消息"], button[title="发送消息"]';
 export const OFFICIAL_ATTACH_SELECTOR = 'button[aria-label="发送附件"], button[title="发送附件"]';
+// 对话正文与其中的代码块；操作行（复制/折叠）插在 pre 后面，代码块本身不包一层容器。
+export const CHAT_CODE_BLOCK_SELECTOR = '.chat-message-markdown pre';
+export const CODE_ACTIONS_SELECTOR = '[data-sichang-code-actions]';
+export const CODE_COPY_SELECTOR = 'button[data-sichang-code-copy]';
+export const CODE_FOLD_TOGGLE_SELECTOR = 'button[data-sichang-code-toggle]';
 export const ADD_BUBBLE_BUTTON_SELECTOR = 'button[data-sichang-add-bubble]';
 export const ADD_BUBBLE_BUTTON_LABEL = '添加消息气泡';
 export const COMPOSE_BUTTON_SELECTOR = 'button[data-sichang-go]';

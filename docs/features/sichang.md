@@ -8,6 +8,7 @@
 | 回答操作栏打开 Imagefree | [sichang-imagefree.md](./sichang-imagefree.md) |
 | 生成图片提示词 | [sichang-image-prompt.md](./sichang-image-prompt.md) |
 | 消息隐藏信息：图片建议与分支模型 | [sichang-message-insights.md](./sichang-message-insights.md) |
+| 对话代码块折叠与复制：默认两行、展开/收起、复制 | [sichang-code-fold.md](./sichang-code-fold.md) |
 | 积分与模型消耗 | [sichang-credits.md](./sichang-credits.md) |
 | 会话操作：单条删除、克隆、合并、添加/插入气泡、复刻 | [sichang-conversation-ops.md](./sichang-conversation-ops.md) |
 

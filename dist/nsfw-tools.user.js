@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.03.2040
+// @version      2026.12.03.2331
 // @description  增强一些XX网站的浏览体验；接管思畅 AI 朗读与聊天增强
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%20%20%3CradialGradient%20id%3D%22bg%22%20cx%3D%2235%25%22%20cy%3D%2228%25%22%20r%3D%2285%25%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23333333%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000000%22%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22url(%23bg)%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2226.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff9000%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%3C!--%2018%2B%20%E5%B7%B2%E8%BD%AC%E8%BD%AE%E5%BB%93%EF%BC%88Liberation%20Sans%20Bold%2022px%EF%BC%89%EF%BC%8Cbbox%20%E4%B8%AD%E5%BF%83%E5%AF%B9%E9%BD%90%20(32%2C32)%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E5%AD%97%E4%BD%93%E5%92%8C%20dominant-baseline%20--%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M24.72%2039.57L14.48%2039.57L14.48%2037.33L18.23%2037.33L18.23%2027L14.60%2029.27L14.60%2026.90L18.39%2024.44L21.25%2024.44L21.25%2037.33L24.72%2037.33L24.72%2039.57M36.89%2035.31Q36.89%2037.44%2035.48%2038.61Q34.07%2039.79%2031.46%2039.79Q28.87%2039.79%2027.45%2038.62Q26.03%2037.45%2026.03%2035.33Q26.03%2033.88%2026.87%2032.89Q27.70%2031.89%2029.11%2031.66L29.11%2031.61Q27.89%2031.34%2027.13%2030.40Q26.38%2029.45%2026.38%2028.22Q26.38%2026.36%2027.70%2025.29Q29.01%2024.21%2031.42%2024.21Q33.88%2024.21%2035.20%2025.26Q36.51%2026.31%2036.51%2028.24Q36.51%2029.48%2035.77%2030.41Q35.02%2031.34%2033.76%2031.59L33.76%2031.63Q35.22%2031.87%2036.06%2032.83Q36.89%2033.79%2036.89%2035.31M33.41%2028.40Q33.41%2027.33%2032.91%2026.83Q32.42%2026.33%2031.42%2026.33Q29.46%2026.33%2029.46%2028.40Q29.46%2030.57%2031.44%2030.57Q32.43%2030.57%2032.92%2030.07Q33.41%2029.56%2033.41%2028.40M33.76%2035.06Q33.76%2032.69%2031.40%2032.69Q30.30%2032.69%2029.72%2033.31Q29.13%2033.93%2029.13%2035.10Q29.13%2036.44%2029.71%2037.05Q30.29%2037.66%2031.48%2037.66Q32.66%2037.66%2033.21%2037.05Q33.76%2036.44%2033.76%2035.06M49.52%2033.46L45.20%2033.46L45.20%2037.84L42.77%2037.84L42.77%2033.46L38.49%2033.46L38.49%2031.05L42.77%2031.05L42.77%2026.67L45.20%2026.67L45.20%2031.05L49.52%2031.05%22%2F%3E%0A%3C%2Fsvg%3E%0A
 // @match        https://greasyfork.org/*
@@ -1044,6 +1044,10 @@
 	var MERGE_BUTTON_LABEL = "合并会话";
 	var OFFICIAL_SEND_SELECTOR = "button[aria-label=\"发送消息\"], button[title=\"发送消息\"]";
 	var OFFICIAL_ATTACH_SELECTOR = "button[aria-label=\"发送附件\"], button[title=\"发送附件\"]";
+	var CHAT_CODE_BLOCK_SELECTOR = ".chat-message-markdown pre";
+	var CODE_ACTIONS_SELECTOR = "[data-sichang-code-actions]";
+	var CODE_COPY_SELECTOR = "button[data-sichang-code-copy]";
+	var CODE_FOLD_TOGGLE_SELECTOR = "button[data-sichang-code-toggle]";
 	var ADD_BUBBLE_BUTTON_SELECTOR = "button[data-sichang-add-bubble]";
 	var ADD_BUBBLE_BUTTON_LABEL = "添加消息气泡";
 	var COMPOSE_BUTTON_SELECTOR = "button[data-sichang-go]";
@@ -3830,8 +3834,8 @@ button[data-sichang-go]:disabled { opacity: .4 !important; cursor: default !impo
 		};
 	}
 	var BUSY_ATTR = "data-sichang-busy";
-	var STYLE_ID$4 = "sichang-busy-icon-style";
-	var CSS$4 = `
+	var STYLE_ID$5 = "sichang-busy-icon-style";
+	var CSS$5 = `
 @keyframes sichang-busy-spin { to { transform: rotate(360deg); } }
 button[${BUSY_ATTR}] {
     --sichang-busy-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E");
@@ -3854,10 +3858,10 @@ button[${BUSY_ATTR}]::before {
 }
 `;
 	function ensureBusyIconStyle() {
-		if (document.getElementById(STYLE_ID$4)) return;
+		if (document.getElementById(STYLE_ID$5)) return;
 		const style = document.createElement("style");
-		style.id = STYLE_ID$4;
-		style.textContent = CSS$4;
+		style.id = STYLE_ID$5;
+		style.textContent = CSS$5;
 		document.head.appendChild(style);
 	}
 	function setBusyIcon(button, busy) {
@@ -4621,8 +4625,8 @@ button[${BUSY_ATTR}]::before {
     </svg>
 `;
 	var ITEM_SELECTOR = "[data-sichang-merge-id]";
-	var STYLE_ID$3 = "sichang-merge-dialog-style";
-	var CSS$3 = `
+	var STYLE_ID$4 = "sichang-merge-dialog-style";
+	var CSS$4 = `
 .sichang-merge-dialog {
     position: fixed;
     inset: 0;
@@ -4916,10 +4920,10 @@ button[${BUSY_ATTR}]::before {
 			}, 120);
 		}
 		function ensureDialogStyle() {
-			if (document.getElementById(STYLE_ID$3)) return;
+			if (document.getElementById(STYLE_ID$4)) return;
 			const style = document.createElement("style");
-			style.id = STYLE_ID$3;
-			style.textContent = CSS$3;
+			style.id = STYLE_ID$4;
+			style.textContent = CSS$4;
 			document.head.appendChild(style);
 		}
 		function closeDialog() {
@@ -5124,15 +5128,15 @@ button[${BUSY_ATTR}]::before {
 				closeDialog();
 				button?.remove();
 				button = null;
-				document.getElementById(STYLE_ID$3)?.remove();
+				document.getElementById(STYLE_ID$4)?.remove();
 				clearBusyIcons();
 			}
 		};
 	}
-	var STYLE_ID$2 = "sichang-message-picker-style";
+	var STYLE_ID$3 = "sichang-message-picker-style";
 	var CONVERSATION_SELECTOR = "[data-sichang-picker-cid]";
 	var MESSAGE_SELECTOR = "[data-sichang-picker-message]";
-	var CSS$2 = `
+	var CSS$3 = `
 .sichang-picker-dialog {
     position: fixed;
     inset: 0;
@@ -5322,16 +5326,16 @@ button[${BUSY_ATTR}]::before {
 		if (!text) return "（空消息）";
 		return text.length > 80 ? `${text.slice(0, 80)}…` : text;
 	}
-	function ensureStyle$2() {
-		if (document.getElementById(STYLE_ID$2)) return false;
+	function ensureStyle$3() {
+		if (document.getElementById(STYLE_ID$3)) return false;
 		const style = document.createElement("style");
-		style.id = STYLE_ID$2;
-		style.textContent = CSS$2;
+		style.id = STYLE_ID$3;
+		style.textContent = CSS$3;
 		document.head.appendChild(style);
 		return true;
 	}
 	function pickMessage() {
-		const createdStyle = ensureStyle$2();
+		const createdStyle = ensureStyle$3();
 		const currentCid = readConversationId();
 		return new Promise((resolve) => {
 			let settled = false;
@@ -5353,7 +5357,7 @@ button[${BUSY_ATTR}]::before {
 				requestToken += 1;
 				window.removeEventListener("keydown", onKeyDown, true);
 				dialog.remove();
-				if (createdStyle) document.getElementById(STYLE_ID$2)?.remove();
+				if (createdStyle) document.getElementById(STYLE_ID$3)?.remove();
 				resolve(value);
 			}
 			function buildHead(title, back) {
@@ -6308,10 +6312,10 @@ button[${BUSY_ATTR}]::before {
 			button.textContent = "复制";
 		}, RESET_MS);
 	}
-	var STYLE_ID$1 = "sichang-image-prompt-style";
+	var STYLE_ID$2 = "sichang-image-prompt-style";
 	var CAPTION_ATTR = IMAGE_PROMPT_ATTR;
-	var ENSURE_MS$1 = 120;
-	var CSS$1 = `
+	var ENSURE_MS$2 = 120;
+	var CSS$2 = `
 .sichang-image-prompt {
     box-sizing: border-box;
     font-size: 12px;
@@ -6380,11 +6384,11 @@ button[${BUSY_ATTR}]::before {
     overflow: hidden;
 }
 `;
-	function ensureStyle$1() {
-		if (document.getElementById(STYLE_ID$1)) return;
+	function ensureStyle$2() {
+		if (document.getElementById(STYLE_ID$2)) return;
 		const style = document.createElement("style");
-		style.id = STYLE_ID$1;
-		style.textContent = CSS$1;
+		style.id = STYLE_ID$2;
+		style.textContent = CSS$2;
 		document.head.appendChild(style);
 	}
 	function logIdOf(image) {
@@ -6536,7 +6540,7 @@ button[${BUSY_ATTR}]::before {
 			state.timer = window.setTimeout(() => {
 				state.timer = 0;
 				ensureCaptions();
-			}, ENSURE_MS$1);
+			}, ENSURE_MS$2);
 		}
 		function isChatImageRequest(url) {
 			if (!url) return false;
@@ -6546,7 +6550,7 @@ button[${BUSY_ATTR}]::before {
 				return false;
 			}
 		}
-		ensureStyle$1();
+		ensureStyle$2();
 		ensureCaptions();
 		const originalFetch = pageWindow.fetch;
 		pageWindow.fetch = function(input) {
@@ -6579,21 +6583,21 @@ button[${BUSY_ATTR}]::before {
 				unsubscribeSettled();
 				if (state.timer) window.clearTimeout(state.timer);
 				state.timer = 0;
-				document.getElementById(STYLE_ID$1)?.remove();
+				document.getElementById(STYLE_ID$2)?.remove();
 				for (const caption of document.querySelectorAll(`[${CAPTION_ATTR}]`)) caption.remove();
 			}
 		};
 	}
-	var STYLE_ID = "sichang-message-insights-style";
+	var STYLE_ID$1 = "sichang-message-insights-style";
 	var BLOCK_ATTR = "data-sichang-image-suggestions";
 	var CHIP_ATTR = "data-sichang-variant-model";
-	var ENSURE_MS = 150;
+	var ENSURE_MS$1 = 150;
 	var KIND_LABELS = {
 		scene: "场景",
 		selfie: "自拍",
 		edit: "改图"
 	};
-	var CSS = `
+	var CSS$1 = `
 .sichang-image-suggestions {
     margin-top: 6px;
     border: 1px solid var(--border, rgba(127, 127, 127, .28));
@@ -6697,11 +6701,11 @@ button[${BUSY_ATTR}]::before {
     text-overflow: ellipsis;
 }
 `;
-	function ensureStyle() {
-		if (document.getElementById(STYLE_ID)) return;
+	function ensureStyle$1() {
+		if (document.getElementById(STYLE_ID$1)) return;
 		const style = document.createElement("style");
-		style.id = STYLE_ID;
-		style.textContent = CSS;
+		style.id = STYLE_ID$1;
+		style.textContent = CSS$1;
 		document.head.appendChild(style);
 	}
 	function fullMessageOf(group) {
@@ -6907,7 +6911,7 @@ button[${BUSY_ATTR}]::before {
 	function createMessageInsights() {
 		let timer = 0;
 		function ensure() {
-			ensureStyle();
+			ensureStyle$1();
 			for (const group of document.querySelectorAll(OFFICIAL_MESSAGE_GROUP_SELECTOR)) try {
 				syncMessage(group);
 			} catch (error) {
@@ -6919,7 +6923,7 @@ button[${BUSY_ATTR}]::before {
 			timer = window.setTimeout(() => {
 				timer = 0;
 				ensure();
-			}, ENSURE_MS);
+			}, ENSURE_MS$1);
 		}
 		ensure();
 		const observer = new MutationObserver(schedule);
@@ -6935,7 +6939,7 @@ button[${BUSY_ATTR}]::before {
 				unsubscribeSettled();
 				if (timer) window.clearTimeout(timer);
 				timer = 0;
-				document.getElementById(STYLE_ID)?.remove();
+				document.getElementById(STYLE_ID$1)?.remove();
 				for (const node of document.querySelectorAll(`[${BLOCK_ATTR}], [${CHIP_ATTR}]`)) node.remove();
 			}
 		};
@@ -7217,6 +7221,194 @@ button[${BUSY_ATTR}]::before {
 			}
 		};
 	}
+	var STYLE_ID = "sichang-code-fold-style";
+	var FOLD_ATTR = "data-sichang-code-fold";
+	var ID_ATTR = "data-sichang-code-id";
+	var ACTIONS_ATTR = "data-sichang-code-actions";
+	var ACTIONS_FOR_ATTR = "data-sichang-code-for";
+	var COPY_ATTR = "data-sichang-code-copy";
+	var TOGGLE_ATTR = "data-sichang-code-toggle";
+	var COLLAPSED_CLASS = "sichang-code-collapsed";
+	var ENSURE_MS = 150;
+	var PEEK_LINES = 2;
+	var OVERFLOW_SLACK = 3;
+	var CSS = `
+.chat-message-markdown pre.sichang-code-collapsed {
+    max-height: var(--sichang-code-peek);
+    overflow: hidden;
+}
+${CODE_ACTIONS_SELECTOR} {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: -0.55rem 0 0.3rem;
+}
+${CODE_ACTIONS_SELECTOR} button {
+    display: flex;
+    width: max-content;
+    padding: 1px 10px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 999px;
+    background: var(--muted, rgba(127, 127, 127, .08));
+    color: var(--muted-foreground, #6b7280);
+    font: inherit;
+    font-size: 12px;
+    line-height: 20px;
+    cursor: pointer;
+    user-select: none;
+}
+${CODE_ACTIONS_SELECTOR} button:hover {
+    color: var(--foreground, #111);
+    background: var(--border, rgba(127, 127, 127, .2));
+}
+${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
+`;
+	var nextCodeId = 0;
+	function ensureStyle() {
+		if (document.getElementById(STYLE_ID)) return;
+		const style = document.createElement("style");
+		style.id = STYLE_ID;
+		style.textContent = CSS;
+		document.head.appendChild(style);
+	}
+	function codeId(pre) {
+		let id = pre.getAttribute(ID_ATTR);
+		if (!id) {
+			nextCodeId += 1;
+			id = String(nextCodeId);
+			pre.setAttribute(ID_ATTR, id);
+		}
+		return id;
+	}
+	function actionsOf(pre) {
+		const id = pre.getAttribute(ID_ATTR);
+		if (!id) return null;
+		return pre.parentElement?.querySelector(`[data-sichang-code-actions][${ACTIONS_FOR_ATTR}="${id}"]`) || null;
+	}
+	function codeText(pre) {
+		return (pre.querySelector("code") || pre).textContent || "";
+	}
+	function peekHeight(pre) {
+		const code = pre.querySelector("code") || pre;
+		const codeStyle = getComputedStyle(code);
+		const fontSize = parseFloat(codeStyle.fontSize) || 14;
+		const lineHeight = parseFloat(codeStyle.lineHeight) || fontSize * 1.5;
+		const preStyle = getComputedStyle(pre);
+		const padding = (parseFloat(preStyle.paddingTop) || 0) + (parseFloat(preStyle.paddingBottom) || 0);
+		return Math.ceil(padding + lineHeight * PEEK_LINES + 2);
+	}
+	function ensureActions(pre, id, canFold, collapsed) {
+		let actions = actionsOf(pre);
+		if (!actions) {
+			if (!pre.parentElement || !canMutate(pre.parentElement)) return null;
+			actions = document.createElement("div");
+			actions.setAttribute(ACTIONS_ATTR, "");
+			actions.setAttribute(ACTIONS_FOR_ATTR, id);
+			actions.innerHTML = `
+            <button type="button" ${COPY_ATTR}>复制</button>
+            <button type="button" ${TOGGLE_ATTR}></button>
+        `;
+			pre.insertAdjacentElement("afterend", actions);
+		}
+		const fold = actions.querySelector(CODE_FOLD_TOGGLE_SELECTOR);
+		if (!fold) return actions;
+		fold.hidden = !canFold;
+		if (canFold) {
+			const label = collapsed ? "展开代码" : "收起代码";
+			if (fold.textContent !== label) fold.textContent = label;
+			fold.setAttribute("aria-expanded", String(!collapsed));
+		}
+		return actions;
+	}
+	function syncBlock(pre) {
+		if (!canMutate(pre)) return;
+		const id = codeId(pre);
+		const peek = peekHeight(pre);
+		const peekValue = `${peek}px`;
+		if (pre.style.getPropertyValue("--sichang-code-peek") !== peekValue) pre.style.setProperty("--sichang-code-peek", peekValue);
+		const canFold = pre.scrollHeight > peek + OVERFLOW_SLACK;
+		if (!canFold) pre.removeAttribute(FOLD_ATTR);
+		else if (!pre.hasAttribute(FOLD_ATTR)) pre.setAttribute(FOLD_ATTR, "collapsed");
+		const collapsed = canFold && pre.getAttribute(FOLD_ATTR) !== "expanded";
+		pre.classList.toggle(COLLAPSED_CLASS, collapsed);
+		ensureActions(pre, id, canFold, collapsed);
+	}
+	function toggle(pre) {
+		if (!pre) return;
+		const collapsed = pre.getAttribute(FOLD_ATTR) !== "expanded";
+		pre.setAttribute(FOLD_ATTR, collapsed ? "expanded" : "collapsed");
+		pre.classList.toggle(COLLAPSED_CLASS, !collapsed);
+		const fold = actionsOf(pre)?.querySelector(CODE_FOLD_TOGGLE_SELECTOR);
+		if (fold) {
+			fold.textContent = collapsed ? "收起代码" : "展开代码";
+			fold.setAttribute("aria-expanded", String(collapsed));
+		}
+	}
+	function preOf(element) {
+		const id = element.closest(CODE_ACTIONS_SELECTOR)?.getAttribute(ACTIONS_FOR_ATTR);
+		return id ? document.querySelector(`[${ID_ATTR}="${id}"]`) : null;
+	}
+	function createCodeFold() {
+		let timer = 0;
+		function ensure() {
+			ensureStyle();
+			for (const pre of document.querySelectorAll(CHAT_CODE_BLOCK_SELECTOR)) try {
+				syncBlock(pre);
+			} catch (error) {
+				console.warn("[SichangTools] 折叠代码块失败", error);
+			}
+		}
+		function schedule() {
+			if (timer) return;
+			timer = window.setTimeout(() => {
+				timer = 0;
+				ensure();
+			}, ENSURE_MS);
+		}
+		function onClick(event) {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const copy = target.closest(CODE_COPY_SELECTOR);
+			if (copy) {
+				event.preventDefault();
+				event.stopPropagation();
+				const pre = preOf(copy);
+				if (pre) copyWithFeedback(copy, codeText(pre));
+				return;
+			}
+			const fold = target.closest(CODE_FOLD_TOGGLE_SELECTOR);
+			if (!fold) return;
+			event.preventDefault();
+			event.stopPropagation();
+			toggle(preOf(fold));
+		}
+		ensure();
+		document.addEventListener("click", onClick, { capture: true });
+		const observer = new MutationObserver(schedule);
+		observer.observe(document.body, {
+			childList: true,
+			subtree: true
+		});
+		const unsubscribeSettled = onSettled(schedule);
+		return {
+			api: {},
+			dispose: () => {
+				document.removeEventListener("click", onClick, { capture: true });
+				observer.disconnect();
+				unsubscribeSettled();
+				if (timer) window.clearTimeout(timer);
+				timer = 0;
+				document.getElementById(STYLE_ID)?.remove();
+				for (const pre of document.querySelectorAll(`[${ID_ATTR}]`)) {
+					pre.classList.remove(COLLAPSED_CLASS);
+					pre.removeAttribute(FOLD_ATTR);
+					pre.removeAttribute(ID_ATTR);
+					pre.style.removeProperty("--sichang-code-peek");
+				}
+				for (const actions of document.querySelectorAll(CODE_ACTIONS_SELECTOR)) actions.remove();
+			}
+		};
+	}
 	function initSichangHandler() {
 		if (window.location.hostname !== "sichang.xyz") return;
 		const ui = createPanel();
@@ -7315,6 +7507,7 @@ button[${BUSY_ATTR}]::before {
 		adopt(createImagefree());
 		adopt(createAccountStatus(host));
 		adopt(createOfficialPrefs(host));
+		adopt(createCodeFold());
 		function syncPlaybackRateButton() {
 			ui.rateCycle.textContent = `${host.playbackRate}×`;
 			ui.rateCycle.title = `播放倍速 ${host.playbackRate}×（仅已下载音频）`;

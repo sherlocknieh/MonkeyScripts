@@ -23,6 +23,7 @@ import { createMessageInsights } from './message-insights.js';
 import { createImagefree } from './imagefree.js';
 import { createAccountStatus } from './account-status.js';
 import { createOfficialPrefs } from './official-prefs.js';
+import { createCodeFold } from './code-fold.js';
 
 export default function initSichangHandler() {
     if (window.location.hostname !== 'sichang.xyz') return;
@@ -147,6 +148,8 @@ export default function initSichangHandler() {
     adopt(createAccountStatus(host));
     // 官方账号里的 TTS 默认音色/语速
     adopt(createOfficialPrefs(host));
+    // 对话里的代码块默认收成两行，长代码不再把整条回答撑开
+    adopt(createCodeFold());
 
     function syncPlaybackRateButton() {
         ui.rateCycle.textContent = `${host.playbackRate}×`;

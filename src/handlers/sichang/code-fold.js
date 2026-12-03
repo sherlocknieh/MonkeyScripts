@@ -86,20 +86,41 @@ function codeText(pre) {
     return (pre.querySelector('code') || pre).textContent || '';
 }
 
-// 恰好一行字：max-height 是 border-box，overflow 从 padding box 裁，
-// 所以只加上内边距；再补半行行距，让下边框落在第二行字的顶边，
-// 第一行下面不会显得贴得太紧，也不会把第二行文字露出来。
+// 第一行文字实际离块顶多远。不同字体的行盒内空隙不一样，按 CSS 行高估算
+// 会多露几个像素，所以用 Range 量文字首行；只取前 200 字，长代码也只量一次。
+function firstLineTop(block) {
+    const blockTop = block.getBoundingClientRect().top;
+    const range = document.createRange();
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const length = (node.nodeValue || '').length;
+        if (!length) continue;
+        range.setStart(node, 0);
+        range.setEnd(node, Math.min(length, 200));
+        for (const rect of range.getClientRects()) {
+            if (rect.height > 0) return rect.top - blockTop;
+        }
+    }
+    return null;
+}
+
+// 下边框落在第二行字的顶边：按文字首行位置 + 一行行高算，再退 1px，
+// 避免字体抗锯齿让第二行露出发丝一样的几像素。
 function peekHeight(pre) {
     const code = pre.querySelector('code') || pre;
     const codeStyle = getComputedStyle(code);
     const fontSize = parseFloat(codeStyle.fontSize) || 14;
     const lineHeight = parseFloat(codeStyle.lineHeight) || fontSize * 1.5;
+    const top = firstLineTop(pre);
+    if (top !== null) {
+        return Math.max(1, Math.floor(top + lineHeight * PEEK_LINES) - 1);
+    }
     const leading = Math.max(0, lineHeight - fontSize) / 2;
     const preStyle = getComputedStyle(pre);
     const paddingTop = parseFloat(preStyle.paddingTop) || 0;
     const border = (parseFloat(preStyle.borderTopWidth) || 0)
         + (parseFloat(preStyle.borderBottomWidth) || 0);
-    return Math.ceil(border + paddingTop + lineHeight * PEEK_LINES + leading);
+    return Math.max(1, Math.floor(border + paddingTop + lineHeight * PEEK_LINES + leading) - 1);
 }
 
 function ensureActions(pre, id, canFold, collapsed) {

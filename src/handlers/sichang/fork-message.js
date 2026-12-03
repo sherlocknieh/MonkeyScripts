@@ -1,5 +1,6 @@
 // 每条官方消息操作行里的「复刻到这条消息」：把当前会话截到该条为止复制成新会话。
 // 按钮以官方「复制消息」按钮为锚点注入；点击顺序对应官方消息顺序，数量不一致时拒绝。
+import { ICONS } from '../../core/icons.js';
 import { clearBusyIcons, setBusyIcon } from './busy-icon.js';
 import { canMutate, onSettled } from './hydration.js';
 import {
@@ -10,18 +11,6 @@ import {
 import { readConversationId } from './conversation-api.js';
 import { copyConversation, readConversationForCopy } from './conversation-copy.js';
 import { officialContext } from './official-page.js';
-
-const FORK_ICON = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="18" r="3"></circle>
-        <circle cx="6" cy="6" r="3"></circle>
-        <circle cx="18" cy="6" r="3"></circle>
-        <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path>
-        <path d="M12 12v3"></path>
-    </svg>
-`;
 
 function copyButtons() {
     return Array.from(document.querySelectorAll(OFFICIAL_COPY_SELECTOR));
@@ -61,7 +50,7 @@ export function createForkMessage() {
             button.setAttribute('data-sichang-fork', '');
             button.setAttribute('aria-label', FORK_BUTTON_LABEL);
             button.title = FORK_BUTTON_LABEL;
-            button.innerHTML = FORK_ICON;
+            button.innerHTML = ICONS.fork;
             button.disabled = state.busy;
             row.insertBefore(wrapper, span);
         }

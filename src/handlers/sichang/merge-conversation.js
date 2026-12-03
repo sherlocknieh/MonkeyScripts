@@ -10,6 +10,7 @@ import {
     OFFICIAL_HEADER_HISTORY_SELECTOR,
     OFFICIAL_NEW_CHAT_SELECTOR,
 } from './constants.js';
+import { ICONS } from '../../core/icons.js';
 import { clearBusyIcons, setBusyIcon } from './busy-icon.js';
 import { canMutate, onSettled } from './hydration.js';
 import {
@@ -27,16 +28,6 @@ import {
     copyMessageText,
     validateCopyMessages,
 } from './conversation-copy.js';
-
-const MERGE_ICON = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true">
-        <path d="M8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3"></path>
-        <path d="M14 3h7v7"></path>
-        <path d="M10 14 21 3"></path>
-    </svg>
-`;
 
 const ITEM_SELECTOR = '[data-sichang-merge-id]';
 const STYLE_ID = 'sichang-merge-dialog-style';
@@ -369,7 +360,7 @@ export function createConversationMerge() {
         next.setAttribute('data-sichang-merge', '');
         next.setAttribute('aria-label', MERGE_BUTTON_LABEL);
         next.title = `${MERGE_BUTTON_LABEL}（把当前会话追加到另一条会话）`;
-        next.innerHTML = MERGE_ICON;
+        next.innerHTML = ICONS.merge;
         anchor.parentElement.insertBefore(next, anchor);
         button = next;
         setBusy(state.busy);

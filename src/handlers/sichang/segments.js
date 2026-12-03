@@ -1,7 +1,7 @@
 // 分段视图与状态：时长时间、状态文案、展开面板、按钮可用性。
 // 记录级播放/合成流程通过 host 注入的回调完成，这里只负责把状态映射到 DOM。
 import { DEFAULT_SAMPLE_RATE } from './constants.js';
-import { ICONS } from './icons.js';
+import { ICONS } from '../../core/icons.js';
 import { formatDuration, formatSegmentDuration, previewText } from './text.js';
 import { VOICE_LABELS, voiceName } from './voices.js';
 

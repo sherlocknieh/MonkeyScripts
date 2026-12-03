@@ -1,7 +1,7 @@
 // 分段顺序播放：从某一段开始连播、自动接下一段、暂停继续与停止，以及记录头的整条播放按钮。
 // 实时时间线由 timeline.js 负责，这里只在切换时调用它。
 import { joinedPcm, pcmToWav } from './audio.js';
-import { ICONS } from './icons.js';
+import { ICONS } from '../../core/icons.js';
 
 export function createChain(host) {
     const { records } = host;

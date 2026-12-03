@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.03.1349
+// @version      2026.12.03.1358
 // @description  增强一些XX网站的浏览体验；接管思畅 AI 朗读与聊天增强
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%20%20%3CradialGradient%20id%3D%22bg%22%20cx%3D%2235%25%22%20cy%3D%2228%25%22%20r%3D%2285%25%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23333333%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000000%22%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22url(%23bg)%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2226.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff9000%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%3C!--%2018%2B%20%E5%B7%B2%E8%BD%AC%E8%BD%AE%E5%BB%93%EF%BC%88Liberation%20Sans%20Bold%2022px%EF%BC%89%EF%BC%8Cbbox%20%E4%B8%AD%E5%BF%83%E5%AF%B9%E9%BD%90%20(32%2C32)%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E5%AD%97%E4%BD%93%E5%92%8C%20dominant-baseline%20--%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M24.72%2039.57L14.48%2039.57L14.48%2037.33L18.23%2037.33L18.23%2027L14.60%2029.27L14.60%2026.90L18.39%2024.44L21.25%2024.44L21.25%2037.33L24.72%2037.33L24.72%2039.57M36.89%2035.31Q36.89%2037.44%2035.48%2038.61Q34.07%2039.79%2031.46%2039.79Q28.87%2039.79%2027.45%2038.62Q26.03%2037.45%2026.03%2035.33Q26.03%2033.88%2026.87%2032.89Q27.70%2031.89%2029.11%2031.66L29.11%2031.61Q27.89%2031.34%2027.13%2030.40Q26.38%2029.45%2026.38%2028.22Q26.38%2026.36%2027.70%2025.29Q29.01%2024.21%2031.42%2024.21Q33.88%2024.21%2035.20%2025.26Q36.51%2026.31%2036.51%2028.24Q36.51%2029.48%2035.77%2030.41Q35.02%2031.34%2033.76%2031.59L33.76%2031.63Q35.22%2031.87%2036.06%2032.83Q36.89%2033.79%2036.89%2035.31M33.41%2028.40Q33.41%2027.33%2032.91%2026.83Q32.42%2026.33%2031.42%2026.33Q29.46%2026.33%2029.46%2028.40Q29.46%2030.57%2031.44%2030.57Q32.43%2030.57%2032.92%2030.07Q33.41%2029.56%2033.41%2028.40M33.76%2035.06Q33.76%2032.69%2031.40%2032.69Q30.30%2032.69%2029.72%2033.31Q29.13%2033.93%2029.13%2035.10Q29.13%2036.44%2029.71%2037.05Q30.29%2037.66%2031.48%2037.66Q32.66%2037.66%2033.21%2037.05Q33.76%2036.44%2033.76%2035.06M49.52%2033.46L45.20%2033.46L45.20%2037.84L42.77%2037.84L42.77%2033.46L38.49%2033.46L38.49%2031.05L42.77%2031.05L42.77%2026.67L45.20%2026.67L45.20%2031.05L49.52%2031.05%22%2F%3E%0A%3C%2Fsvg%3E%0A
 // @match        https://greasyfork.org/*
@@ -175,7 +175,7 @@
 		};
 		return restore;
 	}
-	var FAVICON_URL = "data:image/svg+xml;base64," + btoa("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\">\n    <circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#000\"/>\n    <circle cx=\"32\" cy=\"32\" r=\"26.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\"/>\n    <!-- PH 已转轮廓（Liberation Sans Regular 26px），bbox 中心对齐 (32,32)，不依赖字体和 dominant-baseline -->\n    <path fill=\"#fff\" d=\"M29.91 28.44Q29.91 30.98 28.25 32.48Q26.59 33.97 23.75 33.97L18.49 33.97L18.49 40.94L16.07 40.94L16.07 23.06L23.6 23.06Q26.6 23.06 28.25 24.47Q29.91 25.87 29.91 28.44ZM27.47 28.46Q27.47 25 23.3 25L18.49 25L18.49 32.06L23.41 32.06Q27.47 32.06 27.47 28.46ZM45.51 40.94L45.51 32.65L35.83 32.65L35.83 40.94L33.41 40.94L33.41 23.06L35.83 23.06L35.83 30.62L45.51 30.62L45.51 23.06L47.93 23.06L47.93 40.94L45.51 40.94Z\"/>\n</svg>\n");
+	var FAVICON_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\">\n    <circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#000\"/>\n    <circle cx=\"32\" cy=\"32\" r=\"26.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\"/>\n    <!-- PH 已转轮廓（Liberation Sans Regular 26px），bbox 中心对齐 (32,32)，不依赖字体和 dominant-baseline -->\n    <path fill=\"#fff\" d=\"M29.91 28.44Q29.91 30.98 28.25 32.48Q26.59 33.97 23.75 33.97L18.49 33.97L18.49 40.94L16.07 40.94L16.07 23.06L23.6 23.06Q26.6 23.06 28.25 24.47Q29.91 25.87 29.91 28.44ZM27.47 28.46Q27.47 25 23.3 25L18.49 25L18.49 32.06L23.41 32.06Q27.47 32.06 27.47 28.46ZM45.51 40.94L45.51 32.65L35.83 32.65L35.83 40.94L33.41 40.94L33.41 23.06L35.83 23.06L35.83 30.62L45.51 30.62L45.51 23.06L47.93 23.06L47.93 40.94L45.51 40.94Z\"/>\n</svg>\n");
 	function replaceFavicon() {
 		const links = [...document.querySelectorAll("link[rel*=\"icon\"]")];
 		const originals = links.map((link) => ({
@@ -670,6 +670,21 @@
 			progressState = "idle";
 		};
 	}
+	var ICONS = {
+		play: "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\" stroke=\"none\"><path d=\"M8.2 5.4v13.2L19 12z\"/></svg>\n",
+		pause: "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\" stroke=\"none\"><rect x=\"7.4\" y=\"5.4\" width=\"3.4\" height=\"13.2\" rx=\"1.7\"/><rect x=\"13.2\" y=\"5.4\" width=\"3.4\" height=\"13.2\" rx=\"1.7\"/></svg>\n",
+		regen: "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.9 2.4L20 8.5\"/><path d=\"M20 3.5v5h-5\"/></svg>\n",
+		chevron: "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"m9 6 6 6-6 6\"/>\n</svg>\n",
+		download: "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4.5v10\"/><path d=\"m7.8 10.6 4.2 4.2 4.2-4.2\"/><path d=\"M5.5 19h13\"/></svg>\n",
+		close: "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m7 7 10 10M17 7 7 17\"/></svg>\n",
+		synth: "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 5 6.5 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.5L11 19z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7\"/><path d=\"M18.5 6a9 9 0 0 1 0 12\"/></svg>\n",
+		waiting: "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"6.6\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"17.4\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/></svg>\n",
+		openExternal: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M15 3h6v6\"/><path d=\"M10 14L21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg>\n",
+		plus: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>\n",
+		clone: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg>\n",
+		fork: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"18\" r=\"3\"/><circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><path d=\"M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9\"/><path d=\"M12 12v3\"/></svg>\n",
+		merge: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3\"/><path d=\"M14 3h7v7\"/><path d=\"M10 14 21 3\"/></svg>\n"
+	};
 	function openInBackground(url) {
 		if (typeof GM_openInTab === "function") {
 			GM_openInTab(url, { active: false });
@@ -682,7 +697,6 @@
 	var ACTIONS_SELECTOR = ".minds-chat-message-actions";
 	var MESSAGE_SELECTOR$1 = ".assistant";
 	var OPEN_ALL_CLASS = "nsfw-imagefree-open-all";
-	var OPEN_ALL_ICON = "<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M15 3h6v6\"></path><path d=\"M10 14L21 3\"></path><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"></path></svg>";
 	var MAX_PROMPT_LENGTH$1 = 5e3;
 	var cleanups = new Map();
 	function readCode(block) {
@@ -718,7 +732,7 @@
 		button.classList.add(OPEN_ALL_CLASS);
 		button.setAttribute("aria-label", "在 Imagefree 中打开本回答");
 		button.title = "在后台打开 Imagefree：有代码块时逐个打开，否则用回答正文";
-		button.innerHTML = OPEN_ALL_ICON;
+		button.innerHTML = ICONS.openExternal;
 		const onClick = () => openAllCodeblocks(group);
 		button.addEventListener("click", onClick);
 		group.appendChild(button);
@@ -1049,18 +1063,6 @@
 		1.5,
 		2
 	];
-	var shape = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
-	var solid = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" stroke="none">${body}</svg>`;
-	var ICONS = {
-		play: solid("<path d=\"M8.2 5.4v13.2L19 12z\"/>"),
-		pause: solid("<rect x=\"7.4\" y=\"5.4\" width=\"3.4\" height=\"13.2\" rx=\"1.7\"/><rect x=\"13.2\" y=\"5.4\" width=\"3.4\" height=\"13.2\" rx=\"1.7\"/>"),
-		regen: shape("<path d=\"M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.9 2.4L20 8.5\"/><path d=\"M20 3.5v5h-5\"/>"),
-		chevron: shape("<path d=\"m9 6 6 6-6 6\"/>"),
-		download: shape("<path d=\"M12 4.5v10\"/><path d=\"m7.8 10.6 4.2 4.2 4.2-4.2\"/><path d=\"M5.5 19h13\"/>"),
-		close: shape("<path d=\"m7 7 10 10M17 7 7 17\"/>"),
-		synth: shape("<path d=\"M11 5 6.5 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.5L11 19z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7\"/><path d=\"M18.5 6a9 9 0 0 1 0 12\"/>"),
-		waiting: shape("<circle cx=\"6.6\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"17.4\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/>")
-	};
 	var VOICE_GROUPS = [{
 		label: "中文",
 		voices: [
@@ -4473,14 +4475,6 @@ button[${BUSY_ATTR}]::before {
 			}
 		};
 	}
-	var COPY_ICON = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true">
-        <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
-        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
-    </svg>
-`;
 	function cloneTitle(title) {
 		return `${title || "新对话"}${CLONE_TITLE_SUFFIX}`;
 	}
@@ -4521,7 +4515,7 @@ button[${BUSY_ATTR}]::before {
 			next.setAttribute("data-sichang-clone", "");
 			next.setAttribute("aria-label", CLONE_BUTTON_LABEL);
 			next.title = CLONE_BUTTON_LABEL;
-			next.innerHTML = COPY_ICON;
+			next.innerHTML = ICONS.clone;
 			source.parentElement.insertBefore(next, source);
 			button = next;
 			setBusy(state.busy);
@@ -4585,15 +4579,6 @@ button[${BUSY_ATTR}]::before {
 			}
 		};
 	}
-	var MERGE_ICON = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true">
-        <path d="M8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3"></path>
-        <path d="M14 3h7v7"></path>
-        <path d="M10 14 21 3"></path>
-    </svg>
-`;
 	var ITEM_SELECTOR = "[data-sichang-merge-id]";
 	var STYLE_ID$3 = "sichang-merge-dialog-style";
 	var CSS$3 = `
@@ -4877,7 +4862,7 @@ button[${BUSY_ATTR}]::before {
 			next.setAttribute("data-sichang-merge", "");
 			next.setAttribute("aria-label", MERGE_BUTTON_LABEL);
 			next.title = `${MERGE_BUTTON_LABEL}（把当前会话追加到另一条会话）`;
-			next.innerHTML = MERGE_ICON;
+			next.innerHTML = ICONS.merge;
 			anchor.parentElement.insertBefore(next, anchor);
 			button = next;
 			setBusy(state.busy);
@@ -5509,14 +5494,6 @@ button[${BUSY_ATTR}]::before {
 			loadList();
 		});
 	}
-	var PLUS_ICON = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 12h14"></path>
-        <path d="M12 5v14"></path>
-    </svg>
-`;
 	var MENU_SELECTOR = "[data-sichang-add-menu]";
 	var ROLE_SELECTOR = "[data-sichang-add-role]";
 	var DUPLICATE_ITEM_SELECTOR = "[data-sichang-add-duplicate]";
@@ -5739,7 +5716,7 @@ button[${BUSY_ATTR}]::before {
 			next.setAttribute("aria-label", ADD_BUBBLE_BUTTON_LABEL);
 			next.title = `${ADD_BUBBLE_BUTTON_LABEL}（选择提问或回答）`;
 			next.setAttribute("aria-haspopup", "menu");
-			next.innerHTML = PLUS_ICON;
+			next.innerHTML = ICONS.plus;
 			composer.send.parentElement.insertBefore(next, composer.send);
 			button = next;
 			setBusy(state.busy);
@@ -5757,7 +5734,7 @@ button[${BUSY_ATTR}]::before {
 				insert.setAttribute("aria-label", INSERT_BUBBLE_BUTTON_LABEL);
 				insert.title = `${INSERT_BUBBLE_BUTTON_LABEL}（插入提问、回答或其它消息）`;
 				insert.setAttribute("aria-haspopup", "menu");
-				insert.innerHTML = PLUS_ICON;
+				insert.innerHTML = ICONS.plus;
 				insert.disabled = state.busy;
 				row.insertBefore(wrapper, span);
 			}
@@ -6138,17 +6115,6 @@ button[${BUSY_ATTR}]::before {
 			}
 		};
 	}
-	var FORK_ICON = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="18" r="3"></circle>
-        <circle cx="6" cy="6" r="3"></circle>
-        <circle cx="18" cy="6" r="3"></circle>
-        <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path>
-        <path d="M12 12v3"></path>
-    </svg>
-`;
 	function copyButtons() {
 		return Array.from(document.querySelectorAll(OFFICIAL_COPY_SELECTOR));
 	}
@@ -6180,7 +6146,7 @@ button[${BUSY_ATTR}]::before {
 				button.setAttribute("data-sichang-fork", "");
 				button.setAttribute("aria-label", FORK_BUTTON_LABEL);
 				button.title = FORK_BUTTON_LABEL;
-				button.innerHTML = FORK_ICON;
+				button.innerHTML = ICONS.fork;
 				button.disabled = state.busy;
 				row.insertBefore(wrapper, span);
 			}
@@ -6914,15 +6880,6 @@ button[${BUSY_ATTR}]::before {
 			}
 		};
 	}
-	var IMAGEFREE_ICON = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true">
-        <path d="M15 3h6v6"></path>
-        <path d="M10 14L21 3"></path>
-        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-    </svg>
-`;
 	var FENCED_CODE_RE = /```[^\n]*\n([\s\S]*?)```/g;
 	var MAX_PROMPT_LENGTH = 5e3;
 	function promptsOf(content) {
@@ -6960,7 +6917,7 @@ button[${BUSY_ATTR}]::before {
 				button.setAttribute("data-sichang-imagefree", "");
 				button.setAttribute("aria-label", IMAGEFREE_BUTTON_LABEL);
 				button.title = "在后台打开 Imagefree：有代码块时逐个打开，否则用回答正文";
-				button.innerHTML = IMAGEFREE_ICON;
+				button.innerHTML = ICONS.openExternal;
 				row.appendChild(wrapper);
 			}
 		}

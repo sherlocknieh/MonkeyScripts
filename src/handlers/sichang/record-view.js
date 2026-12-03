@@ -1,7 +1,7 @@
 // 记录条目：列表行、摘要、下载与删除。
 // 记录头只做收纳，播放/重生成逻辑都通过 host 注入的回调触发。
 import { DEFAULT_SAMPLE_RATE, MAX_RECORDS } from './constants.js';
-import { ICONS } from './icons.js';
+import { ICONS } from '../../core/icons.js';
 import { SEGMENT_ICONS } from './segments.js';
 import { voiceName } from './voices.js';
 import { formatDuration, previewText } from './text.js';

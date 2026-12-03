@@ -15,6 +15,7 @@ import {
     OFFICIAL_COPY_SELECTOR,
     OFFICIAL_MESSAGE_GROUP_SELECTOR,
 } from './constants.js';
+import { ICONS } from '../../core/icons.js';
 import { clearBusyIcons, setBusyIcon } from './busy-icon.js';
 import { canMutate, onSettled } from './hydration.js';
 import {
@@ -37,15 +38,6 @@ import {
     officialContext,
     setNativeValue,
 } from './official-page.js';
-
-const PLUS_ICON = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 12h14"></path>
-        <path d="M12 5v14"></path>
-    </svg>
-`;
 
 const MENU_SELECTOR = '[data-sichang-add-menu]';
 const ROLE_SELECTOR = '[data-sichang-add-role]';
@@ -327,7 +319,7 @@ export function createAddBubble() {
         next.setAttribute('aria-label', ADD_BUBBLE_BUTTON_LABEL);
         next.title = `${ADD_BUBBLE_BUTTON_LABEL}（选择提问或回答）`;
         next.setAttribute('aria-haspopup', 'menu');
-        next.innerHTML = PLUS_ICON;
+        next.innerHTML = ICONS.plus;
         // 按钮组顺序：语音 → 加号 → 发送，加号紧贴在发送按钮左侧
         composer.send.parentElement.insertBefore(next, composer.send);
         button = next;
@@ -349,7 +341,7 @@ export function createAddBubble() {
             insert.setAttribute('aria-label', INSERT_BUBBLE_BUTTON_LABEL);
             insert.title = `${INSERT_BUBBLE_BUTTON_LABEL}（插入提问、回答或其它消息）`;
             insert.setAttribute('aria-haspopup', 'menu');
-            insert.innerHTML = PLUS_ICON;
+            insert.innerHTML = ICONS.plus;
             insert.disabled = state.busy;
             row.insertBefore(wrapper, span);
         }

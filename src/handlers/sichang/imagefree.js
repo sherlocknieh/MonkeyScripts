@@ -1,6 +1,7 @@
 // 每条回答操作行的「在 Imagefree 中打开这条回答」：把回答正文当提示词。
 // 正文里有围栏代码块时逐个代码块各开一个后台标签，没有代码块则只开正文。
 // 正文直接取 React fiber 上的 message.content（Markdown 源文本），不依赖气泡 DOM 结构。
+import { ICONS } from '../../core/icons.js';
 import {
     IMAGEFREE_BUTTON_LABEL,
     IMAGEFREE_BUTTON_SELECTOR,
@@ -12,15 +13,6 @@ import { fiberMessage } from './official-page.js';
 import { buildImagefreePromptUrl } from '../../core/imagefreePrompt.js';
 import openInBackground from '../../core/openInBackground.js';
 
-const IMAGEFREE_ICON = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true">
-        <path d="M15 3h6v6"></path>
-        <path d="M10 14L21 3"></path>
-        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-    </svg>
-`;
 const FENCED_CODE_RE = /```[^\n]*\n([\s\S]*?)```/g;
 // 与 Venice 入口一致，避免超长正文把 URL 撑到浏览器上限
 const MAX_PROMPT_LENGTH = 5000;
@@ -76,7 +68,7 @@ export function createImagefree() {
             button.setAttribute('data-sichang-imagefree', '');
             button.setAttribute('aria-label', IMAGEFREE_BUTTON_LABEL);
             button.title = '在后台打开 Imagefree：有代码块时逐个打开，否则用回答正文';
-            button.innerHTML = IMAGEFREE_ICON;
+            button.innerHTML = ICONS.openExternal;
             // 追加到操作行末尾（「生成图片」之后）
             row.appendChild(wrapper);
         }

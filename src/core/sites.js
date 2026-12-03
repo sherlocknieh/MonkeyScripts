@@ -18,6 +18,7 @@ export const MATCH_PATTERNS = [
     'https://venice.ai/*',
     'https://grok.com/*',
     'https://sichang.xyz/*',
+    'https://*.createporn.com/*',
 ];
 
 // @match 语法：* 匹配任意字符；`*.` 前缀表示域名及其子域；其余字符按字面量处理。

@@ -12,6 +12,7 @@
 - **GreasyFork / SleazyFork**：两个站点页面互链。
 - **Tekjam**：相册页恢复移动端视图切换；图片响应式多列瀑布流，Large photos 保持单列。
 - **Imagefree**：提示词框随内容长高（82–320px）、预览按图片原比例完整显示、标签栏显示生成中/成功/失败状态、支持从外站链接带入提示词。
+- **CreatePorn**：创建页的标签分类栏自动折叠。
 - **Venice**：在回答操作栏加「Imagefree」按钮，把该回答的全部代码块逐个在后台打开到 Imagefree 生成器；回答没有代码时改用回答正文。
 - **思畅 AI（`sichang.xyz`）**：
   - 接管官方「朗读」：按句分段请求、边下边播，官方播放器不出声；支持实时暂停/继续/跳转、已下载音频倍速、分段试听与单段/整条重生成。
@@ -22,7 +23,7 @@
 
 ## 支持站点
 
-[src/core/sites.js](./src/core/sites.js) 的 `MATCH_PATTERNS` 是唯一真源，当前覆盖 GreasyFork、SleazyFork、PornHub 及子域、Musedam、NSFW.xxx、rule34、Anacams 帖子页、Tekjam 相册页、Imagefree 及子域、Venice、思畅 AI、Elite Babes、Hot Naked Women、HD Porn Pictures、PornPics。
+[src/core/sites.js](./src/core/sites.js) 的 `MATCH_PATTERNS` 是唯一真源，当前覆盖 GreasyFork、SleazyFork、PornHub 及子域、Musedam、NSFW.xxx、rule34、Anacams 帖子页、Tekjam 相册页、Imagefree 及子域、Venice、思畅 AI、CreatePorn 及子域、Elite Babes、Hot Naked Women、HD Porn Pictures、PornPics。
 
 ## 安装
 

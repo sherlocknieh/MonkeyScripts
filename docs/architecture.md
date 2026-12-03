@@ -16,12 +16,13 @@
 - `src/core/imagefreePrompt.js`：imagefree 提示词直传的 URL 编码/解码；提示词放在 hash 里的 base64url 中，Venice 代码块入口与 imagefree handler 共用。
 - `src/core/openInBackground.js`：后台新标签打开链接；优先 `GM_openInTab(url, { active: false })`，无脚本管理器环境退回 `window.open`。
 - `src/core/pageWindow.js`：页面自己的 `window`。脚本带 `@grant`，运行在脚本管理器沙箱里；需要包装页面 `fetch` 时必须用这里的 `pageWindow.fetch`，沙箱里的 `window.fetch` 拦不到页面请求。
-- `src/assets/icon.svg`：脚本图标，`@icon` 与站点 favicon 共用；源码用 `?raw` 导入，`vite.config.js` 直接读文件；亮橙圆白字加白环，彩色底不会被深色模式判定为暗色图标，圆底另留 15% 透明作兜底（原因见 `known-issues.md`）。`18+` 已转成轮廓路径并按包围盒居中，不受字体回退和 `dominant-baseline` 支持差异影响。
+- `src/assets/icon.svg`：脚本清单图标，只用于 `@icon`（`vite.config.js` 直接读文件）；亮橙圆白字加白环，彩色底不会被深色模式判定为暗色图标，圆底另留 15% 透明作兜底（原因见 `known-issues.md`）。`18+` 已转成轮廓路径并按包围盒居中，不受字体回退和 `dominant-baseline` 支持差异影响。
+- `src/assets/pornhub-favicon.svg`：PornHub 标签页图标，只由 `src/handlers/pornhub/favicon.js` 以 `?raw` 导入；设计可与脚本图标相同，但独立维护，改一边不会影响另一边。
 - `src/handlers/video.js`：通用 `<video>` 处理；音量设为 50%、取消静音，并在 Musedam 页面尝试自动播放。
 - `src/handlers/pornhub/index.js`：PornHub handler 聚合入口；判断域名后组合年龄验证、背景播放、favicon、标题、GIF 链接与搜索切换。
 - `src/handlers/pornhub/dom.js`：PornHub 选择器契约；站点 class 名是混淆产物，改版时只改这里。
 - `src/handlers/pornhub/backgroundPlayback.js`：阻止页面因切后台而暂停媒体；改的是页面共享原型，清理时可还原。
-- `src/handlers/pornhub/favicon.js`：替换 favicon，清理时写回原图标。
+- `src/handlers/pornhub/favicon.js`：用 `src/assets/pornhub-favicon.svg` 替换 favicon，清理时写回原图标。
 - `src/handlers/pornhub/videoEnhancements.js`：移除年龄验证、取消 GIF 静音、显示原始标题。
 - `src/handlers/pornhub/gifLink.js`：为带 `data-gif` 的元素添加 GIF 链接。
 - `src/handlers/pornhub/searchSwitch.js`：在 Video/GIF 搜索页之间跳转或添加切换按钮；跳转 GIF 搜索页时把搜索词清理为字母、数字和空格。

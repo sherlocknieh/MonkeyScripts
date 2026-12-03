@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imagefree 生成态图标 · 重设计概念</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 32px 72px;
+    background: #0b0c0f;
+    color: #e8eaed;
+    font: 14px/1.65 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 24px; letter-spacing: .2px; margin: 0 0 6px; }
+  .sub { margin: 0 0 10px; color: #8b929d; max-width: 860px; }
+  .rules { margin: 0 0 32px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; color: #6f7783; font-size: 12px; }
+  .rules li::before { content: "· "; color: #ff9000; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
+  .card { background: #12141a; border: 1px solid #232630; border-radius: 16px; padding: 20px; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card h2 span { color: #ff9000; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .card h2 em { font-style: normal; color: #6f7783; font-size: 11px; margin-left: 6px; }
+  .card p { margin: 0 0 14px; min-height: 58px; color: #8b929d; font-size: 12.5px; }
+  .stage { display: flex; align-items: center; justify-content: center; height: 132px; border-radius: 10px; margin-bottom: 12px; }
+  .stage.dark { background: #07080a; border: 1px solid #1b1e25; }
+  .stage.light { background: #f4f5f7; border: 1px solid #e2e4e8; }
+  .stage img { width: 96px; height: 96px; display: block; }
+  .sizes { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 4px; }
+  .sizes figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .sizes img { display: block; }
+  .sizes figcaption { color: #6f7783; font-size: 10px; font-variant-numeric: tabular-nums; }
+  .strip { margin-top: 44px; }
+  .strip h2 { font-size: 16px; margin: 0 0 4px; }
+  .strip > p { margin: 0 0 16px; color: #8b929d; font-size: 12.5px; max-width: 860px; }
+  .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .panel { padding: 12px; border-radius: 12px; }
+  .panel.dark { background: #0e1014; border: 1px solid #1e212a; }
+  .panel.light { background: #f4f5f7; border: 1px solid #e2e4e8; }
+  .panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 8px; opacity: .55; }
+  .panel.light .panel-title { color: #6f7783; opacity: 1; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; font-size: 12px; }
+  .panel.dark .row { color: #cfd4dc; }
+  .panel.dark .row + .row { border-top: 1px solid #191c23; }
+  .panel.light .row { color: #33373d; }
+  .panel.light .row + .row { border-top: 1px solid #e4e6ea; }
+  .row img { width: 20px; height: 20px; flex: none; }
+  .row b { font-weight: 600; }
+  .row em { margin-left: auto; font-style: normal; font-size: 11px; opacity: .5; font-variant-numeric: tabular-nums; }
+  .family { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .triple { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: #0e1014; border: 1px solid #1e212a; }
+  .triple figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .triple img { width: 40px; height: 40px; }
+  .triple figcaption { font-size: 10px; color: #6f7783; }
+  .tabs { display: grid; gap: 10px; }
+  .tab { display: flex; align-items: center; gap: 8px; max-width: 260px; padding: 6px 10px; border-radius: 8px 8px 0 0; background: #202329; border: 1px solid #2b2f38; border-bottom: 0; font-size: 12px; color: #cfd4dc; }
+  .tab img { width: 16px; height: 16px; flex: none; }
+  .tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  footer { margin-top: 36px; color: #6f7783; font-size: 12px; }
+  code { color: #ffb454; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Imagefree 生成态图标 · 重设计概念</h1>
+  <p class="sub">7 个不同思路的「生成中」favicon，最终选定 <b>05 缺口弧环</b>，并按你的要求改成白底 + 绿色加粗弧环（见顶部最终方案）。下方保留探索过程，便于回看取舍。</p>
+  <ul class="rules">
+    <li>64×64 viewBox，tab 内实际 16px</li>
+    <li>自带配色，不依赖页面样式</li>
+    <li>静态，不播放动画</li>
+    <li>符号笔画 ≥ 4 单位，保证 16px 可辨</li>
+  </ul>
+
+  <section class="strip" style="margin-top:0">
+    <h2>最终方案 · 绿弧白盘</h2>
+    <p>白底 + 绿色进度弧，环半径放大到 20、描边加到 7，比候选方案更醒目；白盘靠一圈 8% 黑描边在浅色标签栏里保住边界。</p>
+    <div class="grid">
+      <article class="card">
+        <h2><span>★</span>深色标签栏</h2>
+        <p>白盘在深色背景下最跳，绿色弧环与站点生成按钮同色系，和绿色对勾、黄色感叹号仍能靠图形分开。</p>
+        <div class="stage dark"><img src="../../../src/assets/icons/imagefree-generating.svg" alt="最终方案"></div>
+        <div class="sizes">
+          <figure><img src="../../../src/assets/icons/imagefree-generating.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+          <figure><img src="../../../src/assets/icons/imagefree-generating.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+          <figure><img src="../../../src/assets/icons/imagefree-generating.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+        </div>
+      </article>
+      <article class="card">
+        <h2><span>★</span>浅色标签栏</h2>
+        <p>白盘与浅底接近，靠极淡描边分离；此时绿色弧环承担全部辨识，因此环必须够粗、够大。</p>
+        <div class="stage light"><img src="../../../src/assets/icons/imagefree-generating.svg" alt="最终方案"></div>
+        <div class="sizes">
+          <figure><img src="../../../src/assets/icons/imagefree-generating.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+          <figure><img src="../../../src/assets/icons/imagefree-generating.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+          <figure><img src="../../../src/assets/icons/imagefree-generating.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+        </div>
+      </article>
+    </div>
+    <p style="margin-top:20px">16px 标签栏实况：</p>
+    <div class="tabs">
+      <div class="tab"><img src="../../../src/assets/icons/imagefree-generating.svg" alt=""><span>Imagefree · 最终方案</span></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <h2><span>00</span>当前版本（基线）</h2>
+      <p>蓝紫渐变 + 白色时钟。渐变在 16px 下会糊成一块，时针与分针长度接近，读起来更像一枚「表盘」而非「正在处理」。</p>
+      <div class="stage dark"><img src="00-baseline-clock.svg" alt="当前生成态图标"></div>
+      <div class="sizes">
+        <figure><img src="00-baseline-clock.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="00-baseline-clock.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="00-baseline-clock.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>01</span>精修时钟<em>保守</em></h2>
+      <p>保留「时钟 = 耗时」的既有认知，只做减法：改扁平蓝、加粗指针、缩短时针。改动最小，用户不需要重新学习。</p>
+      <div class="stage dark"><img src="01-clock-refined.svg" alt="精修时钟"></div>
+      <div class="sizes">
+        <figure><img src="01-clock-refined.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="01-clock-refined.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="01-clock-refined.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>02</span>沙漏<em>时间</em></h2>
+      <p>把「等待」从钟表换成沙漏：上下两块深色实体在 16px 下是两条实心色块，比细线指针更抗缩放，也天然带「进行中」的方向感。</p>
+      <div class="stage dark"><img src="02-hourglass.svg" alt="沙漏"></div>
+      <div class="sizes">
+        <figure><img src="02-hourglass.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="02-hourglass.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="02-hourglass.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>03</span>AI 星光<em>生成</em></h2>
+      <p>四角星是当下「AI 生成」的通用符号，小星做点缀。语义最贴合产品能力，但和其他 AI 工具撞脸的概率也最高。</p>
+      <div class="stage dark"><img src="03-sparkle.svg" alt="AI 星光"></div>
+      <div class="sizes">
+        <figure><img src="03-sparkle.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="03-sparkle.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="03-sparkle.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>04</span>画框山峰<em>图像</em></h2>
+      <p>直接画出「正在生成的图片」：相框 + 山峰 + 右上角星光。信息量最大，16px 下相框与山体仍能分开，是语义最直白的一版。</p>
+      <div class="stage dark"><img src="04-image-frame.svg" alt="画框山峰"></div>
+      <div class="sizes">
+        <figure><img src="04-image-frame.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="04-image-frame.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="04-image-frame.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>05</span>进度弧环<em>已选形状</em></h2>
+      <p>缺口圆环是最通用的「加载中」语法，圆头断口自带方向感。造型最中性，不含「图片」或「AI」暗示，但 16px 下依然是所有版本里最好认的一个。</p>
+      <div class="stage dark"><img src="05-progress-ring.svg" alt="进度环"></div>
+      <div class="sizes">
+        <figure><img src="05-progress-ring.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="05-progress-ring.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="05-progress-ring.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>06</span>三点等待<em>极简</em></h2>
+      <p>三个由小到大的圆点，缩放最稳、笔画最少，任何尺寸都不会糊。代价是辨识度偏低，更像「省略号 / 更多」。</p>
+      <div class="stage dark"><img src="06-dots.svg" alt="三点等待"></div>
+      <div class="sizes">
+        <figure><img src="06-dots.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="06-dots.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="06-dots.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>07</span>脉冲扩散<em>活动</em></h2>
+      <p>实心核心 + 两圈渐隐波纹，像正在向外扩散的算力。视觉最安静，和成功、失败两个实心圆盘摆在一起时体积感最一致。</p>
+      <div class="stage dark"><img src="07-pulse.svg" alt="脉冲扩散"></div>
+      <div class="sizes">
+        <figure><img src="07-pulse.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="07-pulse.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="07-pulse.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+  </section>
+
+  <section class="strip">
+    <h2>05 弧环 · 配色候选</h2>
+    <p>形状定为缺口弧环后，只剩底色要定。约束是：同一标签栏里要同时区别于绿色「成功」和黄色「失败」，又不要撞上站点自身的橙色主色。</p>
+    <div class="grid">
+      <article class="card">
+        <h2><span>A</span>紫罗兰<em>推荐</em></h2>
+        <p>与绿、黄两条色相的距离都最远，白弧对比度约 6:1。冷色天然带「处理中」的语义，也不与站点橙色冲突。</p>
+        <div class="stage dark"><img src="05-progress-ring-violet.svg" alt="紫罗兰弧环"></div>
+        <div class="sizes">
+          <figure><img src="05-progress-ring-violet.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+          <figure><img src="05-progress-ring-violet.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+          <figure><img src="05-progress-ring-violet.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2><span>B</span>品红</h2>
+        <p>饱和度最高，深色标签栏里最跳。缺点是和白弧的对比略低于紫罗兰，且在浅色标签栏里略显刺眼。</p>
+        <div class="stage dark"><img src="05-progress-ring-magenta.svg" alt="品红弧环"></div>
+        <div class="sizes">
+          <figure><img src="05-progress-ring-magenta.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+          <figure><img src="05-progress-ring-magenta.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+          <figure><img src="05-progress-ring-magenta.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2><span>C</span>青色</h2>
+        <p>比蓝色更冷、更偏绿，和成功态的绿在同一色相家族里，远看容易归成一类。适合想要「清爽」而非「突出」的场景。</p>
+        <div class="stage dark"><img src="05-progress-ring-cyan.svg" alt="青色弧环"></div>
+        <div class="sizes">
+          <figure><img src="05-progress-ring-cyan.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+          <figure><img src="05-progress-ring-cyan.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+          <figure><img src="05-progress-ring-cyan.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2><span>D</span>石墨</h2>
+        <p>最克制，不加入任何情绪色。代价是深色标签栏里存在感偏弱，且不像「进行中」，更像「已暂停」。</p>
+        <div class="stage dark"><img src="05-progress-ring-graphite.svg" alt="石墨弧环"></div>
+        <div class="sizes">
+          <figure><img src="05-progress-ring-graphite.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+          <figure><img src="05-progress-ring-graphite.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+          <figure><img src="05-progress-ring-graphite.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2><span>E</span>橙</h2>
+        <p>和站点主色一致，品牌感最强。但橙与失败的黄只隔一档色相，小尺寸下容易读成同一组状态。</p>
+        <div class="stage dark"><img src="05-progress-ring-orange.svg" alt="橙色弧环"></div>
+        <div class="sizes">
+          <figure><img src="05-progress-ring-orange.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+          <figure><img src="05-progress-ring-orange.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+          <figure><img src="05-progress-ring-orange.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+        </div>
+      </article>
+    </div>
+
+    <p style="margin-top:20px">16px 标签栏实况：</p>
+    <div class="tabs">
+      <div class="tab"><img src="05-progress-ring-violet.svg" alt=""><span>Imagefree · A 紫罗兰</span></div>
+      <div class="tab"><img src="05-progress-ring-magenta.svg" alt=""><span>Imagefree · B 品红</span></div>
+      <div class="tab"><img src="05-progress-ring-cyan.svg" alt=""><span>Imagefree · C 青色</span></div>
+      <div class="tab"><img src="05-progress-ring-graphite.svg" alt=""><span>Imagefree · D 石墨</span></div>
+      <div class="tab"><img src="05-progress-ring-orange.svg" alt=""><span>Imagefree · E 橙</span></div>
+    </div>
+  </section>
+
+  <section class="strip">
+    <h2>与成功 / 失败同框</h2>
+    <p>三个状态会连续出现，体积、描边和留白必须一致。每行依次是「生成中 → 成功 → 失败」。</p>
+    <div class="family">
+      <div class="triple">
+        <figure><img src="../../../src/assets/icons/imagefree-generating.svg" alt=""><figcaption>★ 最终生成中</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-success.svg" alt=""><figcaption>成功</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-fail.svg" alt=""><figcaption>失败</figcaption></figure>
+      </div>
+      <div class="triple">
+        <figure><img src="00-baseline-clock.svg" alt=""><figcaption>00 生成中</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-success.svg" alt=""><figcaption>成功</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-fail.svg" alt=""><figcaption>失败</figcaption></figure>
+      </div>
+      <div class="triple">
+        <figure><img src="02-hourglass.svg" alt=""><figcaption>02 生成中</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-success.svg" alt=""><figcaption>成功</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-fail.svg" alt=""><figcaption>失败</figcaption></figure>
+      </div>
+      <div class="triple">
+        <figure><img src="03-sparkle.svg" alt=""><figcaption>03 生成中</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-success.svg" alt=""><figcaption>成功</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-fail.svg" alt=""><figcaption>失败</figcaption></figure>
+      </div>
+      <div class="triple">
+        <figure><img src="04-image-frame.svg" alt=""><figcaption>04 生成中</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-success.svg" alt=""><figcaption>成功</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-fail.svg" alt=""><figcaption>失败</figcaption></figure>
+      </div>
+      <div class="triple">
+        <figure><img src="05-progress-ring.svg" alt=""><figcaption>05 生成中</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-success.svg" alt=""><figcaption>成功</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-fail.svg" alt=""><figcaption>失败</figcaption></figure>
+      </div>
+      <div class="triple">
+        <figure><img src="07-pulse.svg" alt=""><figcaption>07 生成中</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-success.svg" alt=""><figcaption>成功</figcaption></figure>
+        <figure><img src="../../../src/assets/icons/imagefree-fail.svg" alt=""><figcaption>失败</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip">
+    <h2>标签栏实况</h2>
+    <p>按 16px 实际显示尺寸，放在深色与浅色标签栏里对比。</p>
+    <div class="tabs">
+      <div class="tab"><img src="00-baseline-clock.svg" alt=""><span>Imagefree · 当前</span></div>
+      <div class="tab"><img src="01-clock-refined.svg" alt=""><span>Imagefree · 01 精修时钟</span></div>
+      <div class="tab"><img src="02-hourglass.svg" alt=""><span>Imagefree · 02 沙漏</span></div>
+      <div class="tab"><img src="03-sparkle.svg" alt=""><span>Imagefree · 03 AI 星光</span></div>
+      <div class="tab"><img src="04-image-frame.svg" alt=""><span>Imagefree · 04 画框山峰</span></div>
+      <div class="tab"><img src="05-progress-ring.svg" alt=""><span>Imagefree · 05 进度环</span></div>
+      <div class="tab"><img src="06-dots.svg" alt=""><span>Imagefree · 06 三点等待</span></div>
+      <div class="tab"><img src="07-pulse.svg" alt=""><span>Imagefree · 07 脉冲扩散</span></div>
+    </div>
+  </section>
+
+  <footer>最终方案已写入 <code>src/assets/icons/imagefree-generating.svg</code>；<code>src/handlers/imagefree.js</code> 以 <code>?raw</code> 导入，无需改代码。</footer>
+</div>
+</body>
+</html>

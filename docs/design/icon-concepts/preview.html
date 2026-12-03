@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSFW Tools · 图标重设计概念</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 32px 72px;
+    background: #0b0c0f;
+    color: #e8eaed;
+    font: 14px/1.65 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 24px; letter-spacing: .2px; margin: 0 0 6px; }
+  .sub { margin: 0 0 32px; color: #8b929d; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
+  .card { background: #12141a; border: 1px solid #232630; border-radius: 16px; padding: 20px; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card h2 span { color: #ff9000; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .card p { margin: 0 0 14px; min-height: 42px; color: #8b929d; font-size: 12.5px; }
+  .stage { display: flex; align-items: center; justify-content: center; height: 132px; border-radius: 10px; margin-bottom: 12px; }
+  .stage.dark { background: #07080a; border: 1px solid #1b1e25; }
+  .stage.light { background: #f4f5f7; border: 1px solid #e2e4e8; }
+  .stage img { width: 96px; height: 96px; display: block; }
+  .sizes { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 4px; }
+  .sizes figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .sizes img { display: block; }
+  .sizes figcaption { color: #6f7783; font-size: 10px; font-variant-numeric: tabular-nums; }
+  .strip { margin-top: 44px; }
+  .strip h2 { font-size: 16px; margin: 0 0 4px; }
+  .strip > p { margin: 0 0 16px; color: #8b929d; font-size: 12.5px; }
+  .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .panel { padding: 12px; border-radius: 12px; }
+  .panel.dark { background: #0e1014; border: 1px solid #1e212a; }
+  .panel.light { background: #f4f5f7; border: 1px solid #e2e4e8; }
+  .panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 8px; opacity: .55; }
+  .panel.light .panel-title { color: #6f7783; opacity: 1; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; font-size: 12px; }
+  .panel.dark .row { color: #cfd4dc; }
+  .panel.dark .row + .row { border-top: 1px solid #191c23; }
+  .panel.light .row { color: #33373d; }
+  .panel.light .row + .row { border-top: 1px solid #e4e6ea; }
+  .row img { width: 20px; height: 20px; flex: none; }
+  .row b { font-weight: 600; }
+  .row em { margin-left: auto; font-style: normal; font-size: 11px; opacity: .5; }
+  footer { margin-top: 36px; color: #6f7783; font-size: 12px; }
+  code { color: #ffb454; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>NSFW Tools · 图标重设计概念</h1>
+  <p class="sub">7 个不同思路的 <code>18+</code> 清单图标。所有字形沿用现有轮廓路径，不依赖字体；卡片内依次展示 96 / 32 / 20 / 16 px 效果。</p>
+
+  <section class="grid">
+    <article class="card">
+      <h2><span>00</span>当前版本（基线）</h2>
+      <p>炭黑径向渐变 + 橙环 + 白字。深色环境稳，但 20px 下环与字的视觉重量接近。</p>
+      <div class="stage dark"><img src="../../../src/assets/icon.svg" alt="当前图标"></div>
+      <div class="sizes">
+        <figure><img src="../../../src/assets/icon.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="../../../src/assets/icon.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="../../../src/assets/icon.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>01</span>纯色徽章</h2>
+      <p>橙底黑字，去掉渐变和橙环。对比最高、印刷感强，亮色列表里也不容易被“白化”。</p>
+      <div class="stage dark"><img src="01-flat-badge.svg" alt="纯色徽章"></div>
+      <div class="sizes">
+        <figure><img src="01-flat-badge.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="01-flat-badge.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="01-flat-badge.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>02</span>纯字形</h2>
+      <p>不要底板，只留橙色 18+ 并放大。最轻、最通用，明暗背景都能贴；缺点是缺少“应用图标”的存在感。</p>
+      <div class="stage dark"><img src="02-mono-glyph.svg" alt="纯字形"></div>
+      <div class="sizes">
+        <figure><img src="02-mono-glyph.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="02-mono-glyph.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="02-mono-glyph.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>03</span>双色圆盘</h2>
+      <p>深橙与炭黑斜切，白字跨过接缝。像一枚贴纸或徽章，比纯黑底更有层次和记忆点。</p>
+      <div class="stage dark"><img src="03-split-disc.svg" alt="双色圆盘"></div>
+      <div class="sizes">
+        <figure><img src="03-split-disc.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="03-split-disc.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="03-split-disc.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>04</span>盾牌门禁</h2>
+      <p>把“年龄门禁”直接画成盾牌，黑盾 + 橙边 + 白字。语义最强，但方形轮廓在小尺寸下比圆形更占视觉面积。</p>
+      <div class="stage dark"><img src="04-shield.svg" alt="盾牌门禁"></div>
+      <div class="sizes">
+        <figure><img src="04-shield.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="04-shield.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="04-shield.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>05</span>18 ▶ 播放</h2>
+      <p>把“+”换成播放三角，强调视频场景。最贴合 PornHub 语境，但会弱化“18+”本身，适合作为备选而非默认。</p>
+      <div class="stage dark"><img src="05-play.svg" alt="18 播放"></div>
+      <div class="sizes">
+        <figure><img src="05-play.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="05-play.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="05-play.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>06</span>应用图标</h2>
+      <p>圆角矩形 + 深色渐变 + 细橙描边。最像现代 App 图标，放在脚本管理器里最“整”，但和站点黑橙风格的关联稍弱。</p>
+      <div class="stage dark"><img src="06-app-tile.svg" alt="应用图标"></div>
+      <div class="sizes">
+        <figure><img src="06-app-tile.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="06-app-tile.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="06-app-tile.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2><span>07</span>门禁护栏</h2>
+      <p>两根橙色竖条夹住 18+，像入口闸机。结构最简单、缩放最稳，远看有“|18+|”的括号感。</p>
+      <div class="stage dark"><img src="07-gate-bars.svg" alt="门禁护栏"></div>
+      <div class="sizes">
+        <figure><img src="07-gate-bars.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="07-gate-bars.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+        <figure><img src="07-gate-bars.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div>
+    </article>
+  </section>
+
+  <section class="strip">
+    <h2>脚本管理器列表实况</h2>
+    <p>按 20px 实际显示尺寸并排比较，分别放在深色和浅色列表里。</p>
+    <div class="rows">
+      <div class="panel dark">
+        <p class="panel-title">Dark</p>
+        <div class="row"><img src="../../../src/assets/icon.svg" alt=""><b>NSFW Tools</b><em>当前</em></div>
+        <div class="row"><img src="01-flat-badge.svg" alt=""><b>NSFW Tools</b><em>01</em></div>
+        <div class="row"><img src="02-mono-glyph.svg" alt=""><b>NSFW Tools</b><em>02</em></div>
+        <div class="row"><img src="03-split-disc.svg" alt=""><b>NSFW Tools</b><em>03</em></div>
+        <div class="row"><img src="04-shield.svg" alt=""><b>NSFW Tools</b><em>04</em></div>
+        <div class="row"><img src="05-play.svg" alt=""><b>NSFW Tools</b><em>05</em></div>
+        <div class="row"><img src="06-app-tile.svg" alt=""><b>NSFW Tools</b><em>06</em></div>
+        <div class="row"><img src="07-gate-bars.svg" alt=""><b>NSFW Tools</b><em>07</em></div>
+      </div>
+      <div class="panel light">
+        <p class="panel-title">Light</p>
+        <div class="row"><img src="../../../src/assets/icon.svg" alt=""><b>NSFW Tools</b><em>当前</em></div>
+        <div class="row"><img src="01-flat-badge.svg" alt=""><b>NSFW Tools</b><em>01</em></div>
+        <div class="row"><img src="02-mono-glyph.svg" alt=""><b>NSFW Tools</b><em>02</em></div>
+        <div class="row"><img src="03-split-disc.svg" alt=""><b>NSFW Tools</b><em>03</em></div>
+        <div class="row"><img src="04-shield.svg" alt=""><b>NSFW Tools</b><em>04</em></div>
+        <div class="row"><img src="05-play.svg" alt=""><b>NSFW Tools</b><em>05</em></div>
+        <div class="row"><img src="06-app-tile.svg" alt=""><b>NSFW Tools</b><em>06</em></div>
+        <div class="row"><img src="07-gate-bars.svg" alt=""><b>NSFW Tools</b><em>07</em></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>确认方向后，把选中版本覆盖 <code>src/assets/icon.svg</code> 即可；<code>vite.config.js</code> 会自动读取新图标，无需改构建配置。</footer>
+</div>
+</body>
+</html>

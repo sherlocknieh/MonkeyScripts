@@ -13,7 +13,7 @@ npm run hooks   # 指向 .dev/githooks，启用提交前自动升版本 + 构建
 npm run dev
 ```
 
-把终端输出的 `http://localhost:5173/__vite-plugin-monkey.install.user.js` 装进脚本管理器，打开目标站点，改源码保存即热更新。
+把终端输出的 `http://localhost:5173/__vite-plugin-monkey.install.user.js` 装进脚本管理器，打开目标站点（如 `sichang.xyz`），改源码保存即热更新。
 
 严格 CSP 的站点会拦掉 localhost 注入，这时把 userscript-dev 技能里的 `dev-kit.mjs` 拷到 `.dev/`，用它拉取构建产物再注入：
 
@@ -22,6 +22,18 @@ node .dev/dev-kit.mjs --bundle .dev/build/nsfw-tools.user.js --build "vite build
 ```
 
 `dev-kit.mjs` 是按需拷贝的调试工具，不属于本仓库源码；调试产物写进 `.dev/build/`（已在 `.gitignore` 里），不覆盖要提交的 `dist/`。
+
+## 注入验证
+
+已有共享的目标页面（如 `sichang.xyz`）时，`npm run build` 后直接把 `dist/nsfw-tools.user.js` 注入页面，不新开浏览器：
+
+```js
+await page.addScriptTag({ path: 'dist/nsfw-tools.user.js' });
+```
+
+- `main.js` 会先调用 `window.__USERSCRIPT_TEARDOWN__` 拆掉上一实例，可重复注入。
+- 注入只对当前页面生效，刷新后回到脚本管理器安装的版本。
+- 只做只读检查（按钮、菜单、控制台）；插入/删除/发送等会写会话的操作先征得用户同意。
 
 ## 版本号与发布
 
@@ -38,3 +50,4 @@ node .dev/dev-kit.mjs --bundle .dev/build/nsfw-tools.user.js --build "vite build
 - 目录与文件职责、受支持站点：`architecture.md`
 - 编码约定：`conventions.md`
 - 站点改版与调试坑：`known-issues.md`
+- 思畅 AI 的按钮/类名/文案反查：`anchors/sichang.md`

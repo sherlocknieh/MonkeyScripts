@@ -9,6 +9,12 @@
 - 站点专属 handler 先判断当前 URL，不匹配就直接返回，不执行 DOM 修改。
 - 同一个功能只保留一处实现：能扩展已有 handler 就不新建文件。
 
+## 运行环境
+
+- 脚本带 `@grant GM_openInTab`，运行在脚本管理器沙箱里；沙箱的 `window` 不是页面自己的 window。
+- 需要拦截页面网络请求时用 `src/core/pageWindow.js` 导出的 `pageWindow.fetch`，不要用 `window.fetch`；沙箱里的替换对页面无效。
+- `document` 与原型方法（如 `HTMLMediaElement.prototype.pause`）仍是页面共享对象，可以直接改，但必须在清理函数里还原。
+
 ## 选择器
 
 - 选择器集中成契约：PornHub 的混淆 class 写在 `src/handlers/pornhub/dom.js`，其它站点的放在对应 handler 顶部的常量里。

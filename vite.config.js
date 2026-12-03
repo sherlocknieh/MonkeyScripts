@@ -12,8 +12,8 @@ export default defineConfig({
       userscript: {
         name: 'NSFW Tools',
         namespace: 'https://github.com/sherlocknieh/',
-        version: '2026.12.02.2345',
-        description: '增强一些XX网站的浏览体验',
+        version: '2026.12.03.1250',
+        description: '增强一些XX网站的浏览体验；接管思畅 AI 朗读与聊天增强',
         icon: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON_SVG),
         match: MATCH_PATTERNS,
         grant: ['GM_openInTab'],

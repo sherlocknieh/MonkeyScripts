@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.02.2345
-// @description  增强一些XX网站的浏览体验
+// @version      2026.12.03.1250
+// @description  增强一些XX网站的浏览体验；接管思畅 AI 朗读与聊天增强
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.75%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2232%22%20y%3D%2232%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20font-size%3D%2232%22%20fill%3D%22%23fff%22%3EPH%3C%2Ftext%3E%0A%3C%2Fsvg%3E
 // @match        https://greasyfork.org/*
 // @match        https://sleazyfork.org/*
@@ -18,6 +18,7 @@
 // @match        https://*.pornpics.com/*
 // @match        https://*.imagefree.org/*
 // @match        https://venice.ai/*
+// @match        https://sichang.xyz/*
 // @grant        GM_openInTab
 // @grant        unsafeWindow
 // ==/UserScript==
@@ -680,61 +681,46 @@
 		window.open(url, "_blank", "noopener,noreferrer");
 	}
 	var CODEBLOCK_SELECTOR = "div.codeblock";
-	var HEADER_SELECTOR = ".code-block-header";
 	var CODE_SELECTOR = "pre code";
-	var BUTTON_CLASS = "nsfw-imagefree-codeblock";
 	var ACTIONS_SELECTOR = ".minds-chat-message-actions";
-	var MESSAGE_SELECTOR = ".assistant";
+	var MESSAGE_SELECTOR$1 = ".assistant";
 	var OPEN_ALL_CLASS = "nsfw-imagefree-open-all";
 	var OPEN_ALL_ICON = "<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M15 3h6v6\"></path><path d=\"M10 14L21 3\"></path><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"></path></svg>";
-	var MAX_PROMPT_LENGTH = 5e3;
+	var MAX_PROMPT_LENGTH$1 = 5e3;
 	var cleanups = new Map();
 	function readCode(block) {
-		return (block.querySelector(CODE_SELECTOR) || block.querySelector("pre"))?.textContent?.trim().slice(0, MAX_PROMPT_LENGTH) || "";
+		return (block.querySelector(CODE_SELECTOR) || block.querySelector("pre"))?.textContent?.trim().slice(0, MAX_PROMPT_LENGTH$1) || "";
 	}
-	function decorate(block) {
-		if (!block || cleanups.has(block)) return;
-		const header = block.querySelector(HEADER_SELECTOR);
-		if (!header) return;
-		const group = header.querySelector("[role=\"group\"]") || header;
-		if (group.querySelector(`.${BUTTON_CLASS}`)) return;
-		const sample = Array.from(group.querySelectorAll("button")).find((btn) => /copy/i.test(btn.textContent)) || group.querySelector("button");
-		const button = document.createElement("button");
-		button.type = "button";
-		if (sample) button.className = sample.className;
-		button.classList.add(BUTTON_CLASS);
-		button.textContent = "Imagefree";
-		button.title = "在后台打开 Imagefree 并填入此代码块";
-		const onClick = () => {
-			const prompt = readCode(block);
-			if (prompt) openInBackground(buildImagefreePromptUrl(prompt));
-		};
-		button.addEventListener("click", onClick);
-		group.appendChild(button);
-		cleanups.set(block, () => {
-			button.removeEventListener("click", onClick);
-			button.remove();
-		});
+	function readMessageText(message) {
+		const clone = message.cloneNode(true);
+		clone.querySelectorAll(`${ACTIONS_SELECTOR}, button, svg, script, style`).forEach((node) => node.remove());
+		return clone.textContent.replace(/\s+/g, " ").trim().slice(0, MAX_PROMPT_LENGTH$1);
 	}
 	function openAllCodeblocks(group) {
-		const message = group.closest(MESSAGE_SELECTOR);
+		const message = group.closest(MESSAGE_SELECTOR$1);
 		if (!message) return;
-		for (const block of message.querySelectorAll(CODEBLOCK_SELECTOR)) {
+		const blocks = message.querySelectorAll(CODEBLOCK_SELECTOR);
+		if (!blocks.length) {
+			const prompt = readMessageText(message);
+			if (prompt) openInBackground(buildImagefreePromptUrl(prompt));
+			return;
+		}
+		for (const block of blocks) {
 			const prompt = readCode(block);
 			if (prompt) openInBackground(buildImagefreePromptUrl(prompt));
 		}
 	}
 	function decorateActions(group) {
 		if (!group || cleanups.has(group)) return;
-		if (!group.closest(MESSAGE_SELECTOR)) return;
+		if (!group.closest(MESSAGE_SELECTOR$1)) return;
 		if (group.querySelector(`.${OPEN_ALL_CLASS}`)) return;
 		const sample = group.querySelector("button");
 		const button = document.createElement("button");
 		button.type = "button";
 		if (sample) button.className = sample.className;
 		button.classList.add(OPEN_ALL_CLASS);
-		button.setAttribute("aria-label", "在 Imagefree 中打开本回答的所有代码");
-		button.title = "在后台打开本回答每个代码块对应的 Imagefree";
+		button.setAttribute("aria-label", "在 Imagefree 中打开本回答");
+		button.title = "在后台打开 Imagefree：有代码块时逐个打开，否则用回答正文";
 		button.innerHTML = OPEN_ALL_ICON;
 		const onClick = () => openAllCodeblocks(group);
 		button.addEventListener("click", onClick);
@@ -747,10 +733,7 @@
 	function initVeniceHandler() {
 		const { hostname } = window.location;
 		if (hostname !== "venice.ai" && !hostname.endsWith(".venice.ai")) return;
-		const tracker = new ElementTracker();
-		tracker.track(CODEBLOCK_SELECTOR, decorate);
-		tracker.track(HEADER_SELECTOR, (header) => decorate(header.closest(CODEBLOCK_SELECTOR)));
-		tracker.track(ACTIONS_SELECTOR, decorateActions);
+		new ElementTracker().track(ACTIONS_SELECTOR, decorateActions);
 		return () => {
 			for (const cleanup of cleanups.values()) cleanup();
 			cleanups.clear();
@@ -1021,6 +1004,6339 @@
 		window.addEventListener("resize", resizeHandler);
 		return teardown;
 	}
+	var TTS_PATH = "/api/tts";
+	var OFFICIAL_MESSAGE_DELETE_SELECTOR = [
+		"button[aria-label=\"删除消息\"]",
+		"button[title=\"删除消息\"]",
+		"button[aria-label=\"Delete message\"]",
+		"button[title=\"Delete message\"]"
+	].join(", ");
+	var CONVERSATION_IMPORT_MAX_CHARS = 2e4;
+	var OFFICIAL_CHAT_HEADER_SELECTOR = "div.h-14";
+	var OFFICIAL_NEW_CHAT_SELECTOR = "button[aria-label=\"新建对话\"], button[title=\"新建对话\"]";
+	var CLONE_BUTTON_SELECTOR = "button[data-sichang-clone]";
+	var CLONE_BUTTON_LABEL = "克隆会话";
+	var CLONE_TITLE_SUFFIX = "（副本）";
+	var MERGE_BUTTON_SELECTOR = "button[data-sichang-merge]";
+	var MERGE_BUTTON_LABEL = "合并会话";
+	var OFFICIAL_SEND_SELECTOR = "button[aria-label=\"发送消息\"], button[title=\"发送消息\"]";
+	var OFFICIAL_ATTACH_SELECTOR = "button[aria-label=\"发送附件\"], button[title=\"发送附件\"]";
+	var ADD_BUBBLE_BUTTON_SELECTOR = "button[data-sichang-add-bubble]";
+	var ADD_BUBBLE_BUTTON_LABEL = "添加消息气泡";
+	var COMPOSE_BUTTON_SELECTOR = "button[data-sichang-go]";
+	var COMPOSE_BUTTON_LABEL = "合成语音";
+	var OFFICIAL_COPY_SELECTOR = "button[aria-label=\"复制消息\"], button[title=\"复制消息\"], button[aria-label=\"Copy message\"], button[title=\"Copy message\"]";
+	var FORK_BUTTON_SELECTOR = "button[data-sichang-fork]";
+	var FORK_BUTTON_LABEL = "复刻到这条消息";
+	var IMAGEFREE_BUTTON_SELECTOR = "button[data-sichang-imagefree]";
+	var IMAGEFREE_BUTTON_LABEL = "在 Imagefree 中打开这条回答";
+	var INSERT_BUBBLE_BUTTON_SELECTOR = "button[data-sichang-insert-bubble]";
+	var INSERT_BUBBLE_BUTTON_LABEL = "在下方插入消息";
+	var CHAT_IMAGE_PATH = "/api/chat/image";
+	var GENERATED_IMAGE_SELECTOR = "img[src*=\"/api/image/logs/\"]";
+	var IMAGE_PROMPT_ATTR = "data-sichang-image-prompt";
+	var IMAGE_MODEL_STORE_KEY = "sichang-image-models";
+	var OFFICIAL_MESSAGE_GROUP_SELECTOR = "div.group.flex.gap-3\\.5";
+	var BILLING_PATH = "/api/billing/status";
+	var MODELS_PATH = "/api/models";
+	var PREFERENCES_PATH = "/api/me/preferences";
+	var PANEL_ID = "sichang-tts-capture";
+	var DEFAULT_SAMPLE_RATE = 24e3;
+	var SEGMENT_HEADER = "X-Sichang-Segment";
+	var VOICE_STORE_KEY = "sichang-tts-voice";
+	var PLAYBACK_RATE_STORE_KEY = "sichang-tts-playback-rate";
+	var FOLD_STORE_KEY = "sichang-tts-folded";
+	var PLAYBACK_RATES = [
+		1,
+		1.25,
+		1.5,
+		2
+	];
+	var shape = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+	var solid = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" stroke="none">${body}</svg>`;
+	var ICONS = {
+		play: solid("<path d=\"M8.2 5.4v13.2L19 12z\"/>"),
+		pause: solid("<rect x=\"7.4\" y=\"5.4\" width=\"3.4\" height=\"13.2\" rx=\"1.7\"/><rect x=\"13.2\" y=\"5.4\" width=\"3.4\" height=\"13.2\" rx=\"1.7\"/>"),
+		regen: shape("<path d=\"M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.9 2.4L20 8.5\"/><path d=\"M20 3.5v5h-5\"/>"),
+		chevron: shape("<path d=\"m9 6 6 6-6 6\"/>"),
+		download: shape("<path d=\"M12 4.5v10\"/><path d=\"m7.8 10.6 4.2 4.2 4.2-4.2\"/><path d=\"M5.5 19h13\"/>"),
+		close: shape("<path d=\"m7 7 10 10M17 7 7 17\"/>"),
+		synth: shape("<path d=\"M11 5 6.5 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.5L11 19z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7\"/><path d=\"M18.5 6a9 9 0 0 1 0 12\"/>"),
+		waiting: shape("<circle cx=\"6.6\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"17.4\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/>")
+	};
+	var VOICE_GROUPS = [{
+		label: "中文",
+		voices: [
+			{
+				id: "mimo_default",
+				label: "默认"
+			},
+			{
+				id: "冰糖",
+				label: "冰糖（女声）"
+			},
+			{
+				id: "茉莉",
+				label: "茉莉（女声）"
+			},
+			{
+				id: "苏打",
+				label: "苏打（男声）"
+			},
+			{
+				id: "白桦",
+				label: "白桦（男声）"
+			}
+		]
+	}, {
+		label: "English",
+		voices: [
+			{
+				id: "Mia",
+				label: "Mia（女声）"
+			},
+			{
+				id: "Chloe",
+				label: "Chloe（女声）"
+			},
+			{
+				id: "Milo",
+				label: "Milo（男声）"
+			},
+			{
+				id: "Dean",
+				label: "Dean（男声）"
+			}
+		]
+	}];
+	var VOICE_LABELS = new Map(VOICE_GROUPS.flatMap((group) => group.voices.map((voice) => [voice.id, voice.label])));
+	function voiceName(voice) {
+		const label = VOICE_LABELS.get(voice) || voice || "默认";
+		return label.replace(/（.*?）/g, "").replace(/\(.*?\)/g, "") || label;
+	}
+	var PANEL_CSS = `
+:host { all: initial; display: block; margin: 0 0 18px; }
+.panel {
+    box-sizing: border-box;
+    width: 100%;
+    background: linear-gradient(180deg, #17171d, #141419);
+    color: #e9e9ee;
+    border: 1px solid #2b2b34;
+    border-radius: 12px;
+    font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+    overflow: hidden;
+    /* 按钮统一尺寸与配色，头部、记录头和分段行共用 */
+    --btn-radius: 7px;
+    --btn-bg: #23232b;
+    --btn-bg-hover: #2f2f3a;
+    --icon-ink: #a8a8b2;
+    --accent: #6cbf82;
+    --accent-soft: #24392b;
+    --accent-ink: #b7f0c4;
+    --danger-soft: #3a2226;
+    --danger-ink: #ff9a9a;
+}
+[hidden] { display: none !important; }
+.head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 8px 7px 10px;
+    background: linear-gradient(180deg, #202028, #1b1b21);
+    border-bottom: 1px solid #2b2b34;
+    cursor: pointer;
+    user-select: none;
+}
+.title { font-size: 12px; font-weight: 600; letter-spacing: .2px; flex: none; }
+.spacer { flex: 1; }
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 0;
+    border-radius: var(--btn-radius);
+    transition: background-color .12s ease, color .12s ease, opacity .12s ease, box-shadow .12s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+/* 图标统一尺寸和基线，避免各字形自带留白导致高低不齐 */
+button > svg { display: block; width: 13px; height: 13px; pointer-events: none; }
+button:disabled { opacity: .34; cursor: default; pointer-events: none; }
+button:not(:disabled):active { filter: brightness(1.16); }
+.head button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: var(--btn-radius);
+    color: var(--icon-ink);
+    font-size: 11px;
+    line-height: 1;
+}
+.head button:hover { background: var(--btn-bg-hover); color: #fff; }
+.head .fold {
+    width: 20px;
+    padding: 0;
+    color: #5a5a64;
+    /* 图标本身垂直居中，不靠字形基线；展开时整体旋转 90° */
+    transition: transform .12s, color .12s ease;
+}
+.head .fold > svg { width: 11px; height: 11px; }
+/* 收起时箭头朝右，展开时和分段行一样转 90° 朝下 */
+.panel:not(.folded) .head .fold { transform: rotate(90deg); }
+/* 折叠按钮只变图标颜色，不加悬停底色 */
+.head .fold:hover { background: none; color: #a8a8b2; }
+.head .rateCycle {
+    min-width: 38px;
+    padding: 0 7px;
+    background: #23232b;
+    color: #bcbcc6;
+    font-variant-numeric: tabular-nums;
+}
+.head .rateCycle:hover { background: var(--btn-bg-hover); color: #fff; }
+.head .credits {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    max-width: 132px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: #23232b;
+    color: #a8a8b2;
+    font-size: 11px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.head .credits.low { background: var(--danger-soft); color: var(--danger-ink); }
+.head .playToggle {
+    min-width: 28px;
+    padding: 0 6px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+}
+.head .playToggle.playing { background: #2c4734; color: #c8f6d2; }
+.head .playToggle:hover { background: #35543e; color: #fff; }
+.head .clear {
+    padding: 0 10px;
+    background: var(--btn-bg);
+    color: #a9a9b3;
+    font-weight: 500;
+}
+.head .clear:hover { background: var(--btn-bg-hover); color: #fff; }
+/* 点开「清空」后原地换成两个选项，再点任一项立即执行 */
+.head .clearOptions {
+    display: inline-flex;
+    gap: 4px;
+}
+.head .clearOption {
+    padding: 0 9px;
+    background: var(--danger-soft);
+    color: var(--danger-ink);
+    font-weight: 500;
+    white-space: nowrap;
+}
+.head .clearOption:hover { background: #4a2a30; color: #ffb3b3; }
+.head .voice {
+    flex: 0 1 132px;
+    min-width: 64px;
+    height: 26px;
+    padding: 0 20px 0 8px;
+    border: 1px solid #30303a;
+    border-radius: var(--btn-radius);
+    background-color: #1a1a21;
+    /* 自绘小箭头，和按钮里的线条图标同粗细 */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385858f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+    background-size: 11px;
+    color: #d7d7de;
+    font: 11px system-ui, -apple-system, 'Segoe UI', sans-serif;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color .12s ease, background-color .12s ease;
+}
+.head .voice:hover { border-color: #3c3c47; }
+.head .voice:focus { outline: 1px solid #4a4a56; border-color: #4a4a56; }
+.panel.folded .body { display: none; }
+.panel.folded .head { border-bottom: 0; }
+/* 没有记录时 body 不占高度，顶栏下面也不留分隔线 */
+.panel.empty .body { display: none; }
+.panel.empty .head { border-bottom: 0; }
+.body { max-height: min(360px, 42vh); overflow: auto; padding-bottom: 6px; }
+.item { padding: 7px 10px 8px; border-bottom: 1px solid #232329; }
+.item:last-child { border-bottom: 0; }
+.item.selected { background: #18181d; }
+.item.selected .txt { color: #e9e9ee; }
+.itemHead {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 22px;
+    color: #80808a;
+    font-size: 11px;
+    user-select: none;
+    cursor: pointer;
+}
+.itemHead .itemCaret {
+    flex: none;
+    width: 8px;
+    color: #5a5a64;
+    font-size: 10px;
+    line-height: 1;
+    text-align: center;
+    transition: transform .12s;
+}
+.item:not(.folded) .itemCaret { transform: rotate(90deg); }
+.item:hover .itemCaret { color: #8a8a94; }
+.itemHead .dur { flex: none; color: #b9b9c2; font-variant-numeric: tabular-nums; }
+.item[data-live] .dur { color: #d8b46a; animation: tts-pulse 1.2s ease-in-out infinite; }
+@keyframes tts-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.itemHead .segCount { flex: none; color: #6f6f79; font-size: 10px; }
+/* 记录头与分段行共用同一套图标按钮：同尺寸、同圆角、同底色，右侧操作列才能对齐 */
+.itemHead .itemPlay,
+.itemHead .itemRegen,
+.itemHead .itemDownload,
+.itemHead .itemDelete,
+.segAction,
+.segRegen,
+.segDownload,
+.segDelete {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 20px;
+    padding: 0;
+    border-radius: 6px;
+    background: var(--btn-bg);
+    color: #c2c2cb;
+    line-height: 1;
+}
+.itemHead .itemPlay > svg,
+.segAction > svg { width: 11px; height: 11px; }
+.itemHead .itemRegen > svg,
+.itemHead .itemDownload > svg,
+.segRegen > svg,
+.segDownload > svg { width: 12px; height: 12px; }
+.itemHead .itemDelete > svg,
+.segDelete > svg { width: 10px; height: 10px; }
+.itemHead .itemPlay:hover,
+.itemHead .itemRegen:hover,
+.itemHead .itemDownload:hover,
+.segAction:hover,
+.segRegen:hover,
+.segDownload:hover { background: var(--btn-bg-hover); color: #fff; }
+.itemHead .itemPlay.playing,
+.segAction.playing { background: #2f5239; color: #c8f6d2; }
+.itemHead .itemRegen.busy svg,
+.segRegen.busy svg { animation: tts-spin 1s linear infinite; }
+@keyframes tts-spin { to { transform: rotate(360deg); } }
+/* 删除键常驻软底，不用悬停也能看见；悬停再转危险色 */
+.itemHead .itemDelete,
+.segDelete { background: var(--btn-bg); color: #80808a; }
+.itemHead .itemDelete:hover,
+.segDelete:hover { background: var(--danger-soft); color: var(--danger-ink); }
+.itemHead .txt {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #b9b9c2;
+    font-size: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    cursor: pointer;
+}
+.segList { margin-top: 4px; }
+.item.folded .segList { display: none; }
+.segBox { border-radius: 6px; }
+.seg {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 25px;
+    padding: 1px 0;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+}
+.seg:hover { background: #1e1e25; }
+.seg.selected { background: #26262e; }
+.seg.selected .segText { color: #fff; }
+.seg.selected .segBar .fill { background: #7ec48f; }
+.seg .idx { width: 14px; flex: none; text-align: right; color: #6f6f79; font-variant-numeric: tabular-nums; }
+/* 音色标签：紧挨进度条/预览文字前面 */
+.seg .segVoice {
+    flex: none;
+    max-width: 50px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #8a8a94;
+    font-size: 9px;
+}
+.seg .segText {
+    flex: 1;
+    min-width: 0;
+    /* 标题保持单行，超出行宽的部分省略，不按字符数预先截断 */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #a9a9b3;
+}.seg .segDur { flex: none; color: #80808a; font-variant-numeric: tabular-nums; }
+.seg[data-state="pending"] .segDur { color: #6f6f79; }
+.seg[data-state="active"] .segDur { color: #d8b46a; animation: tts-pulse 1.2s ease-in-out infinite; }
+.seg[data-state="failed"] .segDur, .seg[data-state="skipped"] .segDur { color: #c97a7a; }
+/* 分段重生成失败时的短暂反馈 */
+.segRegen.failed { background: var(--danger-soft); color: var(--danger-ink); }
+/* 播放中：进度条顶替预览文字，占同一块空间 */
+.segBar {
+    display: none;
+    flex: 1 1 auto;
+    min-width: 24px;
+    height: 5px;
+    margin: 0 3px;
+    border-radius: 3px;
+    background: var(--btn-bg);
+    overflow: hidden;
+    cursor: pointer;
+}
+.seg.showProgress .segText { display: none; }
+.seg.showProgress .segBar { display: block; }
+.segBar .fill { height: 100%; width: 0; background: var(--accent); transition: width .1s linear; }
+.segAction.playing {
+    background: #2f5239;
+    color: #c8f6d2;
+}
+@media (max-width: 480px) {
+    .body { max-height: 38vh; }
+}
+button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+`;
+	function createPanel() {
+		const host = document.createElement("div");
+		host.id = PANEL_ID;
+		host.style.cssText = "display:block; margin:0 0 18px;";
+		for (const type of [
+			"click",
+			"pointerdown",
+			"keydown",
+			"keyup",
+			"change"
+		]) host.addEventListener(type, (event) => event.stopPropagation());
+		const root = host.attachShadow({ mode: "open" });
+		if ("adoptedStyleSheets" in root) {
+			const sheet = new CSSStyleSheet();
+			sheet.replaceSync(PANEL_CSS);
+			root.adoptedStyleSheets = [sheet];
+		} else {
+			const style = document.createElement("style");
+			style.textContent = PANEL_CSS;
+			root.appendChild(style);
+		}
+		const panel = document.createElement("div");
+		panel.className = "panel";
+		const groups = VOICE_GROUPS.map((group) => `
+        <optgroup label="${group.label}">
+            ${group.voices.map((voice) => `<option value="${voice.id}">${voice.label}</option>`).join("")}
+        </optgroup>
+    `).join("");
+		panel.innerHTML = `
+        <div class="head" title="单击收起/展开">
+            <button class="fold" aria-label="收起">${ICONS.chevron}</button>
+            <span class="title">语音合成</span>
+            <span class="spacer"></span>
+            <span class="credits" hidden aria-label="积分余额" title="积分余额">--</span>
+            <button class="playToggle" hidden aria-label="暂停播放" title="暂停播放">${ICONS.pause}</button>
+            <button class="rateCycle" hidden aria-label="播放倍速" title="播放倍速">1×</button>
+            <select class="voice" aria-label="音色">${groups}</select>
+            <span class="clearOptions" hidden>
+                <button class="clearOption clearVoice" aria-label="清空语音">清空语音</button>
+                <button class="clearOption clearText" aria-label="清空文本">清空文本</button>
+            </span>
+            <button class="clear" hidden aria-label="清空语音和文本">清空</button>
+        </div>
+        <div class="body">
+            <div class="list"></div>
+        </div>
+    `;
+		root.appendChild(panel);
+		return {
+			host,
+			root,
+			panel,
+			head: panel.querySelector(".head"),
+			body: panel.querySelector(".body"),
+			list: panel.querySelector(".list"),
+			rateCycle: panel.querySelector(".rateCycle"),
+			playToggle: panel.querySelector(".playToggle"),
+			clear: panel.querySelector(".clear"),
+			clearOptions: panel.querySelector(".clearOptions"),
+			clearVoice: panel.querySelector(".clearVoice"),
+			clearText: panel.querySelector(".clearText"),
+			fold: panel.querySelector(".fold"),
+			voice: panel.querySelector(".voice"),
+			credits: panel.querySelector(".credits"),
+			dispose() {
+				host.remove();
+			}
+		};
+	}
+	var RETRY_MS = 200;
+	var FALLBACK_MS = 5e3;
+	function hasReactFiber(element) {
+		return Boolean(element) && Object.getOwnPropertyNames(element).some((key) => key.startsWith("__reactFiber$"));
+	}
+	var forced = false;
+	var settled = false;
+	var retryTimer = 0;
+	var fallbackTimer = 0;
+	var listeners = new Set();
+	function canMutate(element) {
+		if (forced) return true;
+		return document.readyState === "complete" && hasReactFiber(element);
+	}
+	function sampleNode() {
+		return document.querySelector("textarea") || document.body?.firstElementChild || null;
+	}
+	function settle() {
+		if (settled) return;
+		settled = true;
+		window.clearTimeout(retryTimer);
+		window.clearTimeout(fallbackTimer);
+		retryTimer = 0;
+		fallbackTimer = 0;
+		for (const fn of [...listeners]) {
+			listeners.delete(fn);
+			try {
+				fn();
+			} catch (error) {
+				console.warn("[SichangTools] 水合后回调失败", error);
+			}
+		}
+	}
+	function check() {
+		if (settled) return;
+		if (document.readyState !== "complete") return;
+		if (!hasReactFiber(sampleNode())) return;
+		settle();
+	}
+	function retry() {
+		retryTimer = 0;
+		if (settled) return;
+		check();
+		if (settled) return;
+		retryTimer = window.setTimeout(retry, RETRY_MS);
+	}
+	function arm() {
+		check();
+		if (settled) return;
+		retry();
+		fallbackTimer = window.setTimeout(() => {
+			forced = true;
+			settle();
+		}, FALLBACK_MS);
+	}
+	function onSettled(callback) {
+		if (settled) {
+			callback();
+			return () => {};
+		}
+		listeners.add(callback);
+		return () => listeners.delete(callback);
+	}
+	if (document.readyState === "complete") arm();
+	else window.addEventListener("load", arm, { once: true });
+	function findComposer() {
+		const candidates = [...document.querySelectorAll("textarea")].filter((textarea) => textarea.getBoundingClientRect().width > 0);
+		for (const textarea of candidates) {
+			let container = textarea.parentElement;
+			for (let depth = 0; container && depth < 4; depth += 1) {
+				const send = container.querySelector(OFFICIAL_SEND_SELECTOR);
+				const attach = container.querySelector(OFFICIAL_ATTACH_SELECTOR);
+				if (send || attach) return {
+					textarea,
+					container,
+					send,
+					row: send?.parentElement ?? null
+				};
+				container = container.parentElement;
+			}
+		}
+		return null;
+	}
+	function reactFiber(element) {
+		if (!element) return null;
+		for (const key of Object.getOwnPropertyNames(element)) if (key.startsWith("__reactFiber$")) return element[key];
+		return null;
+	}
+	function fiberMessage(element) {
+		let fiber = reactFiber(element);
+		for (let depth = 0; fiber && depth < 8; depth += 1, fiber = fiber.return) {
+			const message = fiber.memoizedProps?.message;
+			if (message && typeof message === "object" && typeof message.id === "string") return message;
+		}
+		return null;
+	}
+	function officialContext(element) {
+		let fiber = reactFiber(element);
+		for (let depth = 0; fiber && depth < 500; depth += 1) {
+			const value = fiber.memoizedProps?.value;
+			if (value && typeof value.upsertConversation === "function" && typeof value.activeConversation === "object" && Array.isArray(value.conversations)) return value;
+			fiber = fiber.return;
+		}
+		return null;
+	}
+	function composerAttachments(element) {
+		const result = {
+			items: [],
+			api: null
+		};
+		let fiber = reactFiber(element);
+		for (let depth = 0; fiber && depth < 80; depth += 1, fiber = fiber.return) {
+			if (!result.items.length) for (let hook = fiber.memoizedState, index = 0; hook && index < 60; hook = hook.next, index += 1) {
+				const state = hook.memoizedState;
+				if (Array.isArray(state) && state.some((item) => item && typeof item === "object" && (item.kind === "image" || item.kind === "doc" || item.kind === "unsupported"))) {
+					result.items = state;
+					break;
+				}
+			}
+			if (!result.api) {
+				const api = fiber.memoizedProps?.attachments;
+				if (api && typeof api.removePending === "function") result.api = api;
+			}
+			if (result.items.length && result.api) break;
+		}
+		return result;
+	}
+	function setNativeValue(element, value) {
+		const prototype = element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+		const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
+		if (setter) setter.call(element, value);
+		else element.value = value;
+		element.dispatchEvent(new Event("input", { bubbles: true }));
+	}
+	function createPanelLayout(host) {
+		const { ui } = host;
+		function applyFold(folded, persist = true) {
+			ui.panel.classList.toggle("folded", folded);
+			ui.fold.setAttribute("aria-label", folded ? "展开" : "收起");
+			if (!persist) return;
+			try {
+				localStorage.setItem(FOLD_STORE_KEY, folded ? "1" : "0");
+			} catch {}
+		}
+		ui.fold.addEventListener("click", () => applyFold(!ui.panel.classList.contains("folded")));
+		let savedFold = null;
+		try {
+			savedFold = localStorage.getItem(FOLD_STORE_KEY);
+		} catch {}
+		if (savedFold !== "0") applyFold(true);
+		ui.head.addEventListener("click", (event) => {
+			if (event.target.closest("button, select, .credits")) return;
+			applyFold(!ui.panel.classList.contains("folded"));
+		});
+		function placePanel() {
+			const composer = findComposer();
+			if (!composer) {
+				ui.host.remove();
+				return;
+			}
+			const { container, textarea } = composer;
+			if (!canMutate(container) || !canMutate(textarea)) {
+				ui.host.remove();
+				return;
+			}
+			if (ui.host.parentElement !== container || container.firstElementChild !== ui.host) container.insertBefore(ui.host, container.firstChild);
+			host.bindInput(textarea);
+			host.ensureGoButton(composer);
+		}
+		let timer = 0;
+		function schedulePlace() {
+			if (timer) return;
+			timer = window.setTimeout(() => {
+				timer = 0;
+				placePanel();
+			}, 120);
+		}
+		const observer = new MutationObserver(schedulePlace);
+		observer.observe(document.documentElement, {
+			childList: true,
+			subtree: true
+		});
+		const unsubscribeSettled = onSettled(schedulePlace);
+		placePanel();
+		return {
+			api: {
+				applyFold,
+				placePanel
+			},
+			dispose: () => {
+				observer.disconnect();
+				unsubscribeSettled();
+				if (timer) window.clearTimeout(timer);
+			}
+		};
+	}
+	function formatDuration(seconds) {
+		const total = Math.max(0, Math.round(seconds));
+		return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+	}
+	function formatSegmentDuration(seconds) {
+		if (seconds < 10) return `${seconds.toFixed(1)}s`;
+		return formatDuration(seconds);
+	}
+	function previewText(text) {
+		return text.replace(/\[[^\]]{1,10}\]/g, "").replace(/\s+/g, " ").trim();
+	}
+	function cleanSpeechText(text) {
+		return String(text || "").replace(/!\[[^\]]*\]\((?:<[^>]*>|[^()]|\([^()]*\))*\)/g, "").replace(/!\[[^\]]*\]\[[^\]]*\]/g, "").replace(/<img\b[^>]*>/gi, "").replace(/<(?:https?|ftp):\/\/[^>\s]*>/gi, "").replace(/^\s{0,3}\[[^\]]+\]:\s*\S+.*$/gm, "").replace(/<br\s*\/?>/gi, "\n").replace(/\[([^\]]*)\]\((?:<[^>]*>|[^()]|\([^()]*\))*\)/g, "$1").replace(/\[([^\]]*)\]\[[^\]]*\]/g, "$1").replace(/(?:https?|ftp):\/\/[a-z0-9\-._~:/?#@!$&'*+,;=%]+|www\.[a-z0-9\-._~:/?#@!$&'*+,;=%]+/gi, (url) => {
+			const trimmed = url.replace(/[.,;:!?]+$/, "");
+			return url.slice(trimmed.length);
+		}).replace(/<\/?[a-z][^>]*>/gi, "").replace(/[ \t]{2,}/g, " ").replace(/[ \t]+([，。；：！？、])/g, "$1");
+	}
+	function splitText(text) {
+		const normalized = cleanSpeechText(text).replace(/\r/g, "").trim();
+		if (!normalized) return [];
+		const parts = normalized.split(/(?<=[。！？!?；;…\n])/).filter((part) => part.trim());
+		const chunks = [];
+		let current = "";
+		const flush = () => {
+			if (current.trim()) chunks.push(current.trim());
+			current = "";
+		};
+		for (let part of parts) {
+			while (part.length > 160) {
+				flush();
+				chunks.push(part.slice(0, 160));
+				part = part.slice(160);
+			}
+			if (current.length + part.length > 160) flush();
+			current += part;
+		}
+		flush();
+		return chunks;
+	}
+	function splitInHalf(text) {
+		if (text.length < 40) return null;
+		const middle = Math.floor(text.length / 2);
+		const before = text.lastIndexOf("，", middle);
+		const cut = before > text.length * .3 ? before + 1 : middle;
+		return [text.slice(0, cut), text.slice(cut)];
+	}
+	var GO_STYLE_ID = "sichang-compose-style";
+	var GO_CSS = `
+button[data-sichang-go] {
+    background: #418a55 !important;
+    color: #f2fff5 !important;
+}
+button[data-sichang-go] > svg { display: block; width: 16px; height: 16px; }
+button[data-sichang-go]:hover:not(:disabled) { background: #4d9c63 !important; color: #fff !important; }
+button[data-sichang-go].paused { background: #7a5f2e !important; color: #ffe6b8 !important; }
+button[data-sichang-go].paused:hover:not(:disabled) { background: #8b6d35 !important; }
+button[data-sichang-go]:disabled { opacity: .4 !important; cursor: default !important; }
+`;
+	function createCompose(host) {
+		const { ui } = host;
+		let textarea = null;
+		let goButton = null;
+		let writing = false;
+		ui.voice.addEventListener("change", () => {
+			try {
+				localStorage.setItem(VOICE_STORE_KEY, ui.voice.value);
+			} catch {}
+		});
+		function currentTts() {
+			return {
+				voice: ui.voice.value || "mimo_default",
+				rate: host.synthesisRate || 1
+			};
+		}
+		function activeSynthesis() {
+			const session = host.activeSession;
+			if (!session || session.stopped || !session.record) return null;
+			if (!host.records.includes(session.record)) return null;
+			if (session.record.state !== "capturing") return null;
+			return session;
+		}
+		function syncGoButton() {
+			if (!goButton) return;
+			const session = activeSynthesis();
+			if (session) {
+				const paused = Boolean(session.synthesisPaused);
+				goButton.innerHTML = paused ? ICONS.play : ICONS.pause;
+				goButton.classList.toggle("paused", paused);
+				goButton.disabled = false;
+				const label = paused ? "继续合成" : "暂停合成";
+				goButton.title = label;
+				goButton.setAttribute("aria-label", label);
+				return;
+			}
+			goButton.innerHTML = ICONS.synth;
+			goButton.classList.remove("paused");
+			goButton.title = "读取官方输入框文字合成语音";
+			goButton.setAttribute("aria-label", COMPOSE_BUTTON_LABEL);
+			goButton.disabled = !cleanSpeechText(getInputText()).trim();
+		}
+		function ensureGoButton(composer = findComposer()) {
+			if (!composer?.send || !composer.row) return;
+			if (!canMutate(composer.row)) return;
+			if (!document.getElementById(GO_STYLE_ID)) {
+				const style = document.createElement("style");
+				style.id = GO_STYLE_ID;
+				style.textContent = GO_CSS;
+				document.head.appendChild(style);
+			}
+			const existing = composer.row.querySelector(COMPOSE_BUTTON_SELECTOR);
+			if (existing) goButton = existing;
+			else {
+				const next = (composer.row.querySelector("button[aria-label=\"发送附件\"], button[title=\"发送附件\"]") || composer.send).cloneNode(false);
+				next.setAttribute("data-sichang-go", "");
+				next.setAttribute("type", "button");
+				next.setAttribute("aria-label", COMPOSE_BUTTON_LABEL);
+				next.title = "读取官方输入框文字合成语音";
+				next.innerHTML = ICONS.synth;
+				goButton = next;
+			}
+			const anchor = composer.row.querySelector("button[data-sichang-add-bubble]") || composer.send;
+			if (goButton.nextElementSibling !== anchor) anchor.parentElement.insertBefore(goButton, anchor);
+			syncGoButton();
+		}
+		function getInputText() {
+			return textarea?.isConnected ? String(textarea.value || "") : "";
+		}
+		function isInputFocused() {
+			return Boolean(textarea?.isConnected) && textarea.getRootNode().activeElement === textarea;
+		}
+		function hasPendingInput() {
+			if (!host.inputTyping) return false;
+			if (!getInputText().trim()) {
+				host.inputTyping = false;
+				return false;
+			}
+			return true;
+		}
+		function setInputText(text) {
+			if (!textarea?.isConnected) return;
+			writing = true;
+			try {
+				setNativeValue(textarea, String(text ?? ""));
+			} finally {
+				writing = false;
+			}
+			host.inputTyping = false;
+			syncGoButton();
+			host.syncClearEntry?.();
+		}
+		function onUserInput() {
+			if (writing) return;
+			host.inputTyping = true;
+			syncGoButton();
+			host.syncClearEntry?.();
+		}
+		function onKeydown(event) {
+			if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return;
+			event.preventDefault();
+			event.stopPropagation();
+			submitCompose();
+		}
+		function bindInput(next) {
+			if (!next || next === textarea) {
+				syncGoButton();
+				host.syncClearEntry?.();
+				return;
+			}
+			if (textarea) {
+				textarea.removeEventListener("input", onUserInput);
+				textarea.removeEventListener("keydown", onKeydown);
+			}
+			textarea = next;
+			textarea.addEventListener("input", onUserInput);
+			textarea.addEventListener("keydown", onKeydown);
+			host.inputTyping = false;
+			syncGoButton();
+			host.syncClearEntry?.();
+		}
+		try {
+			const savedVoice = localStorage.getItem(VOICE_STORE_KEY);
+			if (savedVoice && [...ui.voice.options].some((option) => option.value === savedVoice)) ui.voice.value = savedVoice;
+		} catch {}
+		syncGoButton();
+		function submitCompose() {
+			const text = getInputText().trim();
+			if (!cleanSpeechText(text).trim()) {
+				textarea?.focus();
+				return;
+			}
+			const { voice, rate } = currentTts();
+			try {
+				localStorage.setItem(VOICE_STORE_KEY, voice);
+			} catch {}
+			host.inputTyping = true;
+			host.startSession({
+				text,
+				voice,
+				rate,
+				format: "pcm16"
+			});
+			syncGoButton();
+		}
+		function triggerCompose() {
+			if (activeSynthesis()) {
+				host.toggleSynthesisPause?.();
+				return;
+			}
+			submitCompose();
+		}
+		function onGoClick(event) {
+			const target = event.target;
+			if (!(target instanceof Element) || !target.closest("button[data-sichang-go]")) return;
+			event.preventDefault();
+			event.stopPropagation();
+			event.stopImmediatePropagation();
+			triggerCompose();
+		}
+		document.addEventListener("click", onGoClick, true);
+		return {
+			api: {
+				currentTts,
+				setInputText,
+				getInputText,
+				isInputFocused,
+				hasPendingInput,
+				bindInput,
+				syncGoButton,
+				ensureGoButton,
+				submitCompose,
+				activeSynthesis
+			},
+			dispose: () => {
+				document.removeEventListener("click", onGoClick, true);
+				document.getElementById(GO_STYLE_ID)?.remove();
+				goButton?.remove();
+				goButton = null;
+			}
+		};
+	}
+	var SEGMENT_ICONS = {
+		play: ICONS.play,
+		pause: ICONS.pause,
+		replay: ICONS.regen,
+		synthStop: ICONS.close,
+		waiting: ICONS.waiting
+	};
+	function createSegments(host) {
+		const { ui } = host;
+		function sampleRateOf(record) {
+			return record.sampleRate || 24e3;
+		}
+		function segmentIndex(record, segment) {
+			return record.segments.indexOf(segment);
+		}
+		function syncSegmentRegenButton(record, segment) {
+			const button = segment.regenButton;
+			if (!button) return;
+			const index = segmentIndex(record, segment) + 1;
+			button.disabled = !(record.state === "ready" || record.state === "playing" || record.state === "paused" || record.state === "capturing") || record.regenerating || segment.busy || !segment.complete || !segment.bytes;
+			if (button.classList.contains("failed")) return;
+			button.innerHTML = SEGMENT_ICONS.replay;
+			button.classList.toggle("busy", Boolean(record.regenerating && segment.busy));
+			if (record.regenerating && segment.busy) button.title = `正在重新生成第 ${index} 段`;
+			else if (host.selection.record === record && host.selection.segment === segment) button.title = `按输入框里的文本重新生成第 ${index} 段`;
+			else button.title = `重新生成第 ${index} 段`;
+			button.setAttribute("aria-label", button.title);
+		}
+		function flashSegmentRegenButton(segment, message) {
+			const button = segment.regenButton;
+			if (!button) return;
+			button.textContent = "!";
+			button.title = message;
+			button.setAttribute("aria-label", message);
+			button.classList.add("failed");
+			button.classList.remove("busy");
+			clearTimeout(button.flashTimer);
+			button.flashTimer = setTimeout(() => {
+				button.classList.remove("failed");
+				refreshSegmentControls(segment.record);
+			}, 1500);
+		}
+		function segmentSpans(record) {
+			const starts = [];
+			let total = 0;
+			const sampleRate = sampleRateOf(record);
+			for (const segment of record.segments) {
+				starts.push(total);
+				total += segment.bytes / 2 / sampleRate;
+			}
+			return {
+				starts,
+				total
+			};
+		}
+		function segmentAt(record, seconds) {
+			const { starts } = segmentSpans(record);
+			let index = -1;
+			for (let i = 0; i < record.segments.length; i++) {
+				if (!record.segments[i].bytes) break;
+				if (seconds >= starts[i]) index = i;
+				else break;
+			}
+			const segment = record.segments[index];
+			if (!segment || !segment.bytes) return null;
+			return {
+				segment,
+				start: starts[index],
+				duration: segment.bytes / 2 / sampleRateOf(record)
+			};
+		}
+		function updateSegmentTime(record, segment, current, duration) {
+			const active = record.chain?.segment === segment || playbackModeFor(record, segment) === "live";
+			segment.row.classList.toggle("showProgress", active);
+			if (!Number.isFinite(duration) || duration <= 0) {
+				segment.fill.style.width = "0%";
+				return;
+			}
+			const ratio = Math.min(1, Math.max(0, current / duration));
+			segment.fill.style.width = `${ratio * 100}%`;
+			if (active || segment.complete) segment.durationEl.textContent = active ? `${formatSegmentDuration(current)} / ${formatSegmentDuration(duration)}` : formatSegmentDuration(duration);
+		}
+		function recordSeconds(record) {
+			let bytes = 0;
+			for (const segment of record.segments) bytes += segment.bytes;
+			return bytes / 2 / sampleRateOf(record);
+		}
+		function updateRecordTime(record, current) {
+			const total = recordSeconds(record) || record.seconds || 0;
+			if (!(total > 0)) return;
+			const position = Math.min(Math.max(0, current), total);
+			record.duration.textContent = `${formatDuration(position)} / ${formatDuration(total)}`;
+		}
+		function resetRecordTime(record) {
+			const total = recordSeconds(record) || record.seconds || 0;
+			if (total > 0) record.duration.textContent = formatDuration(total);
+		}
+		function idleSegmentTime(record, segment) {
+			if (segment.audio && !segment.audio.paused) return;
+			updateSegmentTime(record, segment, 0, segment.bytes / 2 / sampleRateOf(record));
+		}
+		function refreshSegmentControls(record) {
+			for (const segment of record.segments) {
+				syncSegmentRegenButton(record, segment);
+				if (segment.deleteButton) segment.deleteButton.disabled = Boolean(record.regenerating) || segment.busy;
+				if (segment.downloadButton) {
+					const index = segmentIndex(record, segment) + 1;
+					segment.downloadButton.disabled = Boolean(record.regenerating) || segment.busy || !segment.complete || !segment.bytes;
+					segment.downloadButton.title = `下载第 ${index} 段 WAV`;
+					segment.downloadButton.setAttribute("aria-label", segment.downloadButton.title);
+				}
+				syncSegmentButtons(record, segment);
+			}
+			record.downloadButton.disabled = Boolean(record.regenerating) || !record.url;
+			host.syncRecordPlayButton(record);
+			host.syncRecordRegenButton(record);
+		}
+		function setSegmentLabel(segment, text) {
+			segment.text = text;
+			segment.label.textContent = previewText(text) || "（无文本）";
+			segment.label.title = text;
+		}
+		function setSegmentVoice(segment, voice, locked = false) {
+			segment.voice = voice;
+			if (locked) segment.voiceLocked = true;
+			segment.voiceEl.textContent = `[${voiceName(voice)}]`;
+			segment.voiceEl.title = `音色：${VOICE_LABELS.get(voice) || voice || "默认音色"}`;
+		}
+		function refreshRecordText(record) {
+			record.text = record.segments.map((segment) => segment.text || "").join("");
+			record.txt.textContent = previewText(record.text) || "（无文本）";
+			record.txt.title = "点击选中整条并收起/展开分段";
+		}
+		function setSegmentState(record, segment, state) {
+			segment.status = state;
+			segment.complete = state === "done";
+			segment.row.dataset.state = state;
+			const seconds = segment.bytes / 2 / sampleRateOf(record);
+			if (state === "pending") segment.durationEl.textContent = "待合成";
+			else if (state === "active") segment.durationEl.textContent = `${formatSegmentDuration(seconds)}…`;
+			else if (state === "done") segment.durationEl.textContent = formatSegmentDuration(seconds);
+			else if (state === "failed") segment.durationEl.textContent = "失败";
+			else segment.durationEl.textContent = "未合成";
+			idleSegmentTime(record, segment);
+			refreshSegmentControls(record);
+			if (record.chain?.waitingFor === segment) {
+				if (state === "done") host.playChainSegment(record, segment);
+				else if (state === "failed" || state === "skipped") host.advanceChain(record, segmentIndex(record, segment));
+			}
+		}
+		function renumberSegments(record) {
+			record.segments.forEach((segment, index) => {
+				segment.idx.textContent = String(index + 1);
+			});
+			record.segCount.textContent = `[共${record.segments.length}段]`;
+		}
+		function playbackModeFor(record, segment) {
+			if (record.chain?.segment === segment) return "segment";
+			if ((record.state === "playing" || record.state === "paused" || record.state === "capturing") && record.autoSegment === segment) return "live";
+			return "local";
+		}
+		function syncSegmentButtons(record, segment) {
+			const live = playbackModeFor(record, segment) === "live";
+			const capturing = live && record.state === "capturing";
+			const paused = record.state === "paused";
+			const audio = live ? null : segment.audio;
+			const playing = Boolean(audio && !audio.paused);
+			const waiting = !live && record.chain?.waitingFor === segment;
+			const enabled = record.state !== "failed" && segment.complete && segment.bytes && !segment.busy;
+			if (live) {
+				segment.toggleButton.hidden = capturing;
+				segment.toggleButton.disabled = false;
+				setAction(segment.toggleButton, paused ? SEGMENT_ICONS.play : SEGMENT_ICONS.pause, paused ? "继续播放" : "暂停播放");
+				segment.toggleButton.classList.toggle("playing", !capturing && !paused);
+			} else if (waiting) {
+				segment.toggleButton.hidden = false;
+				segment.toggleButton.disabled = true;
+				setAction(segment.toggleButton, SEGMENT_ICONS.waiting, "等待下一段");
+				segment.toggleButton.classList.remove("playing");
+			} else {
+				segment.toggleButton.hidden = false;
+				segment.toggleButton.disabled = !enabled;
+				setAction(segment.toggleButton, playing ? SEGMENT_ICONS.pause : SEGMENT_ICONS.play, playing ? "暂停播放" : audio ? "继续播放" : "播放本段");
+				segment.toggleButton.classList.toggle("playing", playing);
+			}
+			const showProgress = live || record.chain?.segment === segment;
+			segment.row.classList.toggle("showProgress", showProgress);
+			if (!showProgress && segment.complete) segment.durationEl.textContent = formatSegmentDuration(segment.bytes / 2 / sampleRateOf(record));
+		}
+		function setAction(button, icon, label) {
+			button.innerHTML = icon;
+			button.title = label;
+			button.setAttribute("aria-label", label);
+		}
+		function syncSegmentPlayState(segment) {
+			if (segment.record) syncSegmentButtons(segment.record, segment);
+		}
+		return { api: {
+			sampleRateOf,
+			segmentIndex,
+			syncSegmentRegenButton,
+			flashSegmentRegenButton,
+			segmentSpans,
+			segmentAt,
+			updateSegmentTime,
+			idleSegmentTime,
+			updateRecordTime,
+			resetRecordTime,
+			refreshSegmentControls,
+			setSegmentLabel,
+			setSegmentVoice,
+			refreshRecordText,
+			setSegmentState,
+			renumberSegments,
+			playbackModeFor,
+			syncSegmentButtons,
+			syncSegmentPlayState
+		} };
+	}
+	function pcmToWav(pcm, sampleRate) {
+		const dataLength = pcm.byteLength;
+		const buffer = new ArrayBuffer(44 + dataLength);
+		const view = new DataView(buffer);
+		const write = (offset, text) => {
+			for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+		};
+		write(0, "RIFF");
+		view.setUint32(4, 36 + dataLength, true);
+		write(8, "WAVE");
+		write(12, "fmt ");
+		view.setUint32(16, 16, true);
+		view.setUint16(20, 1, true);
+		view.setUint16(22, 1, true);
+		view.setUint32(24, sampleRate, true);
+		view.setUint32(28, sampleRate * 2, true);
+		view.setUint16(32, 2, true);
+		view.setUint16(34, 16, true);
+		write(36, "data");
+		view.setUint32(40, dataLength, true);
+		new Uint8Array(buffer, 44).set(pcm);
+		return new Blob([buffer], { type: "audio/wav" });
+	}
+	function pcmToSamples(pcm) {
+		const count = Math.floor(pcm.byteLength / 2);
+		const view = new DataView(pcm.buffer, pcm.byteOffset, count * 2);
+		const samples = new Float32Array(count);
+		for (let i = 0; i < count; i++) samples[i] = view.getInt16(i * 2, true) / 32768;
+		return samples;
+	}
+	function joinedPcm(chunks, length) {
+		const pcm = new Uint8Array(length);
+		let offset = 0;
+		for (const chunk of chunks) {
+			if (offset >= length) break;
+			const part = chunk.subarray(0, Math.min(chunk.length, length - offset));
+			pcm.set(part, offset);
+			offset += part.length;
+		}
+		return pcm;
+	}
+	function createRecordView(host) {
+		const { ui, records } = host;
+		let clearTimer = null;
+		function hasText() {
+			return Boolean(String(host.getInputText?.() || "").trim());
+		}
+		function hasClearableContent() {
+			return records.length > 0 || hasText();
+		}
+		function resetClearOptions() {
+			clearTimeout(clearTimer);
+			clearTimer = null;
+			ui.clearOptions.hidden = true;
+			ui.clear.hidden = !hasClearableContent();
+		}
+		function syncClearEntry() {
+			if (!hasClearableContent()) {
+				resetClearOptions();
+				return;
+			}
+			ui.clearVoice.hidden = records.length === 0;
+			ui.clearText.hidden = !hasText();
+			ui.clear.hidden = !ui.clearOptions.hidden;
+		}
+		function openClearOptions() {
+			ui.clear.hidden = true;
+			ui.clearOptions.hidden = false;
+			ui.clearVoice.hidden = records.length === 0;
+			ui.clearText.hidden = !hasText();
+			clearTimeout(clearTimer);
+			clearTimer = setTimeout(resetClearOptions, 3e3);
+		}
+		function updateCount() {
+			resetClearOptions();
+			ui.panel.classList.toggle("empty", records.length === 0);
+		}
+		function syncRecordRegenButton(record) {
+			const button = record.regenAllButton;
+			if (!button) return;
+			const allowed = record.state === "ready" || record.state === "playing" || record.state === "paused";
+			const hasText = record.segments.some((segment) => String(segment.text || "").trim());
+			button.disabled = !allowed || record.regenerating || !hasText;
+			button.classList.toggle("busy", Boolean(record.regeneratingAll));
+			button.title = record.regeneratingAll ? "正在重新生成" : "重新生成";
+			button.setAttribute("aria-label", button.title);
+		}
+		function createSegment(record, text, after) {
+			const segment = {
+				text,
+				chunks: [],
+				bytes: 0,
+				busy: false,
+				complete: false,
+				status: "pending",
+				mode: "segment",
+				record
+			};
+			const index = after ? record.segments.indexOf(after) + 1 : record.segments.length;
+			record.segments.splice(index, 0, segment);
+			const box = document.createElement("div");
+			box.className = "segBox";
+			const row = document.createElement("div");
+			row.className = "seg";
+			row.dataset.state = "pending";
+			const idx = document.createElement("span");
+			idx.className = "idx";
+			const voiceEl = document.createElement("span");
+			voiceEl.className = "segVoice";
+			voiceEl.textContent = `[${voiceName(record.tts.voice)}]`;
+			const label = document.createElement("span");
+			label.className = "segText";
+			const segDuration = document.createElement("span");
+			segDuration.className = "segDur";
+			segDuration.textContent = "待合成";
+			const regenButton = document.createElement("button");
+			regenButton.className = "segRegen";
+			regenButton.innerHTML = SEGMENT_ICONS.replay;
+			regenButton.title = "重新生成这一段";
+			regenButton.setAttribute("aria-label", "重新生成这一段");
+			regenButton.disabled = true;
+			const downloadButton = document.createElement("button");
+			downloadButton.className = "segDownload";
+			downloadButton.innerHTML = ICONS.download;
+			downloadButton.title = "下载本段 WAV";
+			downloadButton.setAttribute("aria-label", "下载本段 WAV");
+			downloadButton.disabled = true;
+			const deleteButton = document.createElement("button");
+			deleteButton.className = "segDelete";
+			deleteButton.innerHTML = ICONS.close;
+			deleteButton.title = "删除这一段";
+			deleteButton.setAttribute("aria-label", "删除这一段");
+			const bar = document.createElement("div");
+			bar.className = "segBar";
+			bar.setAttribute("role", "progressbar");
+			const fill = document.createElement("div");
+			fill.className = "fill";
+			bar.appendChild(fill);
+			const toggleButton = document.createElement("button");
+			toggleButton.className = "segAction";
+			toggleButton.innerHTML = SEGMENT_ICONS.play;
+			toggleButton.title = "播放本段";
+			toggleButton.setAttribute("aria-label", "播放本段");
+			toggleButton.disabled = true;
+			row.append(idx, voiceEl, label, bar, segDuration, toggleButton, regenButton, downloadButton, deleteButton);
+			box.append(row);
+			if (after) record.segList.insertBefore(box, after.box.nextSibling);
+			else record.segList.appendChild(box);
+			Object.assign(segment, {
+				box,
+				row,
+				idx,
+				voiceEl,
+				label,
+				durationEl: segDuration,
+				bar,
+				fill,
+				toggleButton,
+				regenButton,
+				downloadButton,
+				deleteButton
+			});
+			host.setSegmentVoice(segment, record.tts.voice);
+			host.setSegmentLabel(segment, text);
+			host.renumberSegments(record);
+			row.addEventListener("click", (event) => {
+				if (event.target.closest("button") || event.target.closest(".segBar")) return;
+				host.selectSegment(record, segment);
+			});
+			regenButton.addEventListener("click", (event) => {
+				event.stopPropagation();
+				host.regenerateSegment(record, segment);
+			});
+			downloadButton.addEventListener("click", (event) => {
+				event.stopPropagation();
+				downloadSegment(record, segment);
+			});
+			deleteButton.addEventListener("click", (event) => {
+				event.stopPropagation();
+				deleteSegment(record, segment);
+			});
+			toggleButton.addEventListener("click", () => {
+				if (host.playbackModeFor(record, segment) === "live") {
+					if (record.state === "paused") host.resumeTimeline(record);
+					else host.pauseTimeline(record);
+					return;
+				}
+				if (record.chain?.segment === segment) {
+					if (segment.audio && !segment.audio.paused) host.pauseChain(record);
+					else host.resumeChain(record);
+					return;
+				}
+				host.playChainSegment(record, segment);
+			});
+			bar.addEventListener("click", (event) => {
+				event.stopPropagation();
+				if (!segment.complete || !segment.bytes || segment.busy) return;
+				if (record.state === "failed") return;
+				const rect = bar.getBoundingClientRect();
+				const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+				host.seekSegment(record, segment, ratio);
+			});
+			return segment;
+		}
+		function deleteSegment(record, segment) {
+			if (!segment || !record.segments.includes(segment)) return;
+			if (segment.busy || record.regenerating) return;
+			const session = record.state === "capturing" && record.session && !record.session.stopped ? record.session : null;
+			const index = record.segments.indexOf(segment);
+			const sampleRate = host.sampleRateOf(record);
+			const duration = segment.bytes / 2 / sampleRate;
+			const start = session ? host.segmentSpans(record).starts[index] : 0;
+			const position = session ? host.livePosition(session) : 0;
+			if (session && !segment.complete) {
+				session.total = Math.max(0, session.total - 1);
+				host.updateProgress?.(record, session.done, session.total);
+			}
+			segment.removed = true;
+			if (segment.reader) {
+				try {
+					segment.reader.cancel();
+				} catch {}
+				segment.reader = null;
+			}
+			if (record.chain?.segment === segment) host.stopChain(record);
+			else if (record.chain?.waitingFor === segment) host.advanceChain(record, index);
+			if (host.selection.record === record && host.selection.segment === segment) host.applySelection(record, null);
+			if (record.autoSegment === segment) record.autoSegment = null;
+			if (segment.audio) {
+				if (segment.audio === host.activeAudio) host.activeAudio = null;
+				segment.audio.pause();
+				segment.audio = null;
+			}
+			if (segment.url) URL.revokeObjectURL(segment.url);
+			segment.url = null;
+			record.segments.splice(index, 1);
+			segment.box.remove();
+			record.bytes = Math.max(0, record.bytes - segment.bytes);
+			host.renumberSegments(record);
+			host.refreshRecordText(record);
+			host.refreshSegmentControls(record);
+			if (!record.segments.length) {
+				removeRecord(record);
+				return;
+			}
+			if (session) {
+				if (segment.bytes) {
+					session.receivedSeconds = Math.max(0, session.receivedSeconds - duration);
+					let next = position;
+					if (start + duration <= position) next -= duration;
+					else if (position > start) next = start;
+					next = Math.min(Math.max(0, next), session.receivedSeconds);
+					session.pausedOffset = next;
+					if (!session.paused) host.rescheduleTimeline(record, next);
+				}
+			} else if (record.state === "playing" || record.state === "paused") {
+				host.stopTimeline(record);
+				host.rebuildRecord(record);
+			} else if (record.state !== "failed") host.rebuildRecord(record);
+		}
+		function setRecordFold(record, folded) {
+			record.row.classList.toggle("folded", folded);
+			record.head.setAttribute("aria-expanded", String(!folded));
+			record.head.title = folded ? "点击展开分段" : "点击收起分段";
+		}
+		function toggleRecordFold(record) {
+			setRecordFold(record, !record.row.classList.contains("folded"));
+		}
+		function beginRecord(text, tts) {
+			const record = {
+				text,
+				tts,
+				time: Date.now(),
+				state: "capturing",
+				segments: [],
+				bytes: 0,
+				seconds: 0,
+				url: null,
+				sampleRate: DEFAULT_SAMPLE_RATE,
+				chain: null,
+				autoSegment: null
+			};
+			const row = document.createElement("div");
+			row.className = "item";
+			row.setAttribute("data-live", "");
+			const head = document.createElement("div");
+			head.className = "itemHead";
+			head.setAttribute("aria-expanded", "true");
+			head.title = "点击收起分段";
+			const caret = document.createElement("span");
+			caret.className = "itemCaret";
+			caret.textContent = "›";
+			caret.setAttribute("aria-hidden", "true");
+			const duration = document.createElement("span");
+			duration.className = "dur";
+			duration.textContent = "捕获中";
+			const txt = document.createElement("div");
+			txt.className = "txt";
+			txt.textContent = previewText(text) || "（无文本）";
+			txt.title = "点击选中整条并收起/展开分段";
+			const segCount = document.createElement("span");
+			segCount.className = "segCount";
+			segCount.textContent = "[共0段]";
+			const playButton = document.createElement("button");
+			playButton.className = "itemPlay";
+			playButton.innerHTML = ICONS.play;
+			playButton.title = "播放整条";
+			playButton.setAttribute("aria-label", "播放整条");
+			playButton.disabled = true;
+			const regenAllButton = document.createElement("button");
+			regenAllButton.className = "itemRegen";
+			regenAllButton.innerHTML = ICONS.regen;
+			regenAllButton.title = "重新生成";
+			regenAllButton.setAttribute("aria-label", "重新生成");
+			regenAllButton.disabled = true;
+			const downloadButton = document.createElement("button");
+			downloadButton.className = "itemDownload";
+			downloadButton.innerHTML = ICONS.download;
+			downloadButton.title = "下载整条 WAV";
+			downloadButton.setAttribute("aria-label", "下载整条 WAV");
+			downloadButton.disabled = true;
+			const deleteButton = document.createElement("button");
+			deleteButton.className = "itemDelete";
+			deleteButton.innerHTML = ICONS.close;
+			deleteButton.title = "删除这条记录";
+			deleteButton.setAttribute("aria-label", "删除这条记录");
+			head.append(caret, segCount, txt, duration, playButton, regenAllButton, downloadButton, deleteButton);
+			const segList = document.createElement("div");
+			segList.className = "segList";
+			row.append(head, segList);
+			ui.list.insertBefore(row, ui.list.firstChild);
+			Object.assign(record, {
+				row,
+				head,
+				caret,
+				txt,
+				duration,
+				segCount,
+				playButton,
+				regenAllButton,
+				downloadButton,
+				deleteButton,
+				segList
+			});
+			playButton.addEventListener("click", (event) => {
+				event.stopPropagation();
+				host.toggleRecordPlayback(record);
+			});
+			regenAllButton.addEventListener("click", (event) => {
+				event.stopPropagation();
+				host.regenerateRecord(record);
+			});
+			downloadButton.addEventListener("click", (event) => {
+				event.stopPropagation();
+				downloadRecord(record);
+			});
+			deleteButton.addEventListener("click", (event) => {
+				event.stopPropagation();
+				removeRecord(record);
+			});
+			row.addEventListener("click", (event) => {
+				if (event.target.closest(".segBox, button")) return;
+				host.selectRecord(record);
+				if (event.target.closest(".itemHead")) toggleRecordFold(record);
+			});
+			records.push(record);
+			while (records.length > 20) removeRecord(records[0]);
+			updateCount();
+			return record;
+		}
+		function removeRecord(record) {
+			const index = records.indexOf(record);
+			if (index >= 0) records.splice(index, 1);
+			if (host.selection.record === record) host.applySelection(null, null);
+			host.stopChain(record);
+			if (host.activeTimeline === record) host.activeTimeline = null;
+			clearTimeout(record.timelineTimer);
+			clearInterval(record.timelineTicker);
+			record.session?.abort();
+			for (const segment of record.segments) {
+				if (segment.audio) {
+					if (segment.audio === host.activeAudio) host.activeAudio = null;
+					segment.audio.pause();
+					segment.audio = null;
+				}
+				if (segment.url) URL.revokeObjectURL(segment.url);
+			}
+			if (host.activeSession?.record === record) host.activeSession = null;
+			if (record.url) URL.revokeObjectURL(record.url);
+			record.row.remove();
+			updateCount();
+			host.syncPlaybackBar?.();
+		}
+		function downloadRecord(record) {
+			if (!record.url) return;
+			const link = document.createElement("a");
+			link.href = record.url;
+			link.download = `sichang-tts-${new Date(record.time).toISOString().replace(/[:.]/g, "-")}.wav`;
+			document.body.appendChild(link);
+			link.click();
+			link.remove();
+		}
+		function downloadSegment(record, segment) {
+			if (!segment || !segment.complete || !segment.bytes || segment.busy || record.regenerating) return;
+			const even = segment.bytes - segment.bytes % 2;
+			if (!even) return;
+			const url = URL.createObjectURL(pcmToWav(joinedPcm(segment.chunks, even), host.sampleRateOf(record)));
+			const index = record.segments.indexOf(segment) + 1;
+			const link = document.createElement("a");
+			link.href = url;
+			link.download = `sichang-tts-${new Date(record.time).toISOString().replace(/[:.]/g, "-")}-seg${index}.wav`;
+			document.body.appendChild(link);
+			link.click();
+			link.remove();
+			setTimeout(() => URL.revokeObjectURL(url), 1e3);
+		}
+		function rebuildRecord(record) {
+			if (record.url) URL.revokeObjectURL(record.url);
+			record.url = null;
+			const total = record.segments.reduce((sum, segment) => sum + segment.bytes, 0);
+			const even = total - total % 2;
+			if (!even) {
+				host.markFailed(record);
+				return;
+			}
+			const chunks = [];
+			for (const segment of record.segments) chunks.push(...segment.chunks);
+			const pcm = joinedPcm(chunks, even);
+			record.url = URL.createObjectURL(pcmToWav(pcm, record.sampleRate));
+			record.bytes = even;
+			record.seconds = even / 2 / record.sampleRate;
+			record.duration.textContent = formatDuration(record.seconds);
+			record.downloadButton.disabled = false;
+		}
+		const onDocumentPointerDown = (event) => {
+			if (ui.clearOptions.hidden) return;
+			if (event.composedPath().includes(ui.host)) return;
+			resetClearOptions();
+		};
+		document.addEventListener("pointerdown", onDocumentPointerDown, true);
+		ui.clear.addEventListener("click", () => {
+			if (!hasClearableContent()) return;
+			openClearOptions();
+		});
+		ui.clearVoice.addEventListener("click", () => {
+			resetClearOptions();
+			for (const record of [...records]) removeRecord(record);
+			host.activeAudio = null;
+		});
+		ui.clearText.addEventListener("click", () => {
+			resetClearOptions();
+			host.applySelection(null, null);
+			host.setInputText("");
+		});
+		updateCount();
+		return {
+			api: {
+				updateCount,
+				syncClearEntry,
+				syncRecordRegenButton,
+				beginRecord,
+				createSegment,
+				deleteSegment,
+				removeRecord,
+				downloadRecord,
+				downloadSegment,
+				rebuildRecord
+			},
+			dispose: () => {
+				clearTimeout(clearTimer);
+				document.removeEventListener("pointerdown", onDocumentPointerDown, true);
+			}
+		};
+	}
+	function createChain(host) {
+		const { records } = host;
+		function stopActive() {
+			if (host.activeAudio && !host.activeAudio.paused) host.activeAudio.pause();
+		}
+		function recordIsPlaying(record) {
+			const current = record.chain?.segment;
+			if (current?.audio && !current.audio.paused) return true;
+			if (record.chain?.waitingFor) return false;
+			if (record.state === "playing") return true;
+			if (record.state === "capturing") return Boolean(record.session && !record.session.paused);
+			return false;
+		}
+		function syncRecordPlayButton(record) {
+			host.syncPlaybackBar?.();
+			const button = record?.playButton;
+			if (!button) return;
+			const waiting = Boolean(record.chain?.waitingFor);
+			const playing = recordIsPlaying(record);
+			const liveReady = record.state === "playing" || record.state === "paused" || record.state === "capturing" && Boolean(record.session);
+			const chainReady = Boolean(record.chain);
+			const segmentReady = record.segments.some((segment) => segment.complete && segment.bytes && !segment.busy);
+			button.disabled = record.state === "failed" || waiting || !liveReady && !chainReady && !segmentReady;
+			if (waiting) {
+				button.innerHTML = ICONS.play;
+				button.classList.remove("playing");
+				button.title = "等待下一段";
+				button.setAttribute("aria-label", "等待下一段");
+				button.setAttribute("aria-pressed", "false");
+				return;
+			}
+			button.innerHTML = playing ? ICONS.pause : ICONS.play;
+			button.classList.toggle("playing", playing);
+			button.title = playing ? "暂停整条" : "播放整条";
+			button.setAttribute("aria-label", button.title);
+			button.setAttribute("aria-pressed", playing ? "true" : "false");
+		}
+		function toggleRecordPlayback(record) {
+			if (record.state === "failed") return;
+			if (record.chain) {
+				const current = record.chain.segment;
+				if (current?.audio && !current.audio.paused) {
+					pauseChain(record);
+					return;
+				}
+				if (current?.audio) {
+					resumeChain(record);
+					return;
+				}
+				return;
+			}
+			if (record.state === "playing") {
+				host.pauseTimeline(record);
+				return;
+			}
+			if (record.state === "paused") {
+				host.resumeTimeline(record);
+				return;
+			}
+			if (record.state === "capturing") {
+				const session = record.session;
+				if (!session) return;
+				if (session.paused) host.resumeLiveCapture(record);
+				else host.pauseLiveCapture(record);
+				return;
+			}
+			const first = record.segments.find((segment) => segment.complete && segment.bytes && !segment.busy);
+			if (first) playChainSegment(record, first);
+		}
+		function ensureSegmentUrl(record, segment) {
+			if (!segment.url) {
+				const even = segment.bytes - segment.bytes % 2;
+				segment.url = URL.createObjectURL(pcmToWav(joinedPcm(segment.chunks, even), host.sampleRateOf(record)));
+			}
+			return segment.url;
+		}
+		function clearSegmentAudio(segment) {
+			if (segment.audio) {
+				if (segment.audio === host.activeAudio) host.activeAudio = null;
+				segment.audio.pause();
+				segment.audio = null;
+			}
+			if (segment.url) {
+				URL.revokeObjectURL(segment.url);
+				segment.url = null;
+			}
+			host.idleSegmentTime(segment.record, segment);
+			host.syncSegmentPlayState(segment);
+		}
+		function ensureSegmentAudio(record, segment) {
+			if (!segment.audio) {
+				const audio = new Audio(ensureSegmentUrl(record, segment));
+				audio.preservesPitch = true;
+				audio.mozPreservesPitch = true;
+				audio.webkitPreservesPitch = true;
+				audio.addEventListener("pause", () => host.syncSegmentPlayState(segment));
+				audio.addEventListener("play", () => syncRecordPlayButton(record));
+				audio.addEventListener("ended", () => {
+					audio.currentTime = 0;
+					host.idleSegmentTime(record, segment);
+					host.syncSegmentPlayState(segment);
+					if (record.chain?.segment === segment) advanceChain(record, host.segmentIndex(record, segment));
+				});
+				audio.addEventListener("timeupdate", () => {
+					if (!Number.isFinite(audio.duration) || !audio.duration) return;
+					host.updateSegmentTime(record, segment, audio.currentTime, audio.duration);
+					const index = host.segmentIndex(record, segment);
+					const { starts } = host.segmentSpans(record);
+					host.updateRecordTime(record, (starts[index] || 0) + audio.currentTime);
+					host.syncSegmentButtons(record, segment);
+				});
+				segment.audio = audio;
+			}
+			segment.audio.playbackRate = host.playbackRate;
+			return segment.audio;
+		}
+		function prepareRecordPlayback(record) {
+			if (record.state === "playing" || record.state === "paused") host.stopTimeline(record);
+			else if (record.state === "capturing") host.pauseLiveCapture(record);
+			if (host.activeTimeline && host.activeTimeline !== record) host.stopTimeline(host.activeTimeline);
+			stopActive();
+			stopOtherChains(record);
+		}
+		function playChainSegment(record, segment, options = {}) {
+			const { offset = 0, autoPlay = true } = options;
+			if (!segment || !segment.complete || !segment.bytes || segment.busy) return;
+			if (!record.chain) prepareRecordPlayback(record);
+			const previous = record.chain?.segment;
+			if (previous && previous !== segment && previous.audio) {
+				previous.audio.pause();
+				previous.audio.currentTime = 0;
+				host.idleSegmentTime(record, previous);
+				host.syncSegmentPlayState(previous);
+			}
+			stopActive();
+			const audio = ensureSegmentAudio(record, segment);
+			record.chain = { segment };
+			record.autoSegment = segment;
+			host.activeAudio = audio;
+			const startIndex = host.segmentIndex(record, segment);
+			const { starts } = host.segmentSpans(record);
+			host.updateRecordTime(record, (starts[startIndex] || 0) + offset);
+			host.syncSegmentButtons(record, segment);
+			host.mirrorPlayingText(record, segment);
+			syncRecordPlayButton(record);
+			const applyOffset = () => {
+				if (!(offset > 0)) return;
+				const duration = Number.isFinite(audio.duration) ? audio.duration : offset;
+				try {
+					audio.currentTime = Math.min(offset, duration);
+				} catch {}
+				host.updateSegmentTime(record, segment, audio.currentTime, duration);
+			};
+			const begin = () => {
+				applyOffset();
+				audio.play().then(() => {
+					host.syncSegmentPlayState(segment);
+					syncRecordPlayButton(record);
+				}, () => {
+					host.syncSegmentPlayState(segment);
+					syncRecordPlayButton(record);
+				});
+			};
+			if (offset > 0 && audio.readyState < 1) {
+				audio.addEventListener("loadedmetadata", autoPlay ? begin : applyOffset, { once: true });
+				if (!autoPlay) {
+					host.syncSegmentPlayState(segment);
+					syncRecordPlayButton(record);
+				}
+				return;
+			}
+			if (autoPlay) begin();
+			else {
+				applyOffset();
+				host.syncSegmentPlayState(segment);
+				syncRecordPlayButton(record);
+			}
+		}
+		function switchToChainAt(record, position, autoPlay) {
+			const info = host.segmentAt(record, position);
+			if (!info) return false;
+			const offset = Math.max(0, Math.min(info.duration, position - info.start));
+			host.stopTimeline(record);
+			playChainSegment(record, info.segment, {
+				offset,
+				autoPlay
+			});
+			return true;
+		}
+		function advanceChain(record, fromIndex) {
+			if (!record.chain) return;
+			for (let i = fromIndex + 1; i < record.segments.length; i++) {
+				const next = record.segments[i];
+				if (next.complete && next.bytes && !next.busy) {
+					playChainSegment(record, next);
+					return;
+				}
+				if (!next.complete) {
+					if (record.state === "capturing" && next.status !== "failed" && next.status !== "skipped") {
+						record.chain = { waitingFor: next };
+						const previous = record.segments[fromIndex];
+						if (previous) host.syncSegmentButtons(record, previous);
+						syncRecordPlayButton(record);
+						return;
+					}
+					continue;
+				}
+			}
+			stopChain(record);
+		}
+		function pauseChain(record) {
+			const segment = record.chain?.segment;
+			if (!segment?.audio || segment.audio.paused) return;
+			segment.audio.pause();
+			syncRecordPlayButton(record);
+		}
+		function resumeChain(record) {
+			const segment = record.chain?.segment;
+			if (!segment?.audio) return;
+			stopActive();
+			host.activeAudio = segment.audio;
+			host.syncSegmentButtons(record, segment);
+			host.mirrorPlayingText(record, segment);
+			syncRecordPlayButton(record);
+			segment.audio.play().then(() => {
+				host.syncSegmentPlayState(segment);
+				syncRecordPlayButton(record);
+			}, () => {
+				host.syncSegmentPlayState(segment);
+				syncRecordPlayButton(record);
+			});
+		}
+		function stopChain(record) {
+			if (!record.chain) return;
+			const current = record.chain.segment || null;
+			if (current?.audio) {
+				if (current.audio === host.activeAudio) host.activeAudio = null;
+				current.audio.pause();
+				current.audio.currentTime = 0;
+				host.idleSegmentTime(record, current);
+				host.syncSegmentPlayState(current);
+			}
+			record.chain = null;
+			record.autoSegment = null;
+			host.resetRecordTime(record);
+			if (current) host.syncSegmentButtons(record, current);
+			syncRecordPlayButton(record);
+		}
+		function stopOtherChains(keep) {
+			for (const record of records) if (record !== keep && record.chain) stopChain(record);
+		}
+		function seekSegment(record, segment, ratio) {
+			const duration = segment.bytes / 2 / host.sampleRateOf(record);
+			if (host.playbackModeFor(record, segment) === "live") {
+				const { starts } = host.segmentSpans(record);
+				host.seekTimeline(record, starts[host.segmentIndex(record, segment)] + ratio * duration);
+				return;
+			}
+			const audio = ensureSegmentAudio(record, segment);
+			const seek = () => {
+				if (!Number.isFinite(audio.duration) || !audio.duration) return;
+				audio.currentTime = ratio * audio.duration;
+				host.updateSegmentTime(record, segment, audio.currentTime, audio.duration);
+				const index = host.segmentIndex(record, segment);
+				const { starts } = host.segmentSpans(record);
+				host.updateRecordTime(record, (starts[index] || 0) + audio.currentTime);
+			};
+			if (audio.readyState >= 1) seek();
+			else audio.addEventListener("loadedmetadata", seek, { once: true });
+		}
+		return { api: {
+			stopActive,
+			recordIsPlaying,
+			syncRecordPlayButton,
+			toggleRecordPlayback,
+			ensureSegmentUrl,
+			clearSegmentAudio,
+			ensureSegmentAudio,
+			prepareRecordPlayback,
+			playChainSegment,
+			switchToChainAt,
+			advanceChain,
+			pauseChain,
+			resumeChain,
+			stopChain,
+			stopOtherChains,
+			seekSegment
+		} };
+	}
+	function createTimeline(host) {
+		function ensureAudioContext() {
+			if (!host.audioContext || host.audioContext.state === "closed") host.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+			if (host.audioContext.state === "suspended") host.audioContext.resume().catch(() => {});
+			return host.audioContext;
+		}
+		function stopTimeline(record) {
+			if (!record || record.state !== "playing" && record.state !== "paused") return;
+			clearTimeout(record.timelineTimer);
+			clearInterval(record.timelineTicker);
+			record.timelineTimer = null;
+			record.timelineTicker = null;
+			if (record.session) record.session.paused = false;
+			record.session?.abort();
+			if (host.activeSession && host.activeSession.record === record) host.activeSession = null;
+			record.session = null;
+			if (host.activeTimeline === record) host.activeTimeline = null;
+			record.state = "ready";
+			host.resetRecordTime(record);
+			record.autoSegment = null;
+			host.refreshSegmentControls(record);
+		}
+		function livePosition(session) {
+			if (session.paused) return session.pausedOffset || 0;
+			if (session.timelineStart === null) return session.startOffset || 0;
+			const elapsed = Math.max(0, session.context.currentTime - session.timelineStart);
+			const position = session.startOffset + elapsed;
+			return Math.min(session.receivedSeconds, Math.max(0, position));
+		}
+		function showLiveSegment(record, session, position) {
+			const info = host.segmentAt(record, position);
+			if (!info || !info.segment.bytes) return;
+			const { segment, start, duration } = info;
+			if (record.autoSegment !== segment) {
+				const previous = record.autoSegment;
+				record.autoSegment = segment;
+				if (previous) host.syncSegmentButtons(record, previous);
+				host.mirrorPlayingText(record, segment);
+			}
+			host.updateSegmentTime(record, segment, position - start, duration);
+			host.updateRecordTime(record, position);
+			host.syncSegmentButtons(record, segment);
+		}
+		function startTimelineTicker(record, session) {
+			clearInterval(record.timelineTicker);
+			const tick = () => {
+				if (record.state !== "playing" && record.state !== "capturing") return;
+				if (session.paused) return;
+				showLiveSegment(record, session, livePosition(session));
+			};
+			tick();
+			record.timelineTicker = setInterval(tick, 250);
+		}
+		function armTimelineEnd(record) {
+			const session = record.session;
+			clearTimeout(record.timelineTimer);
+			record.timelineTimer = null;
+			if (!session || record.state !== "playing") return;
+			const remaining = Math.max(0, session.receivedSeconds - livePosition(session));
+			record.timelineTimer = setTimeout(() => stopTimeline(record), remaining * 1e3 + 120);
+		}
+		function pcmFromBytes(record, startByte) {
+			const from = Math.min(Math.max(0, startByte), record.bytes);
+			const out = new Uint8Array(record.bytes - from);
+			let written = 0;
+			let cursor = 0;
+			for (const segment of record.segments) for (const chunk of segment.chunks) {
+				const end = cursor + chunk.length;
+				if (end > from) {
+					const begin = Math.max(0, from - cursor);
+					out.set(chunk.subarray(begin), written);
+					written += chunk.length - begin;
+				}
+				cursor = end;
+			}
+			return out.subarray(0, written);
+		}
+		function rescheduleTimeline(record, offset) {
+			const session = record.session;
+			if (!session) return;
+			const context = ensureAudioContext();
+			session.context = context;
+			stopSources(session);
+			session.pending = [];
+			session.pendingBytes = 0;
+			const sampleRate = session.sampleRate || record.sampleRate;
+			const pcm = pcmFromBytes(record, Math.round(offset * sampleRate) * 2);
+			const count = Math.floor(pcm.byteLength / 2);
+			if (!count) {
+				session.started = false;
+				session.timelineStart = null;
+				session.playhead = 0;
+				session.startOffset = offset;
+				return;
+			}
+			const buffer = context.createBuffer(1, count, sampleRate);
+			buffer.copyToChannel(pcmToSamples(pcm), 0);
+			const source = context.createBufferSource();
+			source.buffer = buffer;
+			source.connect(context.destination);
+			const startAt = context.currentTime + .06;
+			source.start(startAt);
+			source.onended = () => {
+				const index = session.sources.indexOf(source);
+				if (index >= 0) session.sources.splice(index, 1);
+			};
+			session.sources.push(source);
+			session.started = true;
+			session.timelineStart = startAt;
+			session.startOffset = offset;
+			session.playhead = startAt + buffer.duration;
+		}
+		function pauseTimeline(record) {
+			const session = record.session;
+			if (!session || record.state !== "playing") return;
+			const position = livePosition(session);
+			session.paused = true;
+			session.pausedOffset = position;
+			stopSources(session);
+			clearInterval(record.timelineTicker);
+			clearTimeout(record.timelineTimer);
+			record.timelineTicker = null;
+			record.timelineTimer = null;
+			record.state = "paused";
+			if (record.autoSegment) host.syncSegmentButtons(record, record.autoSegment);
+			host.syncRecordPlayButton(record);
+		}
+		function resumeTimeline(record) {
+			const session = record.session;
+			if (!session || record.state !== "paused") return;
+			host.stopActive();
+			session.paused = false;
+			const offset = Math.min(session.pausedOffset || 0, session.receivedSeconds);
+			session.pausedOffset = offset;
+			rescheduleTimeline(record, offset);
+			record.state = "playing";
+			record.autoSegment = null;
+			startTimelineTicker(record, session);
+			armTimelineEnd(record);
+			host.syncRecordPlayButton(record);
+		}
+		function pauseLiveCapture(record) {
+			const session = record.session;
+			if (!session || session.stopped || session.paused) return;
+			session.pausedOffset = livePosition(session);
+			session.paused = true;
+			stopSources(session);
+			clearInterval(record.timelineTicker);
+			record.timelineTicker = null;
+			host.syncRecordPlayButton(record);
+		}
+		function resumeLiveCapture(record) {
+			const session = record.session;
+			if (!session || session.stopped || !session.paused || record.state !== "capturing") return;
+			session.paused = false;
+			const offset = Math.min(session.pausedOffset || 0, session.receivedSeconds);
+			session.pausedOffset = offset;
+			record.autoSegment = null;
+			rescheduleTimeline(record, offset);
+			startTimelineTicker(record, session);
+			host.syncRecordPlayButton(record);
+		}
+		function seekTimeline(record, seconds) {
+			const session = record.session;
+			if (!session) return;
+			const position = Math.min(Math.max(0, seconds), session.receivedSeconds);
+			session.pausedOffset = position;
+			if (!session.paused) {
+				rescheduleTimeline(record, position);
+				armTimelineEnd(record);
+			}
+			showLiveSegment(record, session, position);
+		}
+		function startSource(session, bytes, audioStart) {
+			const count = Math.floor(bytes.byteLength / 2);
+			if (!count) return;
+			const context = ensureAudioContext();
+			session.context = context;
+			const buffer = context.createBuffer(1, count, session.sampleRate);
+			buffer.copyToChannel(pcmToSamples(bytes), 0);
+			const source = context.createBufferSource();
+			source.buffer = buffer;
+			source.connect(context.destination);
+			const startAt = Math.max(session.playhead, context.currentTime + .06);
+			if (session.timelineStart === null || startAt > session.playhead + .005) {
+				session.timelineStart = startAt;
+				session.startOffset = audioStart;
+			}
+			source.start(startAt);
+			session.playhead = startAt + buffer.duration;
+			source.onended = () => {
+				const index = session.sources.indexOf(source);
+				if (index >= 0) session.sources.splice(index, 1);
+			};
+			session.sources.push(source);
+		}
+		function flushPending(session) {
+			if (session.stopped || session.paused || session.started || !session.pendingBytes) return;
+			const merged = new Uint8Array(session.pendingBytes);
+			let offset = 0;
+			for (const part of session.pending) {
+				merged.set(part, offset);
+				offset += part.length;
+			}
+			session.pending = [];
+			session.pendingBytes = 0;
+			session.started = true;
+			startSource(session, merged, session.startOffset || 0);
+		}
+		function schedulePcm(session, bytes, audioStart) {
+			if (session.paused) return;
+			if (!session.started) {
+				session.pending.push(bytes);
+				session.pendingBytes += bytes.length;
+				if (session.pendingBytes < session.sampleRate * 2 * .5) return;
+				flushPending(session);
+				return;
+			}
+			startSource(session, bytes, audioStart);
+		}
+		function stopSources(session) {
+			for (const source of session.sources) try {
+				source.stop();
+			} catch {}
+			session.sources.length = 0;
+		}
+		return { api: {
+			ensureAudioContext,
+			stopTimeline,
+			livePosition,
+			showLiveSegment,
+			startTimelineTicker,
+			armTimelineEnd,
+			pcmFromBytes,
+			rescheduleTimeline,
+			pauseTimeline,
+			resumeTimeline,
+			pauseLiveCapture,
+			resumeLiveCapture,
+			seekTimeline,
+			startSource,
+			flushPending,
+			schedulePcm,
+			stopSources
+		} };
+	}
+	function createPlaybackBar(host) {
+		const { ui } = host;
+		function findPlayback() {
+			let paused = null;
+			for (const record of host.records) {
+				const chain = record.chain;
+				const audio = chain?.segment?.audio;
+				if (audio) {
+					if (!audio.paused) return {
+						record,
+						kind: "chain",
+						playing: true
+					};
+					if (!paused) paused = {
+						record,
+						kind: "chain",
+						playing: false
+					};
+					continue;
+				}
+				if (chain?.waitingFor) continue;
+				if (chain) continue;
+				if (record.state === "playing") return {
+					record,
+					kind: "timeline",
+					playing: true
+				};
+				if (record.state === "paused") {
+					if (!paused) paused = {
+						record,
+						kind: "timeline",
+						playing: false
+					};
+					continue;
+				}
+				if (record.state === "capturing" && record.session) {
+					if (!record.session.paused) return {
+						record,
+						kind: "live",
+						playing: true
+					};
+					if (!paused) paused = {
+						record,
+						kind: "live",
+						playing: false
+					};
+				}
+			}
+			return paused;
+		}
+		function syncPlaybackBar() {
+			const current = findPlayback();
+			const visible = Boolean(current);
+			ui.playToggle.hidden = !visible;
+			ui.rateCycle.hidden = !visible;
+			if (!visible) return;
+			const playing = current.playing;
+			ui.playToggle.innerHTML = playing ? ICONS.pause : ICONS.play;
+			ui.playToggle.classList.toggle("playing", playing);
+			const label = playing ? "暂停播放" : "继续播放";
+			ui.playToggle.title = label;
+			ui.playToggle.setAttribute("aria-label", label);
+			ui.playToggle.setAttribute("aria-pressed", playing ? "true" : "false");
+		}
+		function togglePlayback() {
+			const current = findPlayback();
+			if (!current) return;
+			const { record, kind, playing } = current;
+			if (kind === "chain") {
+				if (playing) host.pauseChain(record);
+				else host.resumeChain(record);
+			} else if (kind === "timeline") {
+				if (playing) host.pauseTimeline(record);
+				else host.resumeTimeline(record);
+			} else if (playing) host.pauseLiveCapture(record);
+			else host.resumeLiveCapture(record);
+			syncPlaybackBar();
+		}
+		ui.playToggle.addEventListener("click", togglePlayback);
+		return {
+			api: {
+				syncPlaybackBar,
+				togglePlayback
+			},
+			dispose() {
+				ui.playToggle.removeEventListener("click", togglePlayback);
+			}
+		};
+	}
+	var pageWindow = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
+	function createSynthesis(host) {
+		const { records, ui } = host;
+		function waitWhilePaused(session) {
+			if (!session.synthesisPaused || session.stopped) return Promise.resolve();
+			return new Promise((resolve) => session.holdResolvers.push(resolve));
+		}
+		function releaseHold(session) {
+			const waiters = session.holdResolvers.splice(0);
+			for (const resolve of waiters) resolve();
+		}
+		function setSynthesisPaused(session, paused) {
+			if (!session || session.stopped || session.synthesisPaused === paused) return;
+			session.synthesisPaused = paused;
+			const record = session.record;
+			if (paused) {
+				const chainSegment = record.chain?.segment;
+				if (chainSegment?.audio && !chainSegment.audio.paused) {
+					session.resumeChainOnUnpause = true;
+					host.pauseChain(record);
+				} else if (!session.paused) {
+					session.resumeTimelineOnUnpause = true;
+					host.pauseLiveCapture(record);
+				}
+			} else {
+				releaseHold(session);
+				if (session.resumeChainOnUnpause) {
+					session.resumeChainOnUnpause = false;
+					if ((record.chain?.segment)?.audio?.paused) host.resumeChain(record);
+				}
+				if (session.resumeTimelineOnUnpause) {
+					session.resumeTimelineOnUnpause = false;
+					if (!record.chain && session.paused && record.state === "capturing") host.resumeLiveCapture(record);
+				}
+			}
+			host.syncGoButton?.();
+		}
+		function toggleSynthesisPause() {
+			const session = host.activeSession;
+			if (!session || session.stopped || session.record?.state !== "capturing") return;
+			setSynthesisPaused(session, !session.synthesisPaused);
+		}
+		function currentVoice() {
+			return ui.voice.value || "mimo_default";
+		}
+		function syncPendingVoices() {
+			const record = host.activeSession?.record;
+			if (!record || record.state !== "capturing") return;
+			const voice = currentVoice();
+			for (const segment of record.segments) {
+				if (segment.voiceLocked || segment.status !== "pending") continue;
+				host.setSegmentVoice(segment, voice);
+			}
+		}
+		ui.voice.addEventListener("change", syncPendingVoices);
+		function updateProgress(record, done, total) {
+			if (!records.includes(record)) return;
+			record.duration.textContent = total > 1 ? `${done}/${total}` : "合成中";
+		}
+		function markFailed(record) {
+			if (!records.includes(record)) return;
+			clearInterval(record.timelineTicker);
+			record.timelineTicker = null;
+			host.stopChain(record);
+			record.state = "failed";
+			record.session = null;
+			record.row.removeAttribute("data-live");
+			record.duration.textContent = "失败";
+			record.downloadButton.disabled = true;
+			record.autoSegment = null;
+			for (const segment of record.segments) if (segment.status === "pending" || segment.status === "active") host.setSegmentState(record, segment, segment.bytes ? "done" : "skipped");
+			host.refreshSegmentControls(record);
+			host.syncGoButton?.();
+		}
+		function finalizeRecord(record) {
+			if (!records.includes(record) || record.state !== "capturing") return;
+			clearInterval(record.timelineTicker);
+			record.timelineTicker = null;
+			const evenLength = record.bytes - record.bytes % 2;
+			const session = record.session;
+			record.session = null;
+			if (!evenLength) {
+				markFailed(record);
+				return;
+			}
+			const chunks = [];
+			for (const segment of record.segments) chunks.push(...segment.chunks);
+			const pcm = joinedPcm(chunks, evenLength);
+			record.url = URL.createObjectURL(pcmToWav(pcm, record.sampleRate));
+			record.seconds = evenLength / 2 / record.sampleRate;
+			record.state = "ready";
+			record.row.removeAttribute("data-live");
+			record.duration.textContent = formatDuration(record.seconds);
+			record.downloadButton.disabled = false;
+			for (const segment of record.segments) if (segment.status === "pending" || segment.status === "active") host.setSegmentState(record, segment, segment.bytes ? "done" : "skipped");
+			host.refreshSegmentControls(record);
+			if (session && !session.stopped && session.paused === false && session.sources.length && session.playhead > session.context.currentTime + .05) {
+				if (host.activeTimeline && host.activeTimeline !== record) host.stopTimeline(host.activeTimeline);
+				record.state = "playing";
+				record.session = session;
+				host.activeTimeline = record;
+				host.startTimelineTicker(record, session);
+				host.armTimelineEnd(record);
+			} else record.autoSegment = null;
+			host.syncRecordPlayButton(record);
+			host.syncGoButton?.();
+		}
+		function startSession({ text, voice, rate, format }) {
+			host.stopTimeline(host.activeTimeline);
+			host.activeSession?.stop();
+			host.stopActive();
+			host.stopOtherChains(null);
+			const spokenText = cleanSpeechText(text);
+			const tasks = splitText(spokenText).map((segmentText) => ({ text: segmentText }));
+			if (!tasks.length) return null;
+			const record = host.beginRecord(spokenText, {
+				voice,
+				rate,
+				format
+			});
+			host.applySelection(null, null);
+			for (const task of tasks) task.segment = host.createSegment(record, task.text);
+			host.refreshSegmentControls(record);
+			host.ensureAudioContext();
+			const session = {
+				record,
+				stopped: false,
+				playhead: 0,
+				started: false,
+				pending: [],
+				pendingBytes: 0,
+				timelineStart: null,
+				startOffset: 0,
+				receivedSeconds: 0,
+				paused: false,
+				pausedOffset: 0,
+				synthesisPaused: false,
+				holdResolvers: [],
+				resumeTimelineOnUnpause: false,
+				resumeChainOnUnpause: false,
+				context: null,
+				sources: [],
+				sampleRate: DEFAULT_SAMPLE_RATE,
+				controller: new AbortController(),
+				total: tasks.length,
+				done: 0
+			};
+			record.session = session;
+			host.activeSession = session;
+			host.syncGoButton?.();
+			updateProgress(record, 0, session.total);
+			host.startTimelineTicker(record, session);
+			host.syncRecordPlayButton(record);
+			const requestSegment = (segmentText, segmentVoice) => pageWindow.fetch(TTS_PATH, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					[SEGMENT_HEADER]: "1"
+				},
+				body: JSON.stringify({
+					text: segmentText,
+					voice: segmentVoice,
+					rate,
+					format
+				}),
+				signal: session.controller.signal
+			}).then((response) => {
+				if (!response.ok) throw new Error(`tts ${response.status}`);
+				const sampleRate = Number(response.headers.get("X-Sample-Rate")) || 24e3;
+				session.sampleRate = sampleRate;
+				record.sampleRate = sampleRate;
+				return response;
+			});
+			let prefetch = null;
+			const startPrefetch = (piece) => {
+				if (prefetch || session.synthesisPaused || session.stopped) return;
+				if (!piece || piece.segment.removed) return;
+				const voice = piece.voice || currentVoice();
+				piece.voice = voice;
+				host.setSegmentVoice(piece.segment, voice, true);
+				const promise = requestSegment(piece.text, voice);
+				promise.catch(() => {});
+				prefetch = {
+					piece,
+					promise
+				};
+			};
+			const takePrefetch = (piece, voice) => {
+				if (prefetch && prefetch.piece === piece) {
+					const { promise } = prefetch;
+					prefetch = null;
+					return promise;
+				}
+				return requestSegment(piece.text, voice);
+			};
+			const dropPrefetch = (piece) => {
+				if (!prefetch || prefetch.piece !== piece) return;
+				const { promise } = prefetch;
+				prefetch = null;
+				promise.then((response) => {
+					try {
+						response.body?.cancel();
+					} catch {}
+				}).catch(() => {});
+			};
+			const consume = async (response, piece) => {
+				const reader = response.body.getReader();
+				const segment = piece.segment;
+				let leftover = new Uint8Array(0);
+				segment.reader = reader;
+				if (!segment.removed) host.setSegmentState(record, segment, "active");
+				try {
+					for (;;) {
+						await waitWhilePaused(session);
+						if (session.stopped || segment.removed) break;
+						const { done, value } = await reader.read();
+						if (done) break;
+						await waitWhilePaused(session);
+						if (session.stopped || segment.removed) break;
+						if (!value || !value.length) continue;
+						if (record.bytes + value.length > 67108864) continue;
+						let data = value;
+						if (leftover.length) {
+							data = new Uint8Array(leftover.length + value.length);
+							data.set(leftover);
+							data.set(value, leftover.length);
+						}
+						const evenLength = data.length - data.length % 2;
+						if (evenLength) {
+							const part = data.subarray(0, evenLength);
+							segment.chunks.push(part);
+							segment.bytes += evenLength;
+							record.bytes += evenLength;
+							host.schedulePcm(session, part, session.receivedSeconds);
+							session.receivedSeconds += evenLength / 2 / session.sampleRate;
+							segment.durationEl.textContent = `${formatSegmentDuration(segment.bytes / 2 / session.sampleRate)}…`;
+						}
+						leftover = data.subarray(evenLength);
+					}
+				} finally {
+					if (segment.reader === reader) segment.reader = null;
+					if (segment.removed) try {
+						reader.cancel();
+					} catch {}
+					else if (segment.bytes) host.setSegmentState(record, segment, "done");
+					else host.setSegmentState(record, segment, "pending");
+				}
+				if (!segment.removed) host.flushPending(session);
+			};
+			const speak = async (piece) => {
+				const segment = piece.segment;
+				if (segment.removed) return "removed";
+				const bytesBefore = segment.bytes;
+				for (let attempt = 0; attempt < 2; attempt++) try {
+					await waitWhilePaused(session);
+					if (session.stopped) return "done";
+					if (segment.removed) return "removed";
+					const voice = piece.voice || currentVoice();
+					piece.voice = voice;
+					host.setSegmentVoice(segment, voice, true);
+					const response = await takePrefetch(piece, voice);
+					await waitWhilePaused(session);
+					if (session.stopped) return "done";
+					if (segment.removed) {
+						try {
+							response.body?.cancel();
+						} catch {}
+						return "removed";
+					}
+					if (tasks.length) startPrefetch(tasks[0]);
+					await consume(response, piece);
+					return segment.removed ? "removed" : "done";
+				} catch (error) {
+					if (session.stopped || session.controller.signal.aborted) return "done";
+					if (segment.removed) return "removed";
+					if (segment.bytes > bytesBefore) return "done";
+				}
+				if (segment.removed) return "removed";
+				if (segment.bytes > bytesBefore) return "done";
+				const halves = splitInHalf(piece.text);
+				if (!halves) {
+					host.setSegmentState(record, segment, "failed");
+					return "failed";
+				}
+				host.setSegmentLabel(segment, halves[0]);
+				host.setSegmentState(record, segment, "pending");
+				host.setSegmentVoice(segment, currentVoice());
+				const second = host.createSegment(record, halves[1], segment);
+				host.setSegmentVoice(second, currentVoice());
+				tasks.unshift({
+					text: halves[0],
+					segment
+				}, {
+					text: halves[1],
+					segment: second
+				});
+				session.total += halves.length - 1;
+				updateProgress(record, session.done, session.total);
+				return "split";
+			};
+			(async () => {
+				startPrefetch(tasks[0]);
+				while (tasks.length && !session.stopped) {
+					await waitWhilePaused(session);
+					if (session.stopped) break;
+					const piece = tasks.shift();
+					if (piece.segment.removed) {
+						dropPrefetch(piece);
+						updateProgress(record, session.done, session.total);
+						continue;
+					}
+					const result = await speak(piece);
+					if (session.stopped) break;
+					if (result === "removed") dropPrefetch(piece);
+					else if (result !== "split") session.done += 1;
+					updateProgress(record, session.done, session.total);
+				}
+				if (session.stopped) return;
+				finalizeRecord(record);
+			})().catch(() => {
+				if (!session.stopped) finalizeRecord(record);
+			});
+			session.stop = () => {
+				if (session.stopped) return;
+				session.stopped = true;
+				releaseHold(session);
+				try {
+					session.controller.abort();
+				} catch {}
+				host.stopSources(session);
+				if (host.activeSession === session) host.activeSession = null;
+				if (record.state === "playing" || record.state === "paused") {
+					host.stopTimeline(record);
+					host.syncGoButton?.();
+					return;
+				}
+				finalizeRecord(record);
+			};
+			session.abort = () => {
+				session.stopped = true;
+				releaseHold(session);
+				try {
+					session.controller.abort();
+				} catch {}
+				host.stopSources(session);
+				if (host.activeSession === session) host.activeSession = null;
+				host.syncGoButton?.();
+			};
+			return session;
+		}
+		function parseRequest(init) {
+			if (!init || typeof init.body !== "string") return null;
+			try {
+				const data = JSON.parse(init.body);
+				return {
+					text: data.text || "",
+					voice: data.voice,
+					rate: data.rate,
+					format: data.format || "pcm16"
+				};
+			} catch {
+				return null;
+			}
+		}
+		function isSegmentRequest(init) {
+			const headers = init && init.headers;
+			if (!headers) return false;
+			if (typeof headers.get === "function") return headers.get(SEGMENT_HEADER) === "1";
+			return headers[SEGMENT_HEADER] === "1";
+		}
+		function silentResponse() {
+			const stream = new ReadableStream({ start(controller) {
+				controller.enqueue(new Uint8Array(2));
+				controller.close();
+			} });
+			return new Response(stream, {
+				status: 200,
+				headers: {
+					"Content-Type": "audio/pcm",
+					"X-Sample-Rate": String(DEFAULT_SAMPLE_RATE)
+				}
+			});
+		}
+		const originalFetch = pageWindow.fetch;
+		pageWindow.fetch = function(input, init) {
+			if (!(typeof input === "string" ? input : input?.url || "").includes("/api/tts") || isSegmentRequest(init)) return originalFetch.apply(this, arguments);
+			const request = parseRequest(init);
+			if (request && request.text) startSession({
+				...request,
+				voice: ui.voice.value || "mimo_default"
+			});
+			return Promise.resolve(silentResponse());
+		};
+		return {
+			api: {
+				startSession,
+				updateProgress,
+				markFailed,
+				finalizeRecord,
+				toggleSynthesisPause
+			},
+			dispose: () => {
+				pageWindow.fetch = originalFetch;
+				ui.voice.removeEventListener("change", syncPendingVoices);
+			}
+		};
+	}
+	async function requestSegmentAudio({ text, voice, rate, format }) {
+		const response = await pageWindow.fetch(TTS_PATH, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				[SEGMENT_HEADER]: "1"
+			},
+			body: JSON.stringify({
+				text,
+				voice,
+				rate,
+				format
+			})
+		});
+		if (!response.ok) throw new Error(`tts ${response.status}`);
+		const sampleRate = Number(response.headers.get("X-Sample-Rate")) || 24e3;
+		const reader = response.body.getReader();
+		const chunks = [];
+		let bytes = 0;
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			if (!value || !value.length) continue;
+			chunks.push(value);
+			bytes += value.length;
+		}
+		if (!bytes) throw new Error("empty");
+		if (bytes % 2) {
+			const last = chunks[chunks.length - 1];
+			chunks[chunks.length - 1] = last.subarray(0, last.length - 1);
+			bytes -= 1;
+		}
+		return {
+			chunks,
+			bytes,
+			sampleRate
+		};
+	}
+	function createRegenerator(host) {
+		const { records, selection, inputText, sampleRateOf, segmentIndex, segmentSpans, livePosition, rescheduleTimeline, clearSegmentAudio, setSegmentState, setSegmentLabel, setSegmentVoice, refreshRecordText, rebuildRecord, refreshSegmentControls, stopTimeline, stopChain, playChainSegment, flashSegmentRegenButton, currentTts } = host;
+		async function regenerateSegment(record, segment, options = {}) {
+			const { text: textOverride, autoPlay = true, keepLock = false, allowEmpty = false, deferRebuild = false } = options;
+			if (!segment || !records.includes(record) || segment.busy) return false;
+			if (!keepLock && record.regenerating) return false;
+			if (!allowEmpty && (!segment.complete || !segment.bytes)) return false;
+			const editing = selection.record === record && selection.segment === segment;
+			const text = cleanSpeechText(String(textOverride ?? (editing ? inputText?.() ?? "" : segment.text) ?? "").trim()).trim();
+			if (!text) {
+				flashSegmentRegenButton(segment, "文本为空");
+				return false;
+			}
+			if (!keepLock) {
+				if (record.state === "playing" || record.state === "paused") stopTimeline(record);
+				if (record.state !== "ready" && record.state !== "capturing") return false;
+			}
+			if (record.chain && (record.chain.segment === segment || record.chain.waitingFor === segment)) stopChain(record);
+			segment.busy = true;
+			if (!keepLock) record.regenerating = true;
+			refreshSegmentControls(record);
+			let failed = false;
+			let ok = false;
+			try {
+				const voice = currentTts?.().voice || record.tts.voice;
+				const { chunks, bytes, sampleRate } = await requestSegmentAudio({
+					text,
+					voice,
+					rate: record.tts.rate,
+					format: record.tts.format
+				});
+				if (sampleRate !== record.sampleRate) throw new Error("sample rate mismatch");
+				if (!records.includes(record)) return false;
+				const sampleRateNow = sampleRateOf(record);
+				const session = record.state === "capturing" && Boolean(record.session) ? record.session : null;
+				const targetIndex = segmentIndex(record, segment);
+				const targetStart = segmentSpans(record).starts[targetIndex];
+				const oldDuration = segment.bytes / 2 / sampleRateNow;
+				const deltaDuration = (bytes - segment.bytes) / 2 / sampleRateNow;
+				const position = session ? livePosition(session) : 0;
+				clearSegmentAudio(segment);
+				segment.chunks = chunks;
+				segment.bytes = bytes;
+				setSegmentVoice(segment, voice, true);
+				if (text !== segment.text) {
+					setSegmentLabel(segment, text);
+					refreshRecordText(record);
+				}
+				setSegmentState(record, segment, "done");
+				if (session) {
+					record.bytes = record.segments.reduce((sum, part) => sum + part.bytes, 0);
+					session.receivedSeconds = record.bytes / 2 / sampleRateNow;
+					let next = position;
+					if (targetStart + oldDuration <= position) next += deltaDuration;
+					else if (position > targetStart) next = targetStart;
+					next = Math.min(Math.max(0, next), session.receivedSeconds);
+					session.pausedOffset = next;
+					if (!session.paused) rescheduleTimeline(record, next);
+				} else if (record.state === "capturing") {
+					record.bytes = record.segments.reduce((sum, part) => sum + part.bytes, 0);
+					record.seconds = record.bytes / 2 / sampleRateNow;
+				} else if (!deferRebuild) rebuildRecord(record);
+				ok = true;
+			} catch (error) {
+				failed = true;
+			} finally {
+				segment.busy = false;
+				if (!keepLock) record.regenerating = false;
+				refreshSegmentControls(record);
+				if (failed) flashSegmentRegenButton(segment, "失败");
+				else if (autoPlay && ok && records.includes(record) && record.state !== "failed") playChainSegment(record, segment);
+			}
+			return ok;
+		}
+		async function regenerateRecord(record) {
+			if (!record || !records.includes(record) || record.regenerating) return;
+			if (record.state !== "ready" && record.state !== "playing" && record.state !== "paused") return;
+			if (record.state === "playing" || record.state === "paused") stopTimeline(record);
+			if (record.chain) stopChain(record);
+			const targets = record.segments.filter((segment) => String(segment.text || "").trim());
+			if (!targets.length) return;
+			let texts = null;
+			if (selection.record === record && !selection.segment) {
+				const edited = splitText(inputText?.() ?? "");
+				if (edited.length === record.segments.length) texts = edited;
+			}
+			record.regenerating = true;
+			record.regeneratingAll = true;
+			refreshSegmentControls(record);
+			let anyOk = false;
+			try {
+				for (const segment of targets) {
+					if (await regenerateSegment(record, segment, {
+						text: texts ? texts[segmentIndex(record, segment)] : segment.text,
+						autoPlay: false,
+						keepLock: true,
+						allowEmpty: true,
+						deferRebuild: true
+					})) anyOk = true;
+					if (!records.includes(record)) return;
+				}
+			} finally {
+				record.regenerating = false;
+				record.regeneratingAll = false;
+				if (records.includes(record) && record.state !== "capturing" && record.state !== "failed") rebuildRecord(record);
+				refreshSegmentControls(record);
+			}
+			const first = record.segments.find((segment) => segment.complete && segment.bytes && !segment.busy);
+			if (anyOk && first && records.includes(record) && record.state !== "failed") playChainSegment(record, first);
+		}
+		return {
+			regenerateSegment,
+			regenerateRecord
+		};
+	}
+	var BUSY_ATTR = "data-sichang-busy";
+	var STYLE_ID$4 = "sichang-busy-icon-style";
+	var CSS$4 = `
+@keyframes sichang-busy-spin { to { transform: rotate(360deg); } }
+button[${BUSY_ATTR}] {
+    --sichang-busy-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E");
+    position: relative;
+    pointer-events: none;
+}
+button[${BUSY_ATTR}] > * { visibility: hidden; }
+button[${BUSY_ATTR}]::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    background: currentColor;
+    -webkit-mask: var(--sichang-busy-arrow) center / contain no-repeat;
+    mask: var(--sichang-busy-arrow) center / contain no-repeat;
+    animation: sichang-busy-spin .8s linear infinite;
+}
+`;
+	function ensureBusyIconStyle() {
+		if (document.getElementById(STYLE_ID$4)) return;
+		const style = document.createElement("style");
+		style.id = STYLE_ID$4;
+		style.textContent = CSS$4;
+		document.head.appendChild(style);
+	}
+	function setBusyIcon(button, busy) {
+		if (!button || busy && !button.isConnected) return;
+		ensureBusyIconStyle();
+		if (busy) button.setAttribute(BUSY_ATTR, "");
+		else button.removeAttribute(BUSY_ATTR);
+		button.setAttribute("aria-busy", busy ? "true" : "false");
+	}
+	function clearBusyIcons() {
+		for (const button of document.querySelectorAll(`[${BUSY_ATTR}]`)) {
+			button.removeAttribute(BUSY_ATTR);
+			button.setAttribute("aria-busy", "false");
+		}
+	}
+	var CHAT_PATH_RE = /^\/chat\/(conv__[^/?#]+)/;
+	function readConversationId() {
+		const match = CHAT_PATH_RE.exec(window.location.pathname);
+		return match ? decodeURIComponent(match[1]) : "";
+	}
+	async function request(url, options = {}) {
+		const response = await fetch(url, {
+			credentials: "same-origin",
+			cache: "no-store",
+			...options
+		});
+		if (!response.ok) {
+			let detail = "";
+			try {
+				detail = (await response.text()).slice(0, 160);
+			} catch {}
+			const error = new Error(`${url} ${response.status}${detail ? `: ${detail}` : ""}`);
+			error.status = response.status;
+			throw error;
+		}
+		return response;
+	}
+	async function requestJson(url, options = {}) {
+		return (await request(url, options)).json();
+	}
+	function loadConversation(cid) {
+		return requestJson(`/api/conversations/${encodeURIComponent(cid)}`);
+	}
+	async function loadConversationsByScope(scope) {
+		const items = [];
+		const seen = new Set();
+		let cursor = "";
+		for (let page = 0; page < 40; page += 1) {
+			const params = new URLSearchParams({
+				scope,
+				limit: String(100)
+			});
+			if (cursor) params.set("cursor", cursor);
+			const data = await requestJson(`/api/conversations?${params.toString()}`);
+			items.push(...Array.isArray(data.items) ? data.items : []);
+			if (!data.nextCursor) break;
+			const next = String(data.nextCursor);
+			if (seen.has(next)) break;
+			seen.add(next);
+			cursor = next;
+		}
+		return items;
+	}
+	async function listConversations() {
+		return (await Promise.all([loadConversationsByScope("general"), loadConversationsByScope("character")])).flat().filter((item) => item && typeof item.id === "string" && item.id).sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+	}
+	function createConversation(cid, meta) {
+		const body = {
+			id: cid,
+			title: meta.title || "新对话",
+			model: meta.model || "gemma-4-uncensored",
+			scope: meta.scope === "character" ? "character" : "general",
+			characterId: meta.scope === "character" ? meta.characterId ?? null : null,
+			createdAt: meta.createdAt || Date.now()
+		};
+		if (typeof meta.webSearch === "boolean") body.webSearch = meta.webSearch;
+		if (typeof meta.reasoning === "boolean") body.reasoning = meta.reasoning;
+		return request("/api/conversations", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(body)
+		});
+	}
+	function deleteConversation(cid) {
+		return request(`/api/conversations/${encodeURIComponent(cid)}`, { method: "DELETE" });
+	}
+	async function loadMessages(cid) {
+		let before = "";
+		const pages = [];
+		const seen = new Set();
+		for (let page = 0; page < 40; page += 1) {
+			const params = new URLSearchParams({
+				limit: String(500),
+				before
+			});
+			const data = await requestJson(`/api/conversations/${encodeURIComponent(cid)}/messages?${params.toString()}`);
+			const items = Array.isArray(data.items) ? data.items : [];
+			pages.push(items);
+			if (!data.prevCursor || items.length === 0) break;
+			const cursor = String(data.prevCursor);
+			if (seen.has(cursor)) break;
+			seen.add(cursor);
+			before = cursor;
+		}
+		return pages.reverse().flat().sort((a, b) => a.seq - b.seq);
+	}
+	function toImportMessage(message, seq) {
+		return {
+			id: message.id,
+			seq,
+			role: message.role === "system" ? "system" : message.role === "user" ? "user" : "assistant",
+			...message.model ? { model: message.model } : {},
+			content: message.content,
+			createdAt: message.createdAt || Date.now(),
+			state: "complete"
+		};
+	}
+	function newId() {
+		return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+	}
+	function conversationOwner(cid) {
+		const parts = String(cid || "").split("__");
+		if (parts.length < 3 || parts[0] !== "conv" || !parts[1]) return "";
+		return parts[1];
+	}
+	function nextSeq(messages) {
+		for (let index = messages.length - 1; index >= 0; index -= 1) {
+			const seq = messages[index].seq;
+			if (typeof seq === "number") return seq + (messages.length - index);
+		}
+		return messages.length;
+	}
+	async function importMessages(cid, meta, messages) {
+		const conversation = {
+			id: cid,
+			scope: meta.scope === "character" ? "character" : "general",
+			characterId: meta.scope === "character" ? meta.characterId ?? null : null,
+			title: meta.title || "新对话",
+			model: meta.model || "gemma-4-uncensored",
+			createdAt: meta.createdAt || Date.now(),
+			updatedAt: Date.now()
+		};
+		for (let offset = 0; offset < messages.length; offset += 400) {
+			const chunk = messages.slice(offset, offset + 400);
+			await request("/api/conversations/import", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ conversations: [{
+					...conversation,
+					updatedAt: Date.now(),
+					messages: chunk.map((message, index) => toImportMessage(message, message.seq ?? offset + index))
+				}] })
+			});
+		}
+	}
+	function errorMessage(error) {
+		if (error?.status === 401) return "未登录或登录已失效，无法同步到官方。";
+		if (error?.status === 404) return "这个对话不在云端（可能是未登录时的本地对话），无法同步到官方。";
+		return error?.message || String(error);
+	}
+	var MEDIA_FIELDS = [
+		["attachments", "附件"],
+		["files", "附件"],
+		["images", "图片"],
+		["generatedImages", "图片"],
+		["imageSuggestions", "图片"]
+	];
+	var MEDIA_URL_KEYS = [
+		"mediaPath",
+		"url",
+		"src",
+		"href",
+		"imageUrl",
+		"image",
+		"fileUrl",
+		"downloadUrl"
+	];
+	var IMAGE_URL_RE = /\.(png|jpe?g|gif|webp|avif|bmp|svg)(?:[?#]|$)/i;
+	function messageText(content) {
+		const text = String(content ?? "");
+		return text.length ? text : "​";
+	}
+	function mediaItemsOf(message) {
+		const items = [];
+		for (const [key, label] of MEDIA_FIELDS) for (const holder of [message, message?.meta]) {
+			const value = holder?.[key];
+			if (Array.isArray(value)) for (const item of value) items.push({
+				label,
+				item
+			});
+		}
+		return items;
+	}
+	function mediaUrlOf(item) {
+		if (typeof item === "string") return item;
+		if (!item || typeof item !== "object") return "";
+		for (const key of MEDIA_URL_KEYS) {
+			const value = item[key];
+			if (typeof value === "string" && value) return value;
+			if (value && typeof value === "object" && typeof value.url === "string" && value.url) return value.url;
+		}
+		return "";
+	}
+	function absoluteMediaUrl(url) {
+		const raw = String(url || "").trim();
+		if (!raw || raw.startsWith("data:") || raw.startsWith("blob:")) return "";
+		try {
+			return new URL(raw, window.location.origin).href;
+		} catch {
+			return "";
+		}
+	}
+	function escapeMarkdownUrl(url) {
+		return url.replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29");
+	}
+	function isImageMedia(item, url, fallbackLabel) {
+		const type = typeof item === "object" ? String(item?.type || item?.mimeType || item?.mime || item?.contentType || "") : "";
+		if (type.startsWith("image/")) return true;
+		if (IMAGE_URL_RE.test(url)) return true;
+		return fallbackLabel === "图片" && !type;
+	}
+	function messageMediaMarkdown(message) {
+		const seen = new Set();
+		const blocks = [];
+		for (const { label, item } of mediaItemsOf(message)) {
+			const url = absoluteMediaUrl(mediaUrlOf(item));
+			if (!url || seen.has(url)) continue;
+			seen.add(url);
+			const name = typeof item === "object" ? String(item?.name || item?.filename || item?.title || "") : "";
+			const prompt = typeof item === "object" ? String(item?.prompt || "").trim() : "";
+			const image = isImageMedia(item, url, label);
+			const text = (name || (image ? "图片" : label)).replace(/[\r\n]+/g, " ").replace(/[[\]]/g, "").trim();
+			const alt = /\/api\/image\/logs\//.test(url) ? "" : text;
+			const line = `${image ? "!" : ""}[${alt}](${escapeMarkdownUrl(url)})`;
+			const quote = prompt.split(/\r?\n/).map((item) => `> ${item}`.trimEnd()).join("\n");
+			blocks.push(image && prompt ? `${quote}\n\n${line}` : line);
+		}
+		return blocks.join("\n\n");
+	}
+	function copyMessageText(message) {
+		const text = messageText(message.content);
+		const media = messageMediaMarkdown(message);
+		if (!media) return text;
+		const merged = `${text}\n\n${media}`;
+		if (merged.length > 2e4) {
+			console.warn(`[SichangTools] 消息 #${message.seq} 附加媒体链接后超出导入上限，只复制正文。`);
+			return text;
+		}
+		return merged;
+	}
+	function roleOf$1(message) {
+		return message.role === "system" ? "system" : message.role === "user" ? "user" : "assistant";
+	}
+	function sameMessages(actual, expected) {
+		if (actual.length !== expected.length) return false;
+		for (let index = 0; index < actual.length; index += 1) {
+			if (actual[index].content !== expected[index].content) return false;
+			if (actual[index].role !== expected[index].role) return false;
+		}
+		return true;
+	}
+	function validateCopyMessages(messages) {
+		if (!messages.length) throw new Error("没有可复制的消息。");
+		if (messages.length > 500) throw new Error(`消息超过官方导入一次最多 500 条的限制。`);
+		const tooLong = messages.find((message) => messageText(message.content).length > CONVERSATION_IMPORT_MAX_CHARS);
+		if (tooLong) throw new Error(`第 #${tooLong.seq} 条消息超过 ${CONVERSATION_IMPORT_MAX_CHARS} 字，官方导入接口会截断。`);
+	}
+	async function copyConversationByApi({ owner, meta, messages, title }) {
+		if (!owner) throw new Error("无法识别会话归属，暂不支持复制。");
+		validateCopyMessages(messages);
+		const targetCid = `conv__${owner}__${newId()}`;
+		const now = Date.now();
+		const targetMeta = {
+			...meta,
+			title,
+			createdAt: now,
+			updatedAt: now
+		};
+		const copied = messages.map((message, index) => ({
+			...message,
+			id: `msg__${owner}__${newId()}`,
+			seq: index,
+			role: roleOf$1(message),
+			content: copyMessageText(message),
+			createdAt: message.createdAt || now
+		}));
+		let created = false;
+		try {
+			await createConversation(targetCid, targetMeta);
+			created = true;
+			await importMessages(targetCid, targetMeta, copied);
+			if (!sameMessages(await loadMessages(targetCid), copied)) throw new Error("写入后校验失败：副本消息与服务端不一致，可能受导入上限或并发影响。");
+			return {
+				cid: targetCid,
+				local: false
+			};
+		} catch (error) {
+			if (created) try {
+				await deleteConversation(targetCid);
+			} catch {}
+			throw error;
+		}
+	}
+	async function readConversationForCopy(sourceCid, context) {
+		try {
+			const [meta, messages] = await Promise.all([loadConversation(sourceCid), loadMessages(sourceCid)]);
+			return {
+				meta,
+				messages,
+				remote: true
+			};
+		} catch (error) {
+			const active = context?.activeConversation;
+			if (active?.id === sourceCid && Array.isArray(active.messages) && active.messages.length) return {
+				meta: active,
+				messages: active.messages,
+				remote: false
+			};
+			throw error;
+		}
+	}
+	async function copyConversation({ sourceCid, meta, messages, title }) {
+		const owner = conversationOwner(sourceCid);
+		const withMedia = messages.filter((message) => messageMediaMarkdown(message)).length;
+		if (withMedia) console.info(`[SichangTools] 已把 ${withMedia} 条消息里的图片/附件地址以 Markdown 链接写入副本。`);
+		return copyConversationByApi({
+			owner,
+			meta,
+			messages,
+			title
+		});
+	}
+	var MENU_SELECTOR$1 = "[data-sichang-delete-menu]";
+	var MODE_SELECTOR = "[data-sichang-delete-mode]";
+	var MENU_STYLE_ID$1 = "sichang-delete-menu-style";
+	var MENU_CSS$1 = `
+.sichang-delete-menu {
+    position: fixed;
+    z-index: 2147483647;
+    min-width: 150px;
+    padding: 4px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 12px;
+    background: var(--card, #fff);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .18);
+    color: var(--foreground, #111);
+    font: inherit;
+}
+.sichang-delete-menu button {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.sichang-delete-menu button:hover { background: var(--muted, rgba(127, 127, 127, .15)); }
+.sichang-delete-menu button[data-sichang-delete-mode="one"] { color: #c0392b; }
+`;
+	function createMessageDelete(host) {
+		const state = {
+			busy: false,
+			cid: "",
+			menu: null,
+			anchor: null,
+			passthrough: false
+		};
+		function ensureMenuStyle() {
+			if (document.getElementById(MENU_STYLE_ID$1)) return;
+			const style = document.createElement("style");
+			style.id = MENU_STYLE_ID$1;
+			style.textContent = MENU_CSS$1;
+			document.head.appendChild(style);
+		}
+		function closeMenu() {
+			state.menu?.remove();
+			state.menu = null;
+			state.anchor = null;
+		}
+		function positionMenu() {
+			if (!state.menu || !state.anchor?.isConnected) return;
+			const rect = state.anchor.getBoundingClientRect();
+			const menuHeight = state.menu.offsetHeight;
+			if (rect.top < menuHeight + 12) {
+				state.menu.style.top = `${rect.bottom + 8}px`;
+				state.menu.style.bottom = "";
+			} else {
+				state.menu.style.top = "";
+				state.menu.style.bottom = `${Math.max(8, window.innerHeight - rect.top + 8)}px`;
+			}
+			state.menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+		}
+		function openMenu(anchor) {
+			ensureMenuStyle();
+			closeMenu();
+			const menu = document.createElement("div");
+			menu.setAttribute("data-sichang-delete-menu", "");
+			menu.className = "sichang-delete-menu";
+			menu.setAttribute("role", "menu");
+			menu.innerHTML = `
+            <button type="button" role="menuitem" data-sichang-delete-mode="one">删除本条</button>
+            <button type="button" role="menuitem" data-sichang-delete-mode="after">删除后续</button>
+        `;
+			document.body.appendChild(menu);
+			state.menu = menu;
+			state.anchor = anchor;
+			positionMenu();
+		}
+		function indexOfId(list, id) {
+			return list.findIndex((item) => item.id === id);
+		}
+		function sameOrder(actual, expected) {
+			if (actual.length !== expected.length) return false;
+			for (let index = 0; index < actual.length; index += 1) {
+				if (actual[index].id !== expected[index].id) return false;
+				if (actual[index].content !== expected[index].content) return false;
+				if (actual[index].role !== expected[index].role) return false;
+			}
+			return true;
+		}
+		function planBaseSeq(fresh, firstDiff) {
+			if (firstDiff < fresh.length) return fresh[firstDiff].seq;
+			return fresh.length ? fresh[fresh.length - 1].seq + 1 : 0;
+		}
+		function downloadBackup(meta, messages) {
+			const blob = new Blob([JSON.stringify({
+				conversation: meta,
+				messages
+			}, null, 2)], { type: "application/json" });
+			const url = URL.createObjectURL(blob);
+			const anchor = document.createElement("a");
+			anchor.href = url;
+			anchor.download = `sichang-message-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+			anchor.click();
+			setTimeout(() => URL.revokeObjectURL(url), 1e3);
+		}
+		async function applyDelete(resolveTarget) {
+			if (state.busy || !state.cid) return null;
+			state.busy = true;
+			let fresh = [];
+			let meta = null;
+			let firstDiff = -1;
+			let deleted = false;
+			try {
+				fresh = await loadMessages(state.cid);
+				meta = await loadConversation(state.cid);
+				const target = resolveTarget(fresh);
+				const index = indexOfId(fresh, target.id);
+				if (index < 0) throw new Error("选中的消息已不存在，请刷新后重试。");
+				firstDiff = index;
+				const desired = [...fresh.slice(0, index), ...fresh.slice(index + 1).map((message) => ({
+					...message,
+					content: messageText(message.content)
+				}))];
+				const baseSeq = planBaseSeq(fresh, firstDiff);
+				const newTail = desired.slice(firstDiff).map((message, offset) => ({
+					...message,
+					seq: baseSeq + offset,
+					content: messageText(message.content)
+				}));
+				const tooLong = newTail.find((message) => String(message.content || "").length > CONVERSATION_IMPORT_MAX_CHARS);
+				if (tooLong) throw new Error(`第 #${tooLong.seq} 条消息超过 ${CONVERSATION_IMPORT_MAX_CHARS} 字，官方导入接口会截断，已取消。`);
+				deleted = true;
+				await request(`/api/conversations/${encodeURIComponent(state.cid)}/messages/${encodeURIComponent(target.id)}`, { method: "DELETE" });
+				if (newTail.length) await importMessages(state.cid, meta, newTail);
+				const after = await loadMessages(state.cid);
+				if (!sameOrder(after, desired)) throw new Error("写入后校验失败：官方消息顺序与预期不一致，可能被其他窗口改动了。");
+				return {
+					ok: true,
+					messages: after,
+					targetId: target.id
+				};
+			} catch (error) {
+				const message = errorMessage(error);
+				if (deleted) try {
+					const originalTail = fresh.slice(firstDiff).map((item, offset) => ({
+						...item,
+						seq: planBaseSeq(fresh, firstDiff) + offset,
+						content: messageText(item.content)
+					}));
+					if (originalTail.length) await importMessages(state.cid, meta, originalTail);
+					if (!sameOrder(await loadMessages(state.cid), [...fresh.slice(0, firstDiff), ...fresh.slice(firstDiff).map((message) => ({
+						...message,
+						content: messageText(message.content)
+					}))])) throw new Error("补回后校验失败");
+					return {
+						ok: false,
+						message: `删除失败：${message}。已尝试补回原消息，请确认页面内容。`
+					};
+				} catch (restoreError) {
+					downloadBackup(meta, fresh);
+					return {
+						ok: false,
+						message: `删除失败：${message}；自动补回也失败：${errorMessage(restoreError)}。已自动下载备份，刷新前请保留。`
+					};
+				}
+				return {
+					ok: false,
+					message
+				};
+			} finally {
+				state.busy = false;
+			}
+		}
+		function syncOfficialPage(context, conversation, messages, targetId) {
+			if (!context || !conversation || conversation.id !== state.cid) return false;
+			const byId = new Map(messages.map((message) => [message.id, message]));
+			const next = [];
+			for (const message of conversation.messages) {
+				const latest = byId.get(message.id);
+				if (!latest) continue;
+				next.push(latest.seq === message.seq ? message : {
+					...message,
+					seq: latest.seq
+				});
+			}
+			if (next.length === conversation.messages.length || next.some((message) => message.id === targetId)) return false;
+			try {
+				context.upsertConversation({
+					...conversation,
+					messages: next
+				});
+				return true;
+			} catch {
+				return false;
+			}
+		}
+		function officialDeleteButtons() {
+			return Array.from(document.querySelectorAll(OFFICIAL_MESSAGE_DELETE_SELECTOR));
+		}
+		function resolveTarget(button, fresh, buttonsAtClick, indexAtClick) {
+			if (!button.isConnected || buttonsAtClick[indexAtClick] !== button) throw new Error("官方消息列表已变化，已取消删除，请刷新后重试。");
+			const buttonsNow = officialDeleteButtons();
+			if (!(buttonsNow.length === buttonsAtClick.length && buttonsNow.every((item, index) => item === buttonsAtClick[index])) || buttonsNow[indexAtClick] !== button) throw new Error("官方消息列表已变化，已取消删除，请刷新后重试。");
+			if (buttonsNow.length !== fresh.length || indexAtClick < 0 || indexAtClick >= fresh.length) throw new Error("无法安全对应官方删除按钮与消息 ID，已取消删除，不会回退到官方截断。");
+			return fresh[indexAtClick];
+		}
+		async function runMode(mode) {
+			const anchor = state.anchor;
+			closeMenu();
+			if (!anchor || state.busy) return;
+			if (!anchor.isConnected) {
+				console.warn("[SichangTools] 官方消息列表已变化，已取消删除，请刷新后重试。");
+				return;
+			}
+			if (mode === "after") {
+				state.passthrough = true;
+				try {
+					anchor.click();
+				} finally {
+					state.passthrough = false;
+				}
+				return;
+			}
+			const cid = readConversationId();
+			if (!cid) return;
+			state.cid = cid;
+			const buttonsAtClick = officialDeleteButtons();
+			const indexAtClick = buttonsAtClick.indexOf(anchor);
+			if (indexAtClick < 0) {
+				console.warn("[SichangTools] 官方消息列表已变化，已取消删除，请刷新后重试。");
+				return;
+			}
+			const context = officialContext(anchor);
+			const conversation = context?.activeConversation ?? null;
+			const resolve = (fresh) => resolveTarget(anchor, fresh, buttonsAtClick, indexAtClick);
+			setBusyIcon(anchor, true);
+			try {
+				const result = await applyDelete(resolve);
+				if (!result) return;
+				if (!result.ok) {
+					console.warn(`[SichangTools] ${result.message}`);
+					return;
+				}
+				if (syncOfficialPage(context, conversation, result.messages, result.targetId)) return;
+				window.location.reload();
+			} finally {
+				setBusyIcon(anchor, false);
+			}
+		}
+		function onOfficialDeleteClick(event) {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			if (state.passthrough) return;
+			const option = target.closest(MODE_SELECTOR);
+			if (option) {
+				event.preventDefault();
+				event.stopPropagation();
+				event.stopImmediatePropagation();
+				runMode(option.getAttribute("data-sichang-delete-mode") === "after" ? "after" : "one");
+				return;
+			}
+			const button = target.closest(OFFICIAL_MESSAGE_DELETE_SELECTOR);
+			if (!button) {
+				if (state.menu && !target.closest(MENU_SELECTOR$1)) closeMenu();
+				return;
+			}
+			if (!readConversationId()) return;
+			if (state.busy) {
+				event.preventDefault();
+				event.stopPropagation();
+				event.stopImmediatePropagation();
+				console.warn("[SichangTools] 正在删除上一条消息，请稍后再试。");
+				return;
+			}
+			const buttons = officialDeleteButtons();
+			if (buttons.length && buttons[buttons.length - 1] === button) {
+				closeMenu();
+				return;
+			}
+			event.preventDefault();
+			event.stopPropagation();
+			event.stopImmediatePropagation();
+			if (state.menu && state.anchor === button) closeMenu();
+			else openMenu(button);
+		}
+		function onMenuKeyDown(event) {
+			if (event.key === "Escape" && state.menu) closeMenu();
+		}
+		window.addEventListener("click", onOfficialDeleteClick, { capture: true });
+		window.addEventListener("keydown", onMenuKeyDown, true);
+		window.addEventListener("scroll", closeMenu, true);
+		window.addEventListener("resize", closeMenu);
+		return {
+			api: {},
+			dispose: () => {
+				window.removeEventListener("click", onOfficialDeleteClick, { capture: true });
+				window.removeEventListener("keydown", onMenuKeyDown, true);
+				window.removeEventListener("scroll", closeMenu, true);
+				window.removeEventListener("resize", closeMenu);
+				closeMenu();
+				document.getElementById(MENU_STYLE_ID$1)?.remove();
+				clearBusyIcons();
+			}
+		};
+	}
+	var COPY_ICON = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+    </svg>
+`;
+	function cloneTitle(title) {
+		return `${title || "新对话"}${CLONE_TITLE_SUFFIX}`;
+	}
+	function createConversationClone() {
+		const state = {
+			busy: false,
+			observer: null,
+			timer: 0
+		};
+		let button = null;
+		function findHeader() {
+			for (const element of document.querySelectorAll(OFFICIAL_CHAT_HEADER_SELECTOR)) if (element.querySelector("button[aria-label=\"会话历史\"], button[title=\"会话历史\"]") && element.querySelector("button[aria-label=\"新建对话\"], button[title=\"新建对话\"]")) return element;
+			return null;
+		}
+		function setBusy(busy) {
+			state.busy = busy;
+			if (!button) return;
+			button.disabled = busy;
+			setBusyIcon(button, busy);
+		}
+		function ensureButton() {
+			if (button?.isConnected) {
+				setBusy(state.busy);
+				return;
+			}
+			const header = findHeader();
+			if (!header) return;
+			if (!canMutate(header)) return;
+			const existing = header.querySelector(CLONE_BUTTON_SELECTOR);
+			if (existing) {
+				button = existing;
+				setBusy(state.busy);
+				return;
+			}
+			const source = header.querySelector(OFFICIAL_NEW_CHAT_SELECTOR);
+			if (!source) return;
+			const next = source.cloneNode(false);
+			next.setAttribute("data-sichang-clone", "");
+			next.setAttribute("aria-label", CLONE_BUTTON_LABEL);
+			next.title = CLONE_BUTTON_LABEL;
+			next.innerHTML = COPY_ICON;
+			source.parentElement.insertBefore(next, source);
+			button = next;
+			setBusy(state.busy);
+		}
+		function scheduleEnsure() {
+			if (state.timer) return;
+			state.timer = window.setTimeout(() => {
+				state.timer = 0;
+				ensureButton();
+			}, 120);
+		}
+		async function applyClone() {
+			const sourceCid = readConversationId();
+			if (!sourceCid) throw new Error("当前没有可克隆的会话。");
+			const anchor = findHeader()?.querySelector(OFFICIAL_NEW_CHAT_SELECTOR);
+			const { meta, messages } = await readConversationForCopy(sourceCid, anchor ? officialContext(anchor) : null);
+			return copyConversation({
+				sourceCid,
+				meta,
+				messages,
+				title: cloneTitle(meta.title)
+			});
+		}
+		async function onCloneClick(event) {
+			const target = event.target;
+			if (!(target instanceof Element) || !target.closest("button[data-sichang-clone]")) return;
+			event.preventDefault();
+			event.stopPropagation();
+			event.stopImmediatePropagation();
+			if (state.busy) return;
+			setBusy(true);
+			try {
+				const result = await applyClone();
+				window.location.assign(`/chat/${encodeURIComponent(result.cid)}`);
+			} catch (error) {
+				console.warn("[SichangTools] 克隆失败：", error);
+			} finally {
+				setBusy(false);
+			}
+		}
+		ensureButton();
+		document.addEventListener("click", onCloneClick, { capture: true });
+		state.observer = new MutationObserver(scheduleEnsure);
+		state.observer.observe(document.body, {
+			childList: true,
+			subtree: true
+		});
+		const unsubscribeSettled = onSettled(scheduleEnsure);
+		return {
+			api: {},
+			dispose: () => {
+				document.removeEventListener("click", onCloneClick, { capture: true });
+				state.observer?.disconnect();
+				state.observer = null;
+				unsubscribeSettled();
+				if (state.timer) window.clearTimeout(state.timer);
+				state.timer = 0;
+				button?.remove();
+				button = null;
+				clearBusyIcons();
+			}
+		};
+	}
+	var MERGE_ICON = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3"></path>
+        <path d="M14 3h7v7"></path>
+        <path d="M10 14 21 3"></path>
+    </svg>
+`;
+	var ITEM_SELECTOR = "[data-sichang-merge-id]";
+	var STYLE_ID$3 = "sichang-merge-dialog-style";
+	var CSS$3 = `
+.sichang-merge-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, .42);
+    font: inherit;
+}
+.sichang-merge-dialog [hidden] { display: none !important; }
+.sichang-merge-panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(460px, 100%);
+    max-height: min(70vh, 640px);
+    min-height: 0;
+    padding: 14px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 16px;
+    background: var(--card, #fff);
+    color: var(--foreground, #111);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .32);
+}
+.sichang-merge-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+.sichang-merge-head .sichang-merge-title { flex: 1; }
+.sichang-merge-close {
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.sichang-merge-close:hover { background: var(--muted, rgba(127, 127, 127, .15)); }
+.sichang-merge-tip {
+    margin: 8px 0 10px;
+    color: var(--muted-foreground, #6b7280);
+    font-size: 12px;
+    line-height: 1.4;
+}
+.sichang-merge-search {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+}
+.sichang-merge-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    overflow-y: auto;
+}
+.sichang-merge-item {
+    display: block;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+.sichang-merge-item:hover { background: var(--muted, rgba(127, 127, 127, .15)); }
+.sichang-merge-item-title {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sichang-merge-item-meta {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted-foreground, #6b7280);
+    font-size: 11px;
+}
+.sichang-merge-empty {
+    padding: 18px 0;
+    color: var(--muted-foreground, #6b7280);
+    font-size: 12px;
+    text-align: center;
+}
+.sichang-merge-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+.sichang-merge-actions button {
+    padding: 8px 14px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.sichang-merge-actions button[data-sichang-merge-confirm] {
+    border-color: transparent;
+    background: var(--primary, #111);
+    color: var(--primary-foreground, #fff);
+}
+.sichang-merge-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.sichang-merge-error {
+    margin: 4px 0 0;
+    color: #c0392b;
+    font-size: 12px;
+    line-height: 1.45;
+}
+`;
+	function element$1(tag, className = "", text = "") {
+		const node = document.createElement(tag);
+		if (className) node.className = className;
+		if (text) node.textContent = text;
+		return node;
+	}
+	function formatTime$1(value) {
+		const time = Number(value);
+		if (!Number.isFinite(time) || time <= 0) return "";
+		const date = new Date(time);
+		if (Number.isNaN(date.getTime())) return "";
+		const pad = (number) => String(number).padStart(2, "0");
+		return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+	}
+	function conversationMetaLine(conversation) {
+		const parts = [];
+		if (conversation.isPinned) parts.push("置顶");
+		parts.push(conversation.scope === "character" ? "角色" : "普通");
+		const time = formatTime$1(conversation.updatedAt || conversation.createdAt);
+		if (time) parts.push(time);
+		return parts.join(" · ");
+	}
+	function roleOf(message) {
+		return message.role === "system" ? "system" : message.role === "user" ? "user" : "assistant";
+	}
+	function sameRange(actual, expected, offset) {
+		for (let index = 0; index < expected.length; index += 1) {
+			const left = actual[offset + index];
+			const right = expected[index];
+			if (!left) return false;
+			if (left.id !== right.id) return false;
+			if (left.content !== right.content) return false;
+			if (left.role !== right.role) return false;
+		}
+		return true;
+	}
+	function mergedMatches(actual, targetMessages, appended) {
+		if (actual.length !== targetMessages.length + appended.length) return false;
+		return sameRange(actual, targetMessages, 0) && sameRange(actual, appended, targetMessages.length);
+	}
+	function downloadBackup(meta, messages) {
+		const blob = new Blob([JSON.stringify({
+			conversation: meta,
+			messages
+		}, null, 2)], { type: "application/json" });
+		const url = URL.createObjectURL(blob);
+		const anchor = document.createElement("a");
+		anchor.href = url;
+		anchor.download = `sichang-merge-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+		anchor.click();
+		setTimeout(() => URL.revokeObjectURL(url), 1e3);
+	}
+	async function rollbackMerge(targetCid, targetMessages, baseSeq) {
+		const after = await loadMessages(targetCid);
+		const start = after.findIndex((message) => Number(message.seq) >= baseSeq);
+		if (start >= 0) await request(`/api/conversations/${encodeURIComponent(targetCid)}/messages/${encodeURIComponent(after[start].id)}`, { method: "DELETE" });
+		const restored = await loadMessages(targetCid);
+		if (restored.length !== targetMessages.length || !sameRange(restored, targetMessages, 0)) throw new Error("回滚后目标会话与合并前不一致。");
+	}
+	async function mergeIntoConversation(sourceCid, targetCid) {
+		if (!sourceCid) throw new Error("当前没有可合并的会话。");
+		if (!targetCid || targetCid === sourceCid) throw new Error("请选择另一条会话作为合并目标。");
+		const owner = conversationOwner(targetCid);
+		if (!owner) throw new Error("无法识别目标会话归属，暂不支持合并。");
+		const [sourceMessages, targetMeta, targetMessages] = await Promise.all([
+			loadMessages(sourceCid),
+			loadConversation(targetCid),
+			loadMessages(targetCid)
+		]);
+		if (!sourceMessages.length) throw new Error("当前会话没有可合并的消息。");
+		validateCopyMessages(sourceMessages);
+		const baseSeq = targetMessages.length ? Math.max(...targetMessages.map((message) => Number(message.seq) || 0)) + 1 : 0;
+		const latestCreatedAt = Math.max(0, ...targetMessages.map((message) => Number(message.createdAt) || 0), ...sourceMessages.map((message) => Number(message.createdAt) || 0));
+		const baseCreatedAt = Math.max(Date.now(), latestCreatedAt + 1);
+		const appended = sourceMessages.map((message, index) => ({
+			id: `msg__${owner}__${newId()}`,
+			seq: baseSeq + index,
+			role: roleOf(message),
+			...message.model ? { model: message.model } : {},
+			content: copyMessageText(message),
+			createdAt: baseCreatedAt + index,
+			state: "complete"
+		}));
+		if (appended.find((message) => message.content.length > 2e4)) throw new Error(`追加消息超过 ${CONVERSATION_IMPORT_MAX_CHARS} 字，官方导入接口会截断。`);
+		try {
+			await importMessages(targetCid, targetMeta, appended);
+			if (!mergedMatches(await loadMessages(targetCid), targetMessages, appended)) throw new Error("写入后校验失败：目标会话消息与服务端不一致，可能受导入上限或并发影响。");
+			return { cid: targetCid };
+		} catch (error) {
+			try {
+				await rollbackMerge(targetCid, targetMessages, baseSeq);
+			} catch (rollbackError) {
+				error.rollbackFailed = true;
+				console.warn("[SichangTools] 合并回滚失败：", rollbackError);
+				downloadBackup(targetMeta, targetMessages);
+			}
+			throw error;
+		}
+	}
+	function createConversationMerge() {
+		const state = {
+			busy: false,
+			observer: null,
+			timer: 0,
+			dialog: null,
+			panel: null,
+			currentCid: "",
+			conversations: [],
+			target: null,
+			search: ""
+		};
+		let button = null;
+		function findHeader() {
+			for (const element of document.querySelectorAll(OFFICIAL_CHAT_HEADER_SELECTOR)) if (element.querySelector("button[aria-label=\"会话历史\"], button[title=\"会话历史\"]") && element.querySelector("button[aria-label=\"新建对话\"], button[title=\"新建对话\"]")) return element;
+			return null;
+		}
+		function setBusy(busy) {
+			state.busy = busy;
+			if (!button) return;
+			button.disabled = busy;
+			setBusyIcon(button, busy);
+		}
+		function ensureButton() {
+			const header = findHeader();
+			if (!header) return;
+			if (button?.isConnected) {
+				const clone = header.querySelector(CLONE_BUTTON_SELECTOR);
+				const newChat = header.querySelector(OFFICIAL_NEW_CHAT_SELECTOR);
+				const anchor = clone || newChat;
+				if (anchor && button.nextElementSibling !== anchor) anchor.parentElement.insertBefore(button, anchor);
+				setBusy(state.busy);
+				return;
+			}
+			if (!canMutate(header)) return;
+			const existing = header.querySelector(MERGE_BUTTON_SELECTOR);
+			if (existing) {
+				button = existing;
+				setBusy(state.busy);
+				return;
+			}
+			const newChat = header.querySelector(OFFICIAL_NEW_CHAT_SELECTOR);
+			if (!newChat) return;
+			const anchor = header.querySelector("button[data-sichang-clone]") || newChat;
+			const next = newChat.cloneNode(false);
+			next.setAttribute("data-sichang-merge", "");
+			next.setAttribute("aria-label", MERGE_BUTTON_LABEL);
+			next.title = `${MERGE_BUTTON_LABEL}（把当前会话追加到另一条会话）`;
+			next.innerHTML = MERGE_ICON;
+			anchor.parentElement.insertBefore(next, anchor);
+			button = next;
+			setBusy(state.busy);
+		}
+		function scheduleEnsure() {
+			if (state.timer) return;
+			state.timer = window.setTimeout(() => {
+				state.timer = 0;
+				ensureButton();
+			}, 120);
+		}
+		function ensureDialogStyle() {
+			if (document.getElementById(STYLE_ID$3)) return;
+			const style = document.createElement("style");
+			style.id = STYLE_ID$3;
+			style.textContent = CSS$3;
+			document.head.appendChild(style);
+		}
+		function closeDialog() {
+			if (state.busy) return;
+			state.dialog?.remove();
+			state.dialog = null;
+			state.panel = null;
+			state.currentCid = "";
+			state.conversations = [];
+			state.target = null;
+			state.search = "";
+		}
+		function buildHead(title, closable = true) {
+			const head = element$1("div", "sichang-merge-head");
+			head.append(element$1("span", "sichang-merge-title", title));
+			if (closable) {
+				const close = element$1("button", "sichang-merge-close", "×");
+				close.type = "button";
+				close.setAttribute("data-sichang-merge-close", "");
+				close.setAttribute("aria-label", "关闭");
+				head.append(close);
+			}
+			return head;
+		}
+		function actionButton(label, attribute) {
+			const node = element$1("button", "", label);
+			node.type = "button";
+			node.setAttribute(attribute, "");
+			return node;
+		}
+		function renderLoading() {
+			if (!state.panel) return;
+			state.panel.replaceChildren(buildHead("合并到会话"), element$1("p", "sichang-merge-tip", "正在读取会话列表…"));
+		}
+		function applyFilter() {
+			if (!state.panel) return;
+			const keyword = state.search.trim().toLowerCase();
+			let visible = 0;
+			for (const item of state.panel.querySelectorAll(ITEM_SELECTOR)) {
+				const match = !keyword || item.dataset.sichangMergeTitle.includes(keyword);
+				item.hidden = !match;
+				if (match) visible += 1;
+			}
+			const empty = state.panel.querySelector(".sichang-merge-empty");
+			if (!empty) return;
+			empty.hidden = visible > 0;
+			if (!visible) empty.textContent = state.conversations.length ? "没有匹配的会话" : "没有其他云端会话";
+		}
+		function renderList() {
+			if (!state.panel) return;
+			const head = buildHead("合并到会话");
+			const tip = element$1("p", "sichang-merge-tip", "选择作为合并目标的会话。当前会话会追加到它后面，目标会话会被修改。");
+			const search = element$1("input", "sichang-merge-search");
+			search.type = "search";
+			search.placeholder = "搜索会话标题";
+			search.value = state.search;
+			search.setAttribute("aria-label", "搜索会话标题");
+			search.addEventListener("input", () => {
+				state.search = search.value;
+				applyFilter();
+			});
+			const list = element$1("div", "sichang-merge-list");
+			for (const conversation of state.conversations) {
+				const item = element$1("button", "sichang-merge-item");
+				item.type = "button";
+				item.setAttribute("data-sichang-merge-id", conversation.id);
+				item.dataset.sichangMergeTitle = String(conversation.title || "新对话").toLowerCase();
+				item.append(element$1("span", "sichang-merge-item-title", conversation.title || "新对话"), element$1("span", "sichang-merge-item-meta", conversationMetaLine(conversation)));
+				list.append(item);
+			}
+			const empty = element$1("div", "sichang-merge-empty");
+			state.panel.replaceChildren(head, tip, search, list, empty);
+			applyFilter();
+		}
+		function renderConfirm(conversation) {
+			if (!state.panel) return;
+			const tip = element$1("p", "sichang-merge-tip");
+			tip.textContent = `将把当前会话的全部消息追加到《${conversation.title || "新对话"}》末尾。目标会话会被修改；合并期间请勿关闭页面。`;
+			const actions = element$1("div", "sichang-merge-actions");
+			actions.append(actionButton("返回", "data-sichang-merge-back"), actionButton("开始合并", "data-sichang-merge-confirm"));
+			state.panel.replaceChildren(buildHead("确认合并"), tip, actions);
+		}
+		function renderMerging(conversation) {
+			if (!state.panel) return;
+			const tip = element$1("p", "sichang-merge-tip");
+			tip.textContent = `正在把当前会话追加到《${conversation.title || "新对话"}》…请勿关闭页面。`;
+			state.panel.replaceChildren(buildHead("正在合并", false), tip);
+		}
+		function renderError(message) {
+			if (!state.panel) return;
+			const actions = element$1("div", "sichang-merge-actions");
+			actions.append(actionButton("返回列表", "data-sichang-merge-back"), actionButton("关闭", "data-sichang-merge-close"));
+			state.panel.replaceChildren(buildHead("合并失败"), element$1("p", "sichang-merge-error", message), actions);
+		}
+		function onDialogClick(event) {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			if (target === state.dialog) {
+				closeDialog();
+				return;
+			}
+			if (target.closest("[data-sichang-merge-close]")) {
+				closeDialog();
+				return;
+			}
+			if (target.closest("[data-sichang-merge-back]")) {
+				renderList();
+				return;
+			}
+			if (target.closest("[data-sichang-merge-confirm]")) {
+				runMerge();
+				return;
+			}
+			const item = target.closest(ITEM_SELECTOR);
+			if (!item) return;
+			const conversation = state.conversations.find((entry) => entry.id === item.getAttribute("data-sichang-merge-id"));
+			if (!conversation) return;
+			state.target = conversation;
+			renderConfirm(conversation);
+		}
+		function onDialogKeyDown(event) {
+			if (event.key !== "Escape" || !state.dialog) return;
+			event.preventDefault();
+			closeDialog();
+		}
+		async function openDialog() {
+			if (state.busy) return;
+			closeDialog();
+			const currentCid = readConversationId();
+			if (!currentCid) {
+				console.warn("[SichangTools] 当前没有可合并的会话。");
+				return;
+			}
+			ensureDialogStyle();
+			const dialog = element$1("div", "sichang-merge-dialog");
+			dialog.setAttribute("data-sichang-merge-dialog", "");
+			const panel = element$1("div", "sichang-merge-panel");
+			panel.setAttribute("role", "dialog");
+			panel.setAttribute("aria-modal", "true");
+			dialog.append(panel);
+			dialog.addEventListener("click", onDialogClick);
+			document.body.append(dialog);
+			state.dialog = dialog;
+			state.panel = panel;
+			state.currentCid = currentCid;
+			renderLoading();
+			try {
+				const conversations = await listConversations();
+				if (state.dialog !== dialog) return;
+				state.conversations = conversations.filter((conversation) => conversation.id !== currentCid);
+				renderList();
+			} catch (error) {
+				if (state.dialog !== dialog) return;
+				renderError(`读取会话列表失败：${errorMessage(error)}`);
+			}
+		}
+		async function runMerge() {
+			if (state.busy || !state.target) return;
+			const targetConversation = state.target;
+			const sourceCid = readConversationId();
+			if (!sourceCid) return;
+			setBusy(true);
+			renderMerging(targetConversation);
+			try {
+				const result = await mergeIntoConversation(sourceCid, targetConversation.id);
+				window.location.assign(`/chat/${encodeURIComponent(result.cid)}`);
+			} catch (error) {
+				console.warn("[SichangTools] 合并失败：", error);
+				setBusy(false);
+				renderError(`合并失败：${error?.rollbackFailed ? `${errorMessage(error)}；自动回滚失败，已下载备份，请手动检查目标会话。` : errorMessage(error)}`);
+			}
+		}
+		function onDocumentClick(event) {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			if (!target.closest("button[data-sichang-merge]")) return;
+			event.preventDefault();
+			event.stopPropagation();
+			event.stopImmediatePropagation();
+			openDialog();
+		}
+		ensureButton();
+		document.addEventListener("click", onDocumentClick, { capture: true });
+		document.addEventListener("keydown", onDialogKeyDown, true);
+		state.observer = new MutationObserver(scheduleEnsure);
+		state.observer.observe(document.body, {
+			childList: true,
+			subtree: true
+		});
+		const unsubscribeSettled = onSettled(scheduleEnsure);
+		return {
+			api: {},
+			dispose: () => {
+				document.removeEventListener("click", onDocumentClick, { capture: true });
+				document.removeEventListener("keydown", onDialogKeyDown, true);
+				state.observer?.disconnect();
+				state.observer = null;
+				unsubscribeSettled();
+				if (state.timer) window.clearTimeout(state.timer);
+				state.timer = 0;
+				state.busy = false;
+				closeDialog();
+				button?.remove();
+				button = null;
+				document.getElementById(STYLE_ID$3)?.remove();
+				clearBusyIcons();
+			}
+		};
+	}
+	var STYLE_ID$2 = "sichang-message-picker-style";
+	var CONVERSATION_SELECTOR = "[data-sichang-picker-cid]";
+	var MESSAGE_SELECTOR = "[data-sichang-picker-message]";
+	var CSS$2 = `
+.sichang-picker-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, .42);
+    font: inherit;
+}
+.sichang-picker-panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(460px, 100%);
+    max-height: min(70vh, 640px);
+    min-height: 0;
+    padding: 14px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 16px;
+    background: var(--card, #fff);
+    color: var(--foreground, #111);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .32);
+}
+.sichang-picker-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+.sichang-picker-head .sichang-picker-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sichang-picker-back,
+.sichang-picker-close {
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+.sichang-picker-back { font-size: 16px; }
+.sichang-picker-close { font-size: 20px; }
+.sichang-picker-back:hover,
+.sichang-picker-close:hover { background: var(--muted, rgba(127, 127, 127, .15)); }
+.sichang-picker-tip {
+    margin: 8px 0 10px;
+    color: var(--muted-foreground, #6b7280);
+    font-size: 12px;
+    line-height: 1.4;
+}
+.sichang-picker-search {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+}
+.sichang-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    overflow-y: auto;
+}
+.sichang-picker-item,
+.sichang-picker-message {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+.sichang-picker-item { display: block; }
+.sichang-picker-item:hover,
+.sichang-picker-message:hover { background: var(--muted, rgba(127, 127, 127, .15)); }
+.sichang-picker-item-title {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sichang-picker-item-meta,
+.sichang-picker-message-meta {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted-foreground, #6b7280);
+    font-size: 11px;
+}
+.sichang-picker-role {
+    flex: none;
+    align-self: flex-start;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--muted, rgba(127, 127, 127, .15));
+    color: var(--muted-foreground, #6b7280);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.sichang-picker-message-body { min-width: 0; flex: 1; }
+.sichang-picker-message-text {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+.sichang-picker-empty,
+.sichang-picker-error {
+    padding: 18px 0;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+.sichang-picker-empty { color: var(--muted-foreground, #6b7280); }
+.sichang-picker-error { color: #c0392b; }
+.sichang-picker-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+.sichang-picker-actions button {
+    padding: 8px 14px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.sichang-picker-actions button:hover { background: var(--muted, rgba(127, 127, 127, .15)); }
+`;
+	function element(tag, className = "", text = "") {
+		const node = document.createElement(tag);
+		if (className) node.className = className;
+		if (text) node.textContent = text;
+		return node;
+	}
+	function formatTime(value) {
+		const time = Number(value);
+		if (!Number.isFinite(time) || time <= 0) return "";
+		const date = new Date(time);
+		if (Number.isNaN(date.getTime())) return "";
+		const pad = (number) => String(number).padStart(2, "0");
+		return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+	}
+	function metaLine(conversation, currentCid) {
+		const parts = [];
+		if (conversation.id === currentCid) parts.push("当前会话");
+		parts.push(conversation.scope === "character" ? "角色" : "普通");
+		const time = formatTime(conversation.updatedAt || conversation.createdAt);
+		if (time) parts.push(time);
+		return parts.join(" · ");
+	}
+	function roleLabel(role) {
+		if (role === "user") return "提问";
+		if (role === "system") return "系统";
+		return "回答";
+	}
+	function preview(content) {
+		const text = String(content ?? "").replace(/\u200B/g, "").replace(/\s+/g, " ").trim();
+		if (!text) return "（空消息）";
+		return text.length > 80 ? `${text.slice(0, 80)}…` : text;
+	}
+	function ensureStyle$2() {
+		if (document.getElementById(STYLE_ID$2)) return false;
+		const style = document.createElement("style");
+		style.id = STYLE_ID$2;
+		style.textContent = CSS$2;
+		document.head.appendChild(style);
+		return true;
+	}
+	function pickMessage() {
+		const createdStyle = ensureStyle$2();
+		const currentCid = readConversationId();
+		return new Promise((resolve) => {
+			let settled = false;
+			let requestToken = 0;
+			let panel = null;
+			let conversations = [];
+			let currentConversation = null;
+			let messages = [];
+			let search = "";
+			const dialog = element("div", "sichang-picker-dialog");
+			dialog.setAttribute("data-sichang-picker-dialog", "");
+			panel = element("div", "sichang-picker-panel");
+			panel.setAttribute("role", "dialog");
+			panel.setAttribute("aria-modal", "true");
+			dialog.append(panel);
+			function finish(value) {
+				if (settled) return;
+				settled = true;
+				requestToken += 1;
+				window.removeEventListener("keydown", onKeyDown, true);
+				dialog.remove();
+				if (createdStyle) document.getElementById(STYLE_ID$2)?.remove();
+				resolve(value);
+			}
+			function buildHead(title, back) {
+				const head = element("div", "sichang-picker-head");
+				if (back) {
+					const backButton = element("button", "sichang-picker-back", "←");
+					backButton.type = "button";
+					backButton.setAttribute("data-sichang-picker-back", "");
+					backButton.setAttribute("aria-label", "返回会话列表");
+					head.append(backButton);
+				}
+				head.append(element("span", "sichang-picker-title", title));
+				const close = element("button", "sichang-picker-close", "×");
+				close.type = "button";
+				close.setAttribute("data-sichang-picker-close", "");
+				close.setAttribute("aria-label", "关闭");
+				head.append(close);
+				return head;
+			}
+			function renderLoading(text) {
+				panel.replaceChildren(buildHead("在下方插入其它消息", false), element("p", "sichang-picker-tip", text));
+			}
+			function renderError(title, message, options = {}) {
+				const actions = element("div", "sichang-picker-actions");
+				if (options.retry) {
+					const retry = element("button", "", "重试");
+					retry.type = "button";
+					retry.setAttribute("data-sichang-picker-retry", "");
+					actions.append(retry);
+				}
+				if (options.back) {
+					const back = element("button", "", "返回会话列表");
+					back.type = "button";
+					back.setAttribute("data-sichang-picker-back", "");
+					actions.append(back);
+				}
+				const close = element("button", "", "关闭");
+				close.type = "button";
+				close.setAttribute("data-sichang-picker-close", "");
+				actions.append(close);
+				panel.replaceChildren(buildHead(title, false), element("p", "sichang-picker-error", message), actions);
+			}
+			function applyFilter() {
+				const keyword = search.trim().toLowerCase();
+				let visible = 0;
+				for (const item of panel.querySelectorAll(CONVERSATION_SELECTOR)) {
+					const match = !keyword || item.dataset.sichangPickerTitle.includes(keyword);
+					item.hidden = !match;
+					if (match) visible += 1;
+				}
+				const empty = panel.querySelector(".sichang-picker-empty");
+				if (!empty) return;
+				empty.hidden = visible > 0;
+				if (!visible) empty.textContent = conversations.length ? "没有匹配的会话" : "没有可选的会话";
+			}
+			function renderConversations() {
+				requestToken += 1;
+				const head = buildHead("在下方插入其它消息", false);
+				const tip = element("p", "sichang-picker-tip", "选择一条消息插入到目标消息下方。可以选当前会话，也可以选其它会话。");
+				const input = element("input", "sichang-picker-search");
+				input.type = "search";
+				input.placeholder = "搜索会话标题";
+				input.value = search;
+				input.setAttribute("aria-label", "搜索会话标题");
+				input.addEventListener("input", () => {
+					search = input.value;
+					applyFilter();
+				});
+				const list = element("div", "sichang-picker-list");
+				for (const conversation of conversations) {
+					const item = element("button", "sichang-picker-item");
+					item.type = "button";
+					item.setAttribute("data-sichang-picker-cid", conversation.id);
+					item.dataset.sichangPickerTitle = String(conversation.title || "新对话").toLowerCase();
+					item.append(element("span", "sichang-picker-item-title", conversation.title || "新对话"), element("span", "sichang-picker-item-meta", metaLine(conversation, currentCid)));
+					list.append(item);
+				}
+				const empty = element("div", "sichang-picker-empty");
+				panel.replaceChildren(head, tip, input, list, empty);
+				applyFilter();
+			}
+			function renderMessages(conversation) {
+				currentConversation = conversation;
+				const head = buildHead(conversation.title || "新对话", true);
+				const tip = element("p", "sichang-picker-tip", "点击一条消息，把它插入到目标消息下方；只插入正文，分支、思考等内容不会带过去。");
+				const list = element("div", "sichang-picker-list");
+				if (!messages.length) list.append(element("div", "sichang-picker-empty", "这条会话还没有消息"));
+				messages.forEach((message, index) => {
+					const item = element("button", "sichang-picker-message");
+					item.type = "button";
+					item.setAttribute("data-sichang-picker-message", String(index));
+					const body = element("span", "sichang-picker-message-body");
+					body.append(element("span", "sichang-picker-message-text", preview(message.content)), element("span", "sichang-picker-message-meta", `#${(Number(message.seq) || index) + 1}`));
+					item.append(element("span", "sichang-picker-role", roleLabel(message.role)), body);
+					list.append(item);
+				});
+				panel.replaceChildren(head, tip, list);
+			}
+			async function loadList() {
+				renderLoading("正在读取会话列表…");
+				const token = ++requestToken;
+				try {
+					const [all, current] = await Promise.all([listConversations(), currentCid ? loadConversation(currentCid).catch(() => null) : null]);
+					if (settled || token !== requestToken) return;
+					const byId = new Map();
+					if (current) byId.set(current.id || currentCid, {
+						...current,
+						id: current.id || currentCid
+					});
+					for (const conversation of all) byId.set(conversation.id, conversation);
+					conversations = Array.from(byId.values()).sort((left, right) => {
+						const leftCurrent = left.id === currentCid ? 1 : 0;
+						const rightCurrent = right.id === currentCid ? 1 : 0;
+						if (leftCurrent !== rightCurrent) return rightCurrent - leftCurrent;
+						return (Number(right.updatedAt) || 0) - (Number(left.updatedAt) || 0);
+					});
+					renderConversations();
+				} catch (error) {
+					if (settled || token !== requestToken) return;
+					renderError("读取会话列表失败", `读取会话列表失败：${errorMessage(error)}`, { retry: true });
+				}
+			}
+			async function openConversation(conversationId) {
+				const conversation = conversations.find((item) => item.id === conversationId);
+				if (!conversation) return;
+				renderLoading(`正在读取《${conversation.title || "新对话"}》的消息…`);
+				const token = ++requestToken;
+				try {
+					const loaded = await loadMessages(conversation.id);
+					if (settled || token !== requestToken) return;
+					messages = loaded;
+					renderMessages(conversation);
+				} catch (error) {
+					if (settled || token !== requestToken) return;
+					renderError("读取消息失败", `读取消息失败：${errorMessage(error)}`, { back: true });
+				}
+			}
+			dialog.addEventListener("click", (event) => {
+				const target = event.target;
+				if (!(target instanceof Element)) return;
+				if (target === dialog) {
+					finish(null);
+					return;
+				}
+				if (target.closest("[data-sichang-picker-close]")) {
+					finish(null);
+					return;
+				}
+				if (target.closest("[data-sichang-picker-retry]")) {
+					loadList();
+					return;
+				}
+				if (target.closest("[data-sichang-picker-back]")) {
+					renderConversations();
+					return;
+				}
+				const conversationItem = target.closest(CONVERSATION_SELECTOR);
+				if (conversationItem) {
+					openConversation(conversationItem.getAttribute("data-sichang-picker-cid"));
+					return;
+				}
+				const messageItem = target.closest(MESSAGE_SELECTOR);
+				if (!messageItem) return;
+				const index = Number(messageItem.getAttribute("data-sichang-picker-message"));
+				const message = messages[index];
+				if (!message) return;
+				finish({
+					message,
+					conversation: currentConversation
+				});
+			});
+			function onKeyDown(event) {
+				if (event.key !== "Escape") return;
+				event.preventDefault();
+				finish(null);
+			}
+			document.body.append(dialog);
+			window.addEventListener("keydown", onKeyDown, true);
+			loadList();
+		});
+	}
+	var PLUS_ICON = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14"></path>
+        <path d="M12 5v14"></path>
+    </svg>
+`;
+	var MENU_SELECTOR = "[data-sichang-add-menu]";
+	var ROLE_SELECTOR = "[data-sichang-add-role]";
+	var DUPLICATE_ITEM_SELECTOR = "[data-sichang-add-duplicate]";
+	var DUPLICATE_ITEM_LABEL = "在下方复刻此消息";
+	var OTHER_ITEM_SELECTOR = "[data-sichang-add-other]";
+	var OTHER_ITEM_LABEL = "在下方插入其它消息";
+	var MENU_STYLE_ID = "sichang-add-bubble-style";
+	var MENU_CSS = `
+.sichang-add-menu {
+    position: fixed;
+    z-index: 2147483647;
+    min-width: 160px;
+    padding: 4px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 12px;
+    background: var(--card, #fff);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .18);
+    color: var(--foreground, #111);
+    font: inherit;
+}
+.sichang-add-menu button {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.sichang-add-menu button:hover { background: var(--muted, rgba(127, 127, 127, .15)); }
+.sichang-add-menu button:disabled { opacity: .5; cursor: not-allowed; }
+.sichang-add-menu .sichang-add-sep {
+    height: 1px;
+    margin: 4px 2px;
+    background: var(--border, rgba(127, 127, 127, .28));
+}
+.sichang-add-menu .sichang-add-hint {
+    padding: 4px 10px 6px;
+    color: var(--muted-foreground, #6b7280);
+    font-size: 11px;
+    line-height: 1.3;
+}
+`;
+	var MEDIA_STYLE_ID = "sichang-add-media-style";
+	var MEDIA_CSS = `
+.chat-message-markdown img[src*="/api/chat/uploads/media?key="],
+.chat-message-markdown img[src*="/api/image/logs/"]:not(a img) {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 320px);
+    max-height: 320px;
+    margin: 8px;
+    border-radius: 12px;
+}
+`;
+	function deriveTitle(content) {
+		const text = String(content || "").trim();
+		return text ? `${text.slice(0, 30)}${text.length > 30 ? "…" : ""}` : "新对话";
+	}
+	var UPLOAD_MEDIA_PATH = "/api/chat/uploads/media";
+	function imageMarkdown(item) {
+		const attachment = item.attachment;
+		const url = new URL(UPLOAD_MEDIA_PATH, window.location.origin);
+		url.searchParams.set("key", attachment.key);
+		return `![${String(attachment.caption || "图片").replace(/[\r\n]+/g, " ").replace(/[[\]]/g, "").trim().slice(0, 80) || "图片"}](${url.href})`;
+	}
+	function pendingImageCount() {
+		const composer = findComposer();
+		if (!composer) return 0;
+		return composerAttachments(composer.textarea).items.filter((item) => item?.kind === "image" && item.attachment?.key).length;
+	}
+	function pendingImages(composer) {
+		const { items, api } = composerAttachments(composer.textarea);
+		const images = items.filter((item) => item?.kind === "image");
+		if (images.some((item) => item.uploading)) throw new Error("图片还在上传，请等上传完成后再添加。");
+		const seen = new Set();
+		return {
+			items: images.filter((item) => {
+				const attachment = item.attachment;
+				if (!attachment?.key || seen.has(attachment.key)) return false;
+				seen.add(attachment.key);
+				return true;
+			}),
+			api
+		};
+	}
+	function withImages(content, images) {
+		if (!images.length) return content;
+		const merged = [content, ...images.map(imageMarkdown)].filter(Boolean).join("\n\n");
+		if (merged.length > 2e4) throw new Error(`正文加上图片链接后超过 ${CONVERSATION_IMPORT_MAX_CHARS} 字，官方导入接口会截断。`);
+		return merged;
+	}
+	function releaseImages({ items, api }) {
+		for (const item of items) try {
+			api?.removePending(item.id);
+		} catch {}
+	}
+	function warnUserRoleImages() {
+		if (pendingImageCount()) console.warn("[SichangTools] 用户气泡不支持图片附件，本次只写入文字；图片请用「添加回答」。");
+	}
+	function copyButtons$1() {
+		return Array.from(document.querySelectorAll(OFFICIAL_COPY_SELECTOR));
+	}
+	function messageAt(copy) {
+		const group = copy.closest("div.group.flex.gap-3\\.5") || copy;
+		const display = fiberMessage(group);
+		if (!display?.id) return null;
+		const messages = officialContext(group)?.activeConversation?.messages;
+		return (Array.isArray(messages) ? messages.find((item) => item.id === display.id) : null) || display;
+	}
+	function sameOrder(actual, expected) {
+		if (actual.length !== expected.length) return false;
+		for (let index = 0; index < actual.length; index += 1) {
+			if (actual[index].id !== expected[index].id) return false;
+			if (actual[index].content !== expected[index].content) return false;
+			if (actual[index].role !== expected[index].role) return false;
+		}
+		return true;
+	}
+	function createAddBubble() {
+		const state = {
+			busy: false,
+			observer: null,
+			timer: 0,
+			menu: null,
+			anchor: null,
+			target: null,
+			activeButton: null
+		};
+		let button = null;
+		function setBusy(busy, active = null) {
+			state.busy = busy;
+			state.activeButton = busy ? active : null;
+			const buttons = [...button ? [button] : [], ...document.querySelectorAll(INSERT_BUBBLE_BUTTON_SELECTOR)];
+			for (const item of buttons) {
+				item.disabled = busy;
+				setBusyIcon(item, busy && item === state.activeButton);
+			}
+			const menuOptions = `${ROLE_SELECTOR}, ${DUPLICATE_ITEM_SELECTOR}, ${OTHER_ITEM_SELECTOR}`;
+			for (const option of state.menu?.querySelectorAll(menuOptions) ?? []) option.disabled = busy;
+		}
+		function ensureMenuStyle() {
+			if (document.getElementById(MENU_STYLE_ID)) return;
+			const style = document.createElement("style");
+			style.id = MENU_STYLE_ID;
+			style.textContent = MENU_CSS;
+			document.head.appendChild(style);
+		}
+		function ensureMediaStyle() {
+			if (document.getElementById(MEDIA_STYLE_ID)) return;
+			const style = document.createElement("style");
+			style.id = MEDIA_STYLE_ID;
+			style.textContent = MEDIA_CSS;
+			document.head.appendChild(style);
+		}
+		function closeMenu() {
+			state.menu?.remove();
+			state.menu = null;
+			state.anchor = null;
+			state.target = null;
+		}
+		function positionMenu() {
+			if (!state.menu || !state.anchor?.isConnected) return;
+			const rect = state.anchor.getBoundingClientRect();
+			const menuHeight = state.menu.offsetHeight;
+			if (rect.top < menuHeight + 12) {
+				state.menu.style.top = `${rect.bottom + 8}px`;
+				state.menu.style.bottom = "";
+			} else {
+				state.menu.style.top = "";
+				state.menu.style.bottom = `${Math.max(8, window.innerHeight - rect.top + 8)}px`;
+			}
+			state.menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+		}
+		function openMenu(anchor, target) {
+			ensureMenuStyle();
+			closeMenu();
+			const insert = target.kind === "insert";
+			const images = pendingImageCount();
+			const ask = insert ? "在下方插入提问" : "添加提问";
+			const answer = `${insert ? "在下方插入回答" : "添加回答"}${images ? `（含 ${images} 张图片）` : ""}`;
+			const menu = document.createElement("div");
+			menu.setAttribute("data-sichang-add-menu", "");
+			menu.className = "sichang-add-menu";
+			menu.setAttribute("role", "menu");
+			menu.innerHTML = `
+            <button type="button" role="menuitem" data-sichang-add-role="user"${state.busy ? " disabled" : ""}>${ask}</button>
+            <button type="button" role="menuitem" data-sichang-add-role="assistant"${state.busy ? " disabled" : ""}>${answer}</button>
+            ${images ? "<div class=\"sichang-add-hint\">图片只会加到回答气泡</div>" : ""}
+            ${insert ? `<div class="sichang-add-sep"></div><button type="button" role="menuitem" data-sichang-add-duplicate${state.busy ? " disabled" : ""}>${DUPLICATE_ITEM_LABEL}</button><button type="button" role="menuitem" data-sichang-add-other${state.busy ? " disabled" : ""}>${OTHER_ITEM_LABEL}</button>` : ""}
+        `;
+			document.body.appendChild(menu);
+			state.menu = menu;
+			state.anchor = anchor;
+			state.target = target;
+			positionMenu();
+		}
+		function ensureComposerButton() {
+			const composer = findComposer();
+			if (!composer?.send || !composer.row) return;
+			if (!canMutate(composer.row)) return;
+			const existing = composer.row.querySelector(ADD_BUBBLE_BUTTON_SELECTOR);
+			if (existing) {
+				if (existing.nextElementSibling !== composer.send) composer.send.parentElement.insertBefore(existing, composer.send);
+				button = existing;
+				setBusy(state.busy, state.activeButton);
+				return;
+			}
+			if (button?.isConnected) {
+				setBusy(state.busy, state.activeButton);
+				return;
+			}
+			const next = (composer.row.querySelector("button[aria-label=\"发送附件\"], button[title=\"发送附件\"]") || composer.send).cloneNode(false);
+			next.setAttribute("data-sichang-add-bubble", "");
+			next.setAttribute("aria-label", ADD_BUBBLE_BUTTON_LABEL);
+			next.title = `${ADD_BUBBLE_BUTTON_LABEL}（选择提问或回答）`;
+			next.setAttribute("aria-haspopup", "menu");
+			next.innerHTML = PLUS_ICON;
+			composer.send.parentElement.insertBefore(next, composer.send);
+			button = next;
+			setBusy(state.busy);
+		}
+		function ensureMessageButtons() {
+			for (const copy of copyButtons$1()) {
+				const span = copy.parentElement;
+				const row = span?.parentElement;
+				if (!span || !row || row.querySelector("button[data-sichang-insert-bubble]")) continue;
+				if (!canMutate(row)) continue;
+				const wrapper = span.cloneNode(true);
+				const insert = wrapper.querySelector("button");
+				if (!insert) continue;
+				insert.setAttribute("data-sichang-insert-bubble", "");
+				insert.setAttribute("aria-label", INSERT_BUBBLE_BUTTON_LABEL);
+				insert.title = `${INSERT_BUBBLE_BUTTON_LABEL}（插入提问、回答或其它消息）`;
+				insert.setAttribute("aria-haspopup", "menu");
+				insert.innerHTML = PLUS_ICON;
+				insert.disabled = state.busy;
+				row.insertBefore(wrapper, span);
+			}
+		}
+		function scheduleEnsure() {
+			if (state.timer) return;
+			state.timer = window.setTimeout(() => {
+				state.timer = 0;
+				ensureComposerButton();
+				ensureMessageButtons();
+				if (state.menu) {
+					if (state.anchor?.isConnected) positionMenu();
+					else closeMenu();
+				}
+			}, 120);
+		}
+		function readInput(textarea) {
+			if (textarea.disabled) throw new Error("输入框当前不可用，请等页面初始化完成。");
+			const content = String(textarea.value || "").trim();
+			if (content.length > 2e4) throw new Error(`正文超过 ${CONVERSATION_IMPORT_MAX_CHARS} 字，官方导入接口会截断。`);
+			return content;
+		}
+		function readTarget(cid) {
+			const composer = findComposer();
+			if (!composer?.send) throw new Error("AI 正在回复或输入区不可用，请等当前回复结束后再添加。");
+			const content = readInput(composer.textarea);
+			const owner = conversationOwner(cid);
+			if (!cid || !owner) throw new Error("当前还没有云端会话，先正常发送一条消息创建会话。");
+			return {
+				composer,
+				content,
+				owner
+			};
+		}
+		async function addBubble(role) {
+			const cid = readConversationId();
+			const { composer, content, owner } = readTarget(cid);
+			const images = role === "assistant" ? pendingImages(composer) : {
+				items: [],
+				api: null
+			};
+			if (role !== "assistant") warnUserRoleImages();
+			const body = withImages(content, images.items);
+			const [meta, messages] = await Promise.all([loadConversation(cid), loadMessages(cid)]);
+			const title = !messages.length && role === "user" ? deriveTitle(body) : meta.title;
+			const message = {
+				id: `msg__${owner}__${newId()}`,
+				seq: nextSeq(messages),
+				role,
+				content: messageText(body),
+				createdAt: Date.now(),
+				state: "complete"
+			};
+			if (!messages.length) try {
+				await request(`/api/conversations/${encodeURIComponent(cid)}`, {
+					method: "PATCH",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ title })
+				});
+			} catch {}
+			await importMessages(cid, {
+				...meta,
+				title
+			}, [message]);
+			const context = officialContext(composer.send);
+			const conversation = context?.activeConversation;
+			let synced = false;
+			if (conversation && conversation.id === cid) try {
+				context.upsertConversation({
+					...conversation,
+					title,
+					messages: [...conversation.messages, { ...message }],
+					updatedAt: message.createdAt
+				});
+				synced = true;
+			} catch {}
+			setNativeValue(composer.textarea, "");
+			releaseImages(images);
+			return synced;
+		}
+		function syncOfficialPage(context, conversation, after, inserted, targetId) {
+			if (!context || !conversation) return false;
+			const latest = new Map(after.map((message) => [message.id, message]));
+			const next = [];
+			let insertedFound = false;
+			for (const message of conversation.messages) {
+				const server = latest.get(message.id);
+				if (!server) continue;
+				const moved = server.seq !== message.seq || server.createdAt !== message.createdAt;
+				next.push(moved ? {
+					...message,
+					seq: server.seq,
+					createdAt: server.createdAt
+				} : message);
+				if (message.id === targetId) {
+					next.push({ ...inserted });
+					insertedFound = true;
+				}
+			}
+			if (!insertedFound) return false;
+			try {
+				context.upsertConversation({
+					...conversation,
+					messages: next,
+					updatedAt: Date.now()
+				});
+				return true;
+			} catch {
+				return false;
+			}
+		}
+		function downloadBackup(meta, messages) {
+			const blob = new Blob([JSON.stringify({
+				conversation: meta,
+				messages
+			}, null, 2)], { type: "application/json" });
+			const url = URL.createObjectURL(blob);
+			const anchor = document.createElement("a");
+			anchor.href = url;
+			anchor.download = `sichang-message-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+			anchor.click();
+			setTimeout(() => URL.revokeObjectURL(url), 1e3);
+		}
+		function planInsertedMessage({ role, content, owner, seq, target, tailMessages }) {
+			const targetAt = Number(target.createdAt);
+			const insertedAt = (Number.isFinite(targetAt) && targetAt > 0 ? targetAt : Date.now()) + 1;
+			const message = {
+				id: `msg__${owner}__${newId()}`,
+				seq,
+				role,
+				content: messageText(content),
+				createdAt: insertedAt,
+				state: "complete"
+			};
+			let previousAt = insertedAt;
+			return {
+				message,
+				tail: tailMessages.map((item, offset) => {
+					const originalAt = Number(item.createdAt) || 0;
+					const createdAt = originalAt > previousAt ? originalAt : previousAt + 1;
+					previousAt = createdAt;
+					return {
+						...item,
+						seq: seq + 1 + offset,
+						createdAt,
+						content: messageText(item.content)
+					};
+				})
+			};
+		}
+		async function insertBubble(role, target, existingContent = null) {
+			const duplicate = existingContent !== null;
+			const cid = readConversationId();
+			const owner = conversationOwner(cid);
+			if (!cid || !owner) throw new Error("当前还没有云端会话，先正常发送一条消息创建会话。");
+			let composer = null;
+			let content = existingContent ?? "";
+			let images = {
+				items: [],
+				api: null
+			};
+			if (!duplicate) {
+				const current = readTarget(cid);
+				composer = current.composer;
+				content = current.content;
+				images = role === "assistant" ? pendingImages(composer) : {
+					items: [],
+					api: null
+				};
+				if (role !== "assistant") warnUserRoleImages();
+			}
+			const body = withImages(content, images.items);
+			if (duplicate && body.length > 2e4) throw new Error(`这条消息超过 ${CONVERSATION_IMPORT_MAX_CHARS} 字，官方导入接口会截断，无法复刻。`);
+			const context = officialContext(target.copy);
+			const conversation = context?.activeConversation;
+			if (!conversation || conversation.id !== cid) throw new Error("无法读取官方当前会话，请等消息加载完成。");
+			const buttonsNow = copyButtons$1();
+			if (!(buttonsNow.length === target.buttonsAtClick.length && buttonsNow.every((item, index) => item === target.buttonsAtClick[index])) || conversation.messages.length !== target.buttonsAtClick.length || target.indexAtClick < 0 || target.indexAtClick >= conversation.messages.length) throw new Error("消息列表已变化，请等页面稳定后重试。");
+			const local = conversation.messages[target.indexAtClick];
+			const [meta, fresh] = await Promise.all([loadConversation(cid), loadMessages(cid)]);
+			let index = fresh.findIndex((message) => message.id === local.id);
+			if (index < 0 && typeof local.seq === "number") index = fresh.findIndex((message) => message.seq === local.seq);
+			if (index < 0) throw new Error("在会话里找不到这条消息，请刷新后重试。");
+			const insertSeq = fresh[index + 1] ? fresh[index + 1].seq : nextSeq(fresh);
+			const originalTail = fresh.slice(index + 1);
+			const { message, tail } = planInsertedMessage({
+				role,
+				content: body,
+				owner,
+				seq: insertSeq,
+				target: fresh[index],
+				tailMessages: originalTail
+			});
+			const tooLong = tail.find((item) => String(item.content || "").length > CONVERSATION_IMPORT_MAX_CHARS);
+			if (tooLong) throw new Error(`第 #${tooLong.seq} 条消息超过 ${CONVERSATION_IMPORT_MAX_CHARS} 字，官方导入接口会截断，已取消。`);
+			const expected = [
+				...fresh.slice(0, index + 1),
+				message,
+				...tail
+			];
+			let deleted = false;
+			try {
+				if (originalTail.length) {
+					deleted = true;
+					await request(`/api/conversations/${encodeURIComponent(cid)}/messages/${encodeURIComponent(originalTail[0].id)}`, { method: "DELETE" });
+				}
+				await importMessages(cid, meta, [message, ...tail]);
+				const after = await loadMessages(cid);
+				if (!sameOrder(after, expected)) throw new Error("写入后校验失败：官方消息顺序与预期不一致，可能被其他窗口改动了。");
+				const inserted = after.find((item) => item.id === message.id) || message;
+				if (!duplicate) {
+					setNativeValue(composer.textarea, "");
+					releaseImages(images);
+				}
+				return syncOfficialPage(context, conversation, after, inserted, local.id);
+			} catch (error) {
+				if (!deleted) throw error;
+				try {
+					const restoredTail = originalTail.map((item, offset) => ({
+						...item,
+						seq: originalTail[0].seq + offset,
+						content: messageText(item.content)
+					}));
+					if (restoredTail.length) await importMessages(cid, meta, restoredTail);
+					if (!sameOrder(await loadMessages(cid), fresh.map((item) => ({
+						...item,
+						content: messageText(item.content)
+					})))) throw new Error("补回后校验失败");
+				} catch (restoreError) {
+					downloadBackup(meta, fresh);
+					throw new Error(`插入失败：${errorMessage(error)}；自动补回也失败：${errorMessage(restoreError)}。已自动下载备份，刷新前请保留。`);
+				}
+				throw new Error(`插入失败：${errorMessage(error)}。已尝试补回原消息，请确认页面内容。`);
+			}
+		}
+		async function runRole(role, existingContent = null, target = state.target) {
+			closeMenu();
+			if (state.busy) return;
+			const active = target?.kind === "insert" ? target.button : button;
+			const inserting = target?.kind === "insert";
+			setBusy(true, active);
+			try {
+				if (!(inserting ? await insertBubble(role, target, existingContent) : await addBubble(role))) window.location.reload();
+			} catch (error) {
+				console.warn(`[SichangTools] ${existingContent !== null ? "复刻" : inserting ? "插入" : "添加"}消息失败：${errorMessage(error)}`);
+			} finally {
+				setBusy(false);
+			}
+		}
+		function duplicateTargetMessage() {
+			const target = state.target;
+			if (target?.kind !== "insert") return;
+			const message = messageAt(target.copy);
+			if (!message) {
+				console.warn("[SichangTools] 没读到这条消息的正文，复刻已取消。");
+				closeMenu();
+				return;
+			}
+			const role = message.role === "user" ? "user" : "assistant";
+			runRole(role, role === "assistant" ? copyMessageText(message) : String(message.content ?? ""));
+		}
+		async function insertOtherMessage() {
+			const target = state.target;
+			if (target?.kind !== "insert") return;
+			closeMenu();
+			if (state.busy) return;
+			const picked = await pickMessage();
+			if (!picked || state.busy) return;
+			const message = picked.message;
+			const role = message.role === "user" ? "user" : "assistant";
+			runRole(role, role === "assistant" ? copyMessageText(message) : String(message.content ?? ""), target);
+		}
+		function onAddClick(event) {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			if (target.closest(OTHER_ITEM_SELECTOR)) {
+				event.preventDefault();
+				event.stopPropagation();
+				event.stopImmediatePropagation();
+				insertOtherMessage();
+				return;
+			}
+			if (target.closest(DUPLICATE_ITEM_SELECTOR)) {
+				event.preventDefault();
+				event.stopPropagation();
+				event.stopImmediatePropagation();
+				duplicateTargetMessage();
+				return;
+			}
+			const option = target.closest(ROLE_SELECTOR);
+			if (option) {
+				event.preventDefault();
+				event.stopPropagation();
+				event.stopImmediatePropagation();
+				runRole(option.getAttribute("data-sichang-add-role") === "assistant" ? "assistant" : "user");
+				return;
+			}
+			const insert = target.closest(INSERT_BUBBLE_BUTTON_SELECTOR);
+			if (insert) {
+				event.preventDefault();
+				event.stopPropagation();
+				event.stopImmediatePropagation();
+				if (state.busy) return;
+				if (state.menu && state.anchor === insert) {
+					closeMenu();
+					return;
+				}
+				const copy = (insert.parentElement?.parentElement)?.querySelector(OFFICIAL_COPY_SELECTOR);
+				if (!copy) return;
+				const buttonsAtClick = copyButtons$1();
+				const indexAtClick = buttonsAtClick.indexOf(copy);
+				if (indexAtClick < 0) {
+					console.warn("[SichangTools] 官方消息列表已变化，已取消插入，请刷新后重试。");
+					return;
+				}
+				openMenu(insert, {
+					kind: "insert",
+					button: insert,
+					copy,
+					buttonsAtClick,
+					indexAtClick
+				});
+				return;
+			}
+			const plus = target.closest(ADD_BUBBLE_BUTTON_SELECTOR);
+			if (plus) {
+				event.preventDefault();
+				event.stopPropagation();
+				event.stopImmediatePropagation();
+				if (state.busy) return;
+				if (state.menu && state.anchor === plus) {
+					closeMenu();
+					return;
+				}
+				openMenu(plus, {
+					kind: "append",
+					button: plus
+				});
+				return;
+			}
+			if (state.menu && !target.closest(MENU_SELECTOR)) closeMenu();
+		}
+		function onMenuKeyDown(event) {
+			if (event.key === "Escape" && state.menu) closeMenu();
+		}
+		ensureMediaStyle();
+		ensureComposerButton();
+		ensureMessageButtons();
+		document.addEventListener("click", onAddClick, { capture: true });
+		window.addEventListener("keydown", onMenuKeyDown, true);
+		window.addEventListener("scroll", closeMenu, true);
+		window.addEventListener("resize", closeMenu);
+		state.observer = new MutationObserver(scheduleEnsure);
+		state.observer.observe(document.body, {
+			childList: true,
+			subtree: true
+		});
+		const unsubscribeSettled = onSettled(scheduleEnsure);
+		return {
+			api: {},
+			dispose: () => {
+				document.removeEventListener("click", onAddClick, { capture: true });
+				window.removeEventListener("keydown", onMenuKeyDown, true);
+				window.removeEventListener("scroll", closeMenu, true);
+				window.removeEventListener("resize", closeMenu);
+				closeMenu();
+				document.getElementById(MENU_STYLE_ID)?.remove();
+				document.getElementById(MEDIA_STYLE_ID)?.remove();
+				state.observer?.disconnect();
+				state.observer = null;
+				unsubscribeSettled();
+				if (state.timer) window.clearTimeout(state.timer);
+				state.timer = 0;
+				button?.remove();
+				button = null;
+				for (const item of document.querySelectorAll(INSERT_BUBBLE_BUTTON_SELECTOR)) item.parentElement?.remove();
+				clearBusyIcons();
+			}
+		};
+	}
+	var FORK_ICON = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="18" r="3"></circle>
+        <circle cx="6" cy="6" r="3"></circle>
+        <circle cx="18" cy="6" r="3"></circle>
+        <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path>
+        <path d="M12 12v3"></path>
+    </svg>
+`;
+	function copyButtons() {
+		return Array.from(document.querySelectorAll(OFFICIAL_COPY_SELECTOR));
+	}
+	function actionRowOf(copy) {
+		return (copy?.parentElement)?.parentElement ?? null;
+	}
+	function createForkMessage() {
+		const state = {
+			busy: false,
+			observer: null,
+			timer: 0
+		};
+		function setBusy(busy, active = null) {
+			state.busy = busy;
+			for (const button of document.querySelectorAll(FORK_BUTTON_SELECTOR)) {
+				button.disabled = busy;
+				setBusyIcon(button, busy && button === active);
+			}
+		}
+		function ensureButtons() {
+			for (const copy of copyButtons()) {
+				const span = copy.parentElement;
+				const row = actionRowOf(copy);
+				if (!span || !row || row.querySelector("button[data-sichang-fork]")) continue;
+				if (!canMutate(row)) continue;
+				const wrapper = span.cloneNode(true);
+				const button = wrapper.querySelector("button");
+				if (!button) continue;
+				button.setAttribute("data-sichang-fork", "");
+				button.setAttribute("aria-label", FORK_BUTTON_LABEL);
+				button.title = FORK_BUTTON_LABEL;
+				button.innerHTML = FORK_ICON;
+				button.disabled = state.busy;
+				row.insertBefore(wrapper, span);
+			}
+		}
+		function scheduleEnsure() {
+			if (state.timer) return;
+			state.timer = window.setTimeout(() => {
+				state.timer = 0;
+				ensureButtons();
+			}, 120);
+		}
+		async function forkAt(copy, index) {
+			const cid = readConversationId();
+			if (!cid) throw new Error("当前没有可复刻的会话。");
+			const context = officialContext(copy);
+			const conversation = context?.activeConversation;
+			if (!conversation || conversation.id !== cid) throw new Error("无法读取官方当前会话，请等消息加载完成。");
+			if (copyButtons().length !== conversation.messages.length || index < 0 || index >= conversation.messages.length) throw new Error("消息列表已变化，请等页面稳定后重试。");
+			const target = conversation.messages[index];
+			const source = await readConversationForCopy(cid, context);
+			let fullIndex = source.messages.findIndex((message) => message.id === target.id);
+			if (fullIndex < 0 && typeof target.seq === "number") fullIndex = source.messages.findIndex((message) => message.seq === target.seq);
+			if (fullIndex < 0) throw new Error("在会话里找不到这条消息，请刷新后重试。");
+			const messages = source.messages.slice(0, fullIndex + 1);
+			const title = `${source.meta.title || "新对话"}（前${messages.length}条）`;
+			return copyConversation({
+				sourceCid: cid,
+				meta: source.meta,
+				messages,
+				title
+			});
+		}
+		async function onForkClick(event) {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const button = target.closest(FORK_BUTTON_SELECTOR);
+			if (!button) return;
+			event.preventDefault();
+			event.stopPropagation();
+			event.stopImmediatePropagation();
+			if (state.busy || button.disabled) return;
+			const copy = (button.parentElement?.parentElement)?.querySelector(OFFICIAL_COPY_SELECTOR);
+			if (!copy) return;
+			const index = copyButtons().indexOf(copy);
+			setBusy(true, button);
+			try {
+				const result = await forkAt(copy, index);
+				window.location.assign(`/chat/${encodeURIComponent(result.cid)}`);
+			} catch (error) {
+				console.warn("[SichangTools] 复刻失败：", error);
+			} finally {
+				setBusy(false);
+			}
+		}
+		ensureButtons();
+		document.addEventListener("click", onForkClick, { capture: true });
+		state.observer = new MutationObserver(scheduleEnsure);
+		state.observer.observe(document.body, {
+			childList: true,
+			subtree: true
+		});
+		const unsubscribeSettled = onSettled(scheduleEnsure);
+		return {
+			api: {},
+			dispose: () => {
+				document.removeEventListener("click", onForkClick, { capture: true });
+				state.observer?.disconnect();
+				state.observer = null;
+				unsubscribeSettled();
+				if (state.timer) window.clearTimeout(state.timer);
+				state.timer = 0;
+				for (const button of document.querySelectorAll(FORK_BUTTON_SELECTOR)) button.parentElement?.remove();
+				clearBusyIcons();
+			}
+		};
+	}
+	var RESET_MS = 1500;
+	async function copyText(text) {
+		try {
+			await navigator.clipboard.writeText(text);
+			return true;
+		} catch {}
+		const area = document.createElement("textarea");
+		area.value = text;
+		area.style.cssText = "position:fixed;top:-1000px;left:0;opacity:0;";
+		document.body.appendChild(area);
+		area.select();
+		let copied = false;
+		try {
+			copied = document.execCommand("copy");
+		} catch {}
+		area.remove();
+		return copied;
+	}
+	async function copyWithFeedback(button, text) {
+		await copyText(text);
+		button.textContent = "已复制";
+		window.setTimeout(() => {
+			button.textContent = "复制";
+		}, RESET_MS);
+	}
+	var STYLE_ID$1 = "sichang-image-prompt-style";
+	var CAPTION_ATTR = IMAGE_PROMPT_ATTR;
+	var ENSURE_MS$1 = 120;
+	var CSS$1 = `
+.sichang-image-prompt {
+    box-sizing: border-box;
+    font-size: 12px;
+    line-height: 1.55;
+    letter-spacing: normal;
+    text-align: left;
+}
+.sichang-image-prompt {
+    flex: 0 0 100%;
+    width: 100%;
+    margin-top: 2px;
+    padding: 7px 10px 8px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 12px;
+    background: var(--muted, rgba(127, 127, 127, .08));
+    color: var(--muted-foreground, #6b7280);
+}
+.sichang-image-prompt-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.sichang-image-prompt-label {
+    font-weight: 600;
+    color: var(--foreground, #111);
+}
+.sichang-image-prompt-spacer {
+    flex: 1;
+}
+.sichang-image-prompt-model {
+    padding: 0 6px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 18px;
+    color: var(--muted-foreground, #6b7280);
+}
+.sichang-image-prompt-model[hidden] {
+    display: none;
+}
+.sichang-image-prompt-head button {
+    padding: 1px 5px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1.4;
+    cursor: pointer;
+}
+.sichang-image-prompt-head button:hover {
+    background: var(--border, rgba(127, 127, 127, .2));
+}
+.sichang-image-prompt-text {
+    margin-top: 3px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+.sichang-image-prompt.collapsed .sichang-image-prompt-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+`;
+	function ensureStyle$1() {
+		if (document.getElementById(STYLE_ID$1)) return;
+		const style = document.createElement("style");
+		style.id = STYLE_ID$1;
+		style.textContent = CSS$1;
+		document.head.appendChild(style);
+	}
+	function logIdOf(image) {
+		const match = /\/api\/image\/logs\/([^/?#]+)/.exec(image.getAttribute("src") || "");
+		return match ? decodeURIComponent(match[1]) : "";
+	}
+	function promptOf(image) {
+		return String(image.getAttribute("alt") || "").trim();
+	}
+	function buildCaption(prompt, logId, model) {
+		const caption = document.createElement("div");
+		caption.className = "sichang-image-prompt collapsed";
+		caption.setAttribute(CAPTION_ATTR, "");
+		caption.dataset.logId = logId;
+		caption.innerHTML = `
+        <div class="sichang-image-prompt-head">
+            <span class="sichang-image-prompt-label">图片提示词</span>
+            <span class="sichang-image-prompt-model" hidden></span>
+            <span class="sichang-image-prompt-spacer"></span>
+            <button type="button" class="sichang-image-prompt-toggle">展开</button>
+            <button type="button" class="sichang-image-prompt-copy">复制</button>
+        </div>
+        <div class="sichang-image-prompt-text"></div>
+    `;
+		caption.querySelector(".sichang-image-prompt-text").textContent = prompt;
+		const badge = caption.querySelector(".sichang-image-prompt-model");
+		if (model) {
+			badge.textContent = model;
+			badge.title = `图片模型：${model}`;
+			badge.hidden = false;
+		}
+		const toggle = caption.querySelector(".sichang-image-prompt-toggle");
+		const copy = caption.querySelector(".sichang-image-prompt-copy");
+		toggle.addEventListener("click", (event) => {
+			event.stopPropagation();
+			const folded = caption.classList.toggle("collapsed");
+			toggle.textContent = folded ? "展开" : "收起";
+		});
+		copy.addEventListener("click", async (event) => {
+			event.stopPropagation();
+			await copyWithFeedback(copy, prompt);
+		});
+		return caption;
+	}
+	function promptOfCaption(caption) {
+		return String(caption.querySelector(".sichang-image-prompt-text")?.textContent || "").trim();
+	}
+	function findCaption(container, prompt) {
+		for (const child of container.children) {
+			if (!child.hasAttribute(CAPTION_ATTR)) continue;
+			if (promptOfCaption(child) === prompt) return child;
+		}
+		return null;
+	}
+	function createImagePrompt() {
+		const state = {
+			timer: 0,
+			models: loadModels()
+		};
+		function loadModels() {
+			try {
+				const data = JSON.parse(localStorage.getItem("sichang-image-models") || "[]");
+				if (!Array.isArray(data)) return new Map();
+				return new Map(data.filter((entry) => entry && typeof entry.id === "string" && typeof entry.model === "string" && entry.model).map((entry) => [entry.id, entry]));
+			} catch {
+				return new Map();
+			}
+		}
+		function saveModels() {
+			try {
+				const entries = [...state.models.values()].sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 100);
+				localStorage.setItem(IMAGE_MODEL_STORE_KEY, JSON.stringify(entries));
+			} catch {}
+		}
+		function modelOf(logId) {
+			return logId ? state.models.get(logId)?.model || "" : "";
+		}
+		function captionLogIds(caption) {
+			return String(caption.dataset.logIds || caption.dataset.logId || "").split(/\s+/).filter(Boolean);
+		}
+		function applyCaptionMeta(caption, logIds) {
+			caption.dataset.logIds = logIds.join(" ");
+			const models = [...new Set(logIds.map(modelOf).filter(Boolean))];
+			const badge = caption.querySelector(".sichang-image-prompt-model");
+			if (badge) {
+				badge.hidden = !models.length;
+				badge.textContent = models.join(" / ");
+				badge.title = models.length ? `图片模型：${models.join("、")}` : "";
+			}
+		}
+		function syncCaptionModel(logId) {
+			if (!modelOf(logId)) return;
+			for (const caption of document.querySelectorAll(`[${CAPTION_ATTR}]`)) {
+				const logIds = captionLogIds(caption);
+				if (!logIds.includes(logId)) continue;
+				applyCaptionMeta(caption, logIds);
+			}
+		}
+		function rememberModel(logId, info) {
+			if (!logId || !info?.model) return;
+			state.models.set(logId, {
+				id: logId,
+				model: info.model,
+				variant: info.variant || "",
+				at: Date.now()
+			});
+			saveModels();
+			syncCaptionModel(logId);
+		}
+		function ensureCaptions() {
+			const groups = new Map();
+			for (const image of document.querySelectorAll(GENERATED_IMAGE_SELECTOR)) {
+				const prompt = promptOf(image);
+				if (!prompt) continue;
+				const target = image.closest("a") || image.closest("p") || image;
+				const container = target.parentElement;
+				if (!container) continue;
+				let byPrompt = groups.get(container);
+				if (!byPrompt) groups.set(container, byPrompt = new Map());
+				const entries = byPrompt.get(prompt) || [];
+				entries.push({
+					image,
+					target
+				});
+				byPrompt.set(prompt, entries);
+			}
+			for (const [container, byPrompt] of groups) {
+				if (!canMutate(container)) continue;
+				const kept = new Set();
+				for (const [prompt, entries] of byPrompt) {
+					const first = entries[0];
+					const logIds = entries.map((entry) => logIdOf(entry.image)).filter(Boolean);
+					let caption = findCaption(container, prompt);
+					if (!caption) {
+						caption = buildCaption(prompt, logIds[0] || "", "");
+						first.target.insertAdjacentElement("beforebegin", caption);
+					} else if (caption.nextElementSibling !== first.target) first.target.insertAdjacentElement("beforebegin", caption);
+					applyCaptionMeta(caption, logIds);
+					kept.add(caption);
+				}
+				for (const child of [...container.children]) {
+					if (!child.hasAttribute(CAPTION_ATTR)) continue;
+					if (!kept.has(child)) child.remove();
+				}
+			}
+		}
+		function scheduleEnsure() {
+			if (state.timer) return;
+			state.timer = window.setTimeout(() => {
+				state.timer = 0;
+				ensureCaptions();
+			}, ENSURE_MS$1);
+		}
+		function isChatImageRequest(url) {
+			if (!url) return false;
+			try {
+				return new URL(url, window.location.origin).pathname === CHAT_IMAGE_PATH;
+			} catch {
+				return false;
+			}
+		}
+		ensureStyle$1();
+		ensureCaptions();
+		const originalFetch = pageWindow.fetch;
+		pageWindow.fetch = function(input) {
+			const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";
+			const result = originalFetch.apply(this, arguments);
+			if (!isChatImageRequest(url)) return result;
+			if (result && typeof result.then === "function") result.then(async (response) => {
+				if (!response.ok) return;
+				try {
+					const data = await response.clone().json();
+					if (data?.logId) rememberModel(data.logId, {
+						model: data.model,
+						variant: data.variant
+					});
+				} catch {}
+			}, () => {});
+			return result;
+		};
+		const observer = new MutationObserver(scheduleEnsure);
+		observer.observe(document.body, {
+			childList: true,
+			subtree: true
+		});
+		const unsubscribeSettled = onSettled(scheduleEnsure);
+		return {
+			api: {},
+			dispose: () => {
+				pageWindow.fetch = originalFetch;
+				observer.disconnect();
+				unsubscribeSettled();
+				if (state.timer) window.clearTimeout(state.timer);
+				state.timer = 0;
+				document.getElementById(STYLE_ID$1)?.remove();
+				for (const caption of document.querySelectorAll(`[${CAPTION_ATTR}]`)) caption.remove();
+			}
+		};
+	}
+	var STYLE_ID = "sichang-message-insights-style";
+	var BLOCK_ATTR = "data-sichang-image-suggestions";
+	var CHIP_ATTR = "data-sichang-variant-model";
+	var ENSURE_MS = 150;
+	var KIND_LABELS = {
+		scene: "场景",
+		selfie: "自拍",
+		edit: "改图"
+	};
+	var CSS = `
+.sichang-image-suggestions {
+    margin-top: 6px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 12px;
+    background: var(--muted, rgba(127, 127, 127, .08));
+    color: var(--muted-foreground, #6b7280);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+}
+.sis-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+    user-select: none;
+}
+.sis-title {
+    font-weight: 600;
+    color: var(--foreground, #111);
+}
+.sis-count {
+    min-width: 16px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--border, rgba(127, 127, 127, .28));
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+}
+.sis-spacer { flex: 1; }
+.sis-toggle { font-size: 11px; }
+.sis-list {
+    display: none;
+    padding: 0 10px 6px;
+}
+.sichang-image-suggestions[data-open="1"] .sis-list { display: block; }
+.sis-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 8px;
+    padding: 6px 0;
+    border-top: 1px solid var(--border, rgba(127, 127, 127, .2));
+}
+.sis-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.sis-tag {
+    padding: 0 6px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 18px;
+}
+.sis-tag.sis-auto { color: #b45309; }
+.sis-tag.sis-used { color: #16a34a; }
+.sis-copy {
+    padding: 1px 5px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.sis-copy:hover { background: var(--border, rgba(127, 127, 127, .2)); }
+.sis-prompt {
+    grid-column: 1 / -1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    user-select: text;
+    cursor: pointer;
+}
+.sis-row.open .sis-prompt {
+    display: block;
+    overflow: visible;
+}
+.sichang-variant-model {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    max-width: 190px;
+    margin-left: 2px;
+    padding: 0 6px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 999px;
+    color: var(--muted-foreground, #6b7280);
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+`;
+	function ensureStyle() {
+		if (document.getElementById(STYLE_ID)) return;
+		const style = document.createElement("style");
+		style.id = STYLE_ID;
+		style.textContent = CSS;
+		document.head.appendChild(style);
+	}
+	function fullMessageOf(group) {
+		const display = fiberMessage(group);
+		if (!display?.id) return null;
+		const context = officialContext(group);
+		const messages = context?.activeConversation?.messages;
+		return {
+			message: (Array.isArray(messages) ? messages.find((message) => message.id === display.id) : null) || display,
+			conversation: context?.activeConversation || null
+		};
+	}
+	function variantInfo(message, conversation) {
+		const meta = message?.meta;
+		const variants = Array.isArray(meta?.variants) ? meta.variants : [];
+		const active = Number.isInteger(meta?.activeVariant) ? meta.activeVariant : Number.isInteger(message?.activeVariant) ? message.activeVariant : 0;
+		const fallback = String(conversation?.model || message?.model || "").trim();
+		return {
+			variants,
+			active,
+			models: variants.map((variant) => String(variant?.model || fallback || "").trim()),
+			fallback
+		};
+	}
+	function collectSuggestions(message, active) {
+		const out = [];
+		const seen = new Set();
+		const add = (list, variant) => {
+			if (!Array.isArray(list)) return;
+			for (const item of list) {
+				const prompt = String(item?.prompt || "").trim();
+				if (!prompt) continue;
+				const kind = String(item?.kind || "scene");
+				const auto = Boolean(item?.auto);
+				const key = `${kind}|${auto ? 1 : 0}|${prompt}`;
+				if (seen.has(key)) continue;
+				seen.add(key);
+				out.push({
+					prompt,
+					kind,
+					auto,
+					variant
+				});
+			}
+		};
+		if (Array.isArray(message?.meta?.variants)) message.meta.variants.forEach((variant, index) => add(variant?.imageSuggestions, index));
+		add(message?.imageSuggestions, active);
+		add(message?.meta?.imageSuggestions, active);
+		return out;
+	}
+	function usedPrompts(message, group) {
+		const used = new Set();
+		const attachments = Array.isArray(message?.attachments) ? message.attachments : [];
+		for (const item of attachments) if (item?.prompt) used.add(String(item.prompt).trim());
+		for (const image of group.querySelectorAll("img[src*=\"/api/image/logs/\"]")) {
+			const alt = String(image.getAttribute("alt") || "").trim();
+			if (alt) used.add(alt);
+		}
+		return used;
+	}
+	function captionPrompts(column) {
+		const map = new Map();
+		for (const caption of column.querySelectorAll(`[${IMAGE_PROMPT_ATTR}]`)) {
+			if (!caption.isConnected) continue;
+			const prompt = String(caption.querySelector(".sichang-image-prompt-text")?.textContent || "").trim();
+			if (!prompt || map.has(prompt)) continue;
+			map.set(prompt, caption);
+		}
+		return map;
+	}
+	function buildBlock(message, group, suggestions, variantCount) {
+		const used = usedPrompts(message, group);
+		const expanded = suggestions.length === 1;
+		const block = document.createElement("div");
+		block.className = "sichang-image-suggestions";
+		block.setAttribute(BLOCK_ATTR, message.id);
+		block.dataset.open = expanded ? "1" : "0";
+		block.innerHTML = `
+        <div class="sis-head" role="button" tabindex="0" aria-expanded="${expanded}">
+            <span class="sis-title">图片建议</span>
+            <span class="sis-count"></span>
+            <span class="sis-spacer"></span>
+            <span class="sis-toggle">${expanded ? "收起" : "展开"}</span>
+        </div>
+        <div class="sis-list"></div>
+    `;
+		block.querySelector(".sis-count").textContent = String(suggestions.length);
+		const list = block.querySelector(".sis-list");
+		for (const suggestion of suggestions) {
+			const row = document.createElement("div");
+			row.className = "sis-row";
+			const tags = document.createElement("div");
+			tags.className = "sis-tags";
+			const addTag = (text, extra = "") => {
+				const tag = document.createElement("span");
+				tag.className = `sis-tag ${extra}`.trim();
+				tag.textContent = text;
+				tags.appendChild(tag);
+			};
+			addTag(KIND_LABELS[suggestion.kind] || suggestion.kind);
+			if (suggestion.auto) addTag("自动", "sis-auto");
+			if (used.has(suggestion.prompt)) addTag("已生成", "sis-used");
+			if (variantCount > 1 && Number.isInteger(suggestion.variant)) addTag(`分支 ${suggestion.variant + 1}`);
+			const copy = document.createElement("button");
+			copy.type = "button";
+			copy.className = "sis-copy";
+			copy.textContent = "复制";
+			copy.addEventListener("click", (event) => {
+				event.stopPropagation();
+				copyWithFeedback(copy, suggestion.prompt);
+			});
+			const text = document.createElement("div");
+			text.className = "sis-prompt";
+			text.textContent = suggestion.prompt;
+			text.title = suggestion.prompt;
+			text.addEventListener("click", (event) => {
+				event.stopPropagation();
+				row.classList.toggle("open");
+			});
+			row.append(tags, copy, text);
+			list.appendChild(row);
+		}
+		const head = block.querySelector(".sis-head");
+		const toggle = () => {
+			const open = block.dataset.open !== "1";
+			block.dataset.open = open ? "1" : "0";
+			head.setAttribute("aria-expanded", String(open));
+			block.querySelector(".sis-toggle").textContent = open ? "收起" : "展开";
+		};
+		head.addEventListener("click", (event) => {
+			event.stopPropagation();
+			toggle();
+		});
+		head.addEventListener("keydown", (event) => {
+			if (event.key !== "Enter" && event.key !== " ") return;
+			event.preventDefault();
+			event.stopPropagation();
+			toggle();
+		});
+		return block;
+	}
+	function findPager(row) {
+		for (const element of row.querySelectorAll("span, div")) {
+			if (element.children.length) continue;
+			if (/^\d+\/\d+$/.test((element.textContent || "").trim())) return element;
+		}
+		return null;
+	}
+	function syncVariantChip(group, message, conversation, variants, active, models) {
+		if (variants.length < 2) return;
+		const row = group.querySelector(OFFICIAL_COPY_SELECTOR)?.parentElement?.parentElement;
+		if (!row) return;
+		const pager = findPager(row);
+		if (!pager) return;
+		let chip = row.querySelector(`[${CHIP_ATTR}]`);
+		const anchor = pager.parentElement && pager.parentElement !== row ? pager.parentElement : pager;
+		if (!chip) {
+			if (!canMutate(row)) return;
+			chip = document.createElement("span");
+			chip.className = "sichang-variant-model";
+			chip.setAttribute(CHIP_ATTR, "");
+			anchor.insertAdjacentElement("afterend", chip);
+		} else if (chip.previousElementSibling !== anchor) anchor.insertAdjacentElement("afterend", chip);
+		const activeModel = models[active] || models.find(Boolean) || message.model || "默认模型";
+		chip.textContent = `模型 ${activeModel}`;
+		chip.title = models.map((model, index) => `分支 ${index + 1}：${model || "默认模型"}`).join("\n");
+	}
+	function syncMessage(group) {
+		const found = fullMessageOf(group);
+		if (!found?.message || found.message.role !== "assistant") return;
+		const { message, conversation } = found;
+		const column = [...group.children].find((child) => child.matches("div.flex.min-w-0.flex-col"));
+		if (!column) return;
+		const { variants, active, models } = variantInfo(message, conversation);
+		syncVariantChip(group, message, conversation, variants, active, models);
+		const suggestions = collectSuggestions(message, active);
+		const captions = captionPrompts(column);
+		const merged = suggestions.filter((item) => captions.has(item.prompt));
+		const pending = suggestions.filter((item) => !captions.has(item.prompt));
+		const existing = [...column.children].find((child) => child.hasAttribute(BLOCK_ATTR));
+		if (!pending.length) {
+			existing?.remove();
+			return;
+		}
+		const signature = JSON.stringify({
+			id: message.id,
+			suggestions: suggestions.map((item) => [
+				item.prompt,
+				item.kind,
+				item.auto,
+				item.variant
+			]),
+			merged: [...new Set(merged.map((item) => item.prompt))].sort(),
+			used: [...usedPrompts(message, group)].sort()
+		});
+		if (existing?.dataset.sig === signature) return;
+		if (!canMutate(column)) return;
+		const block = buildBlock(message, group, pending, variants.length);
+		block.dataset.sig = signature;
+		if (existing) existing.replaceWith(block);
+		else column.appendChild(block);
+	}
+	function createMessageInsights() {
+		let timer = 0;
+		function ensure() {
+			ensureStyle();
+			for (const group of document.querySelectorAll(OFFICIAL_MESSAGE_GROUP_SELECTOR)) try {
+				syncMessage(group);
+			} catch (error) {
+				console.warn("[SichangTools] 读取消息隐藏信息失败", error);
+			}
+		}
+		function schedule() {
+			if (timer) return;
+			timer = window.setTimeout(() => {
+				timer = 0;
+				ensure();
+			}, ENSURE_MS);
+		}
+		ensure();
+		const observer = new MutationObserver(schedule);
+		observer.observe(document.body, {
+			childList: true,
+			subtree: true
+		});
+		const unsubscribeSettled = onSettled(schedule);
+		return {
+			api: {},
+			dispose: () => {
+				observer.disconnect();
+				unsubscribeSettled();
+				if (timer) window.clearTimeout(timer);
+				timer = 0;
+				document.getElementById(STYLE_ID)?.remove();
+				for (const node of document.querySelectorAll(`[${BLOCK_ATTR}], [${CHIP_ATTR}]`)) node.remove();
+			}
+		};
+	}
+	var IMAGEFREE_ICON = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 3h6v6"></path>
+        <path d="M10 14L21 3"></path>
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+    </svg>
+`;
+	var FENCED_CODE_RE = /```[^\n]*\n([\s\S]*?)```/g;
+	var MAX_PROMPT_LENGTH = 5e3;
+	function promptsOf(content) {
+		const text = String(content || "");
+		const blocks = [...text.matchAll(FENCED_CODE_RE)].map((match) => match[1].trim()).filter(Boolean);
+		return (blocks.length ? blocks : [text.trim()]).map((prompt) => prompt.slice(0, MAX_PROMPT_LENGTH)).filter(Boolean);
+	}
+	function messageOf(copy) {
+		return fiberMessage(copy.closest("div.group.flex.gap-3\\.5") || copy.closest(".group"));
+	}
+	function openImagefree(copy) {
+		const message = messageOf(copy);
+		if (!message) return;
+		for (const prompt of promptsOf(message.content)) openInBackground(buildImagefreePromptUrl(prompt));
+	}
+	function isAssistant(copy) {
+		const message = messageOf(copy);
+		return Boolean(message) && message.role !== "user";
+	}
+	function createImagefree() {
+		const state = {
+			observer: null,
+			timer: 0
+		};
+		function ensureButtons() {
+			for (const copy of document.querySelectorAll(OFFICIAL_COPY_SELECTOR)) {
+				const span = copy.parentElement;
+				const row = span?.parentElement;
+				if (!span || !row || row.querySelector("button[data-sichang-imagefree]")) continue;
+				if (!isAssistant(copy)) continue;
+				if (!canMutate(row)) continue;
+				const wrapper = span.cloneNode(true);
+				const button = wrapper.querySelector("button");
+				if (!button) continue;
+				button.setAttribute("data-sichang-imagefree", "");
+				button.setAttribute("aria-label", IMAGEFREE_BUTTON_LABEL);
+				button.title = "在后台打开 Imagefree：有代码块时逐个打开，否则用回答正文";
+				button.innerHTML = IMAGEFREE_ICON;
+				row.appendChild(wrapper);
+			}
+		}
+		function scheduleEnsure() {
+			if (state.timer) return;
+			state.timer = window.setTimeout(() => {
+				state.timer = 0;
+				ensureButtons();
+			}, 120);
+		}
+		function onClick(event) {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const button = target.closest(IMAGEFREE_BUTTON_SELECTOR);
+			if (!button) return;
+			event.preventDefault();
+			event.stopPropagation();
+			const copy = button.parentElement?.parentElement?.querySelector(OFFICIAL_COPY_SELECTOR);
+			if (copy) openImagefree(copy);
+		}
+		ensureButtons();
+		document.addEventListener("click", onClick, { capture: true });
+		state.observer = new MutationObserver(scheduleEnsure);
+		state.observer.observe(document.body, {
+			childList: true,
+			subtree: true
+		});
+		const unsubscribeSettled = onSettled(scheduleEnsure);
+		return {
+			api: {},
+			dispose: () => {
+				document.removeEventListener("click", onClick, { capture: true });
+				state.observer?.disconnect();
+				state.observer = null;
+				unsubscribeSettled();
+				if (state.timer) window.clearTimeout(state.timer);
+				state.timer = 0;
+				for (const button of document.querySelectorAll(IMAGEFREE_BUTTON_SELECTOR)) button.parentElement?.remove();
+			}
+		};
+	}
+	var REFRESH_MS = 600;
+	var CHAT_PATH = "/api/chat";
+	function pathOf(url) {
+		try {
+			return new URL(url, window.location.origin).pathname;
+		} catch {
+			return "";
+		}
+	}
+	function createAccountStatus(host) {
+		const { ui } = host;
+		const state = {
+			billing: null,
+			models: null,
+			modelId: "",
+			cid: "",
+			imageCost: null,
+			timer: 0,
+			token: 0
+		};
+		function contextModel() {
+			const composer = findComposer();
+			return composer?.textarea ? officialContext(composer.textarea)?.activeConversation?.model || "" : "";
+		}
+		function modelInfo() {
+			if (!Array.isArray(state.models) || !state.modelId) return null;
+			return state.models.find((model) => model?.id === state.modelId) || null;
+		}
+		function render() {
+			if (!ui.credits) return;
+			const billing = state.billing;
+			if (!billing) {
+				ui.credits.hidden = true;
+				return;
+			}
+			ui.credits.hidden = false;
+			ui.credits.classList.remove("low");
+			if (billing.unauthorized) {
+				ui.credits.textContent = "未登录";
+				ui.credits.title = "登录后可查看积分余额与模型消耗";
+				return;
+			}
+			const credits = Number(billing.credits) || 0;
+			const model = modelInfo();
+			const cost = typeof model?.creditCost === "number" ? model.creditCost : null;
+			const imageLow = typeof state.imageCost === "number" && credits < state.imageCost;
+			const low = cost !== null && credits < cost || imageLow;
+			if (imageLow) ui.credits.textContent = `${credits} 积分 · 生图 ${state.imageCost}`;
+			else ui.credits.textContent = cost > 0 ? `${credits} 积分 · ${cost}/条` : `${credits} 积分`;
+			ui.credits.classList.toggle("low", low);
+			const costText = cost === null ? state.models ? "免费/不限" : "未知" : `${cost} 积分/条`;
+			ui.credits.title = [
+				`积分余额：${credits}`,
+				`订阅积分：${Number(billing.subscriptionCredits) || 0}，永久积分：${Number(billing.permanentCredits) || 0}`,
+				`当前模型：${model?.name || state.modelId || "未知"}（${costText}）`,
+				...typeof state.imageCost === "number" ? [`图片生成：需 ${state.imageCost} 积分${credits < state.imageCost ? "（当前不足）" : ""}`] : []
+			].join("\n");
+		}
+		async function refresh() {
+			const token = ++state.token;
+			let billing = null;
+			try {
+				billing = await requestJson(BILLING_PATH);
+			} catch (error) {
+				if (error?.status === 401) billing = { unauthorized: true };
+			}
+			if (!Array.isArray(state.models)) try {
+				const data = await requestJson(MODELS_PATH);
+				if (Array.isArray(data?.models)) state.models = data.models;
+			} catch {}
+			if (token !== state.token) return;
+			if (billing) state.billing = billing;
+			const cid = readConversationId();
+			if (cid && cid !== state.cid) {
+				state.cid = cid;
+				state.modelId = "";
+			}
+			state.modelId = contextModel() || state.modelId;
+			if (!state.modelId && cid) try {
+				state.modelId = (await loadConversation(cid)).model || "";
+			} catch {}
+			if (token !== state.token) return;
+			render();
+		}
+		function scheduleRefresh() {
+			if (state.timer) return;
+			state.timer = window.setTimeout(() => {
+				state.timer = 0;
+				refresh();
+			}, REFRESH_MS);
+		}
+		const originalFetch = pageWindow.fetch;
+		pageWindow.fetch = function(input, init) {
+			const url = typeof input === "string" ? input : input?.url || "";
+			const result = originalFetch.apply(this, arguments);
+			const path = pathOf(url);
+			if (path !== CHAT_PATH && path !== "/api/chat/image") return result;
+			Promise.resolve(result).then(async (response) => {
+				try {
+					const copy = response.clone();
+					if (!response.ok) try {
+						const data = await copy.json();
+						if (path === "/api/chat/image" && typeof data?.required === "number") {
+							state.imageCost = data.required;
+							render();
+						}
+					} catch {}
+					else {
+						const reader = copy.body?.getReader();
+						if (reader) for (;;) {
+							const { done } = await reader.read();
+							if (done) break;
+						}
+						else await copy.text();
+					}
+				} catch {}
+				scheduleRefresh();
+			}, () => scheduleRefresh());
+			return result;
+		};
+		const originalPush = history.pushState;
+		const originalReplace = history.replaceState;
+		const pushWrapper = function(...args) {
+			const result = originalPush.apply(this, args);
+			scheduleRefresh();
+			return result;
+		};
+		const replaceWrapper = function(...args) {
+			const result = originalReplace.apply(this, args);
+			scheduleRefresh();
+			return result;
+		};
+		history.pushState = pushWrapper;
+		history.replaceState = replaceWrapper;
+		refresh();
+		const unsubscribeSettled = onSettled(scheduleRefresh);
+		return {
+			api: { refresh },
+			dispose: () => {
+				pageWindow.fetch = originalFetch;
+				if (history.pushState === pushWrapper) history.pushState = originalPush;
+				if (history.replaceState === replaceWrapper) history.replaceState = originalReplace;
+				unsubscribeSettled();
+				if (state.timer) window.clearTimeout(state.timer);
+				state.timer = 0;
+			}
+		};
+	}
+	var MIN_RATE = .5;
+	var MAX_RATE = 2;
+	function matchVoice(name) {
+		const raw = String(name || "").trim();
+		if (!raw) return "";
+		if (VOICE_LABELS.has(raw)) return raw;
+		for (const [id, label] of VOICE_LABELS) if (label === raw || label.startsWith(raw) || label.includes(raw)) return id;
+		return "";
+	}
+	function createOfficialPrefs(host) {
+		let cancelled = false;
+		async function apply() {
+			let preferences;
+			try {
+				preferences = await requestJson(PREFERENCES_PATH);
+			} catch {
+				return;
+			}
+			if (cancelled) return;
+			const tts = preferences?.tts;
+			if (!tts) return;
+			let saved = null;
+			try {
+				saved = localStorage.getItem(VOICE_STORE_KEY);
+			} catch {}
+			if (!saved && tts.defaultVoice) {
+				const voice = matchVoice(tts.defaultVoice);
+				const options = host.ui?.voice?.options;
+				if (voice && options && [...options].some((option) => option.value === voice)) host.ui.voice.value = voice;
+			}
+			const rate = Number(tts.rate);
+			if (Number.isFinite(rate) && rate > 0) host.synthesisRate = Math.min(MAX_RATE, Math.max(MIN_RATE, rate));
+		}
+		apply();
+		return {
+			api: {},
+			dispose: () => {
+				cancelled = true;
+			}
+		};
+	}
+	function initSichangHandler() {
+		if (window.location.hostname !== "sichang.xyz") return;
+		const ui = createPanel();
+		const host = {
+			ui,
+			records: [],
+			selection: {
+				record: null,
+				segment: null
+			},
+			activeAudio: null,
+			activeSession: null,
+			activeTimeline: null,
+			audioContext: null,
+			playbackRate: 1,
+			synthesisRate: 1,
+			inputTyping: false
+		};
+		function applySelection(record, segment) {
+			host.selection.record = record;
+			host.selection.segment = segment;
+			for (const item of host.records) {
+				item.row.classList.toggle("selected", item === record);
+				for (const part of item.segments) {
+					const chosen = Boolean(segment && part === segment);
+					part.row.classList.toggle("selected", chosen);
+				}
+			}
+			host.syncGoButton();
+		}
+		function selectRecord(record) {
+			if (host.selection.record === record && !host.selection.segment) return;
+			applySelection(record, null);
+			host.setInputText(record.text || "");
+		}
+		function selectSegment(record, segment) {
+			if (host.selection.record === record && host.selection.segment === segment) return;
+			applySelection(record, segment);
+			host.setInputText(segment.text || "");
+		}
+		function mirrorPlayingText(record, segment) {
+			if (!segment || !String(segment.text || "").trim()) return;
+			if (host.selection.record === record && host.selection.segment === segment) return;
+			if (host.hasPendingInput() || host.isInputFocused()) return;
+			applySelection(record, segment);
+			host.setInputText(segment.text);
+		}
+		Object.assign(host, {
+			applySelection,
+			selectRecord,
+			selectSegment,
+			mirrorPlayingText
+		});
+		const disposers = [];
+		const adopt = ({ api, dispose }) => {
+			Object.assign(host, api);
+			if (typeof dispose === "function") disposers.push(dispose);
+		};
+		adopt(createCompose(host));
+		adopt(createRecordView(host));
+		adopt(createSegments(host));
+		adopt(createChain(host));
+		adopt(createTimeline(host));
+		adopt(createPlaybackBar(host));
+		Object.assign(host, createRegenerator({
+			records: host.records,
+			selection: host.selection,
+			inputText: () => host.getInputText(),
+			sampleRateOf: host.sampleRateOf,
+			segmentIndex: host.segmentIndex,
+			segmentSpans: host.segmentSpans,
+			livePosition: host.livePosition,
+			rescheduleTimeline: host.rescheduleTimeline,
+			clearSegmentAudio: host.clearSegmentAudio,
+			setSegmentState: host.setSegmentState,
+			setSegmentLabel: host.setSegmentLabel,
+			setSegmentVoice: host.setSegmentVoice,
+			refreshRecordText: host.refreshRecordText,
+			rebuildRecord: host.rebuildRecord,
+			refreshSegmentControls: host.refreshSegmentControls,
+			stopTimeline: host.stopTimeline,
+			stopChain: host.stopChain,
+			playChainSegment: host.playChainSegment,
+			flashSegmentRegenButton: host.flashSegmentRegenButton,
+			currentTts: host.currentTts
+		}));
+		adopt(createSynthesis(host));
+		adopt(createPanelLayout(host));
+		adopt(createMessageDelete(host));
+		adopt(createConversationClone());
+		adopt(createConversationMerge());
+		adopt(createAddBubble());
+		adopt(createForkMessage());
+		adopt(createImagePrompt());
+		adopt(createMessageInsights());
+		adopt(createImagefree());
+		adopt(createAccountStatus(host));
+		adopt(createOfficialPrefs(host));
+		function syncPlaybackRateButton() {
+			ui.rateCycle.textContent = `${host.playbackRate}×`;
+			ui.rateCycle.title = `播放倍速 ${host.playbackRate}×（仅已下载音频）`;
+			ui.rateCycle.setAttribute("aria-label", ui.rateCycle.title);
+		}
+		try {
+			const savedRate = Number(localStorage.getItem(PLAYBACK_RATE_STORE_KEY));
+			if (PLAYBACK_RATES.includes(savedRate)) host.playbackRate = savedRate;
+		} catch {}
+		syncPlaybackRateButton();
+		host.syncPlaybackBar();
+		ui.rateCycle.addEventListener("click", () => {
+			const index = PLAYBACK_RATES.indexOf(host.playbackRate);
+			host.playbackRate = PLAYBACK_RATES[(index + 1) % PLAYBACK_RATES.length];
+			try {
+				localStorage.setItem(PLAYBACK_RATE_STORE_KEY, String(host.playbackRate));
+			} catch {}
+			syncPlaybackRateButton();
+			for (const record of host.records) {
+				for (const segment of record.segments) if (segment.audio) segment.audio.playbackRate = host.playbackRate;
+				if (host.activeTimeline !== record) continue;
+				if (record.state !== "playing" && record.state !== "paused") continue;
+				const session = record.session;
+				if (!session) continue;
+				const position = host.livePosition(session);
+				host.switchToChainAt(record, position, record.state === "playing");
+			}
+			if (host.activeAudio) host.activeAudio.playbackRate = host.playbackRate;
+		});
+		return () => {
+			for (const dispose of disposers.splice(0).reverse()) try {
+				dispose();
+			} catch (error) {
+				console.warn("[SichangTools] 清理失败", error);
+			}
+			for (const record of [...host.records]) host.removeRecord(record);
+			host.activeAudio = null;
+			host.activeSession = null;
+			host.activeTimeline = null;
+			if (host.audioContext && host.audioContext.state !== "closed") try {
+				host.audioContext.close();
+			} catch {}
+			ui.dispose();
+		};
+	}
 	var disposers = [];
 	var runtime = { initialized: false };
 	function run(init) {
@@ -1046,6 +7362,7 @@
 		run(initImagefreeHandler);
 		run(initVeniceHandler);
 		run(initPhotoGridHandler);
+		run(initSichangHandler);
 	}
 	var host = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
 	if (typeof host.__USERSCRIPT_TEARDOWN__ === "function") host.__USERSCRIPT_TEARDOWN__();

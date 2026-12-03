@@ -1,16 +1,18 @@
 # NSFW Tools
 
-Vite 构建的浏览器用户脚本（原生 ES modules，无框架），增强 PornHub、GreasyFork、Tekjam、Imagefree 等站点；产物 `dist/nsfw-tools.user.js`。
+Vite 构建的浏览器用户脚本（原生 ES modules，无框架），增强 PornHub、GreasyFork、Tekjam、Imagefree、Venice、思畅 AI 等站点；产物 `dist/nsfw-tools.user.js`。
 
 ## 文档地图
 
 | 要知道什么 | 去哪里 |
 | --- | --- |
+| 用户说的按钮/类名/文案对应哪段代码（查找锚点） | `docs/anchors/sichang.md` |
 | 目录、文件职责、入口生命周期、受支持站点 | `docs/architecture.md` |
 | 改代码的写法约定（handler、清理、选择器、动态 DOM） | `docs/conventions.md` |
 | 开发环境、热更新、版本号与发布机制 | `docs/development.md` |
 | 站点改版、选择器失效、脚本不生效 | `docs/known-issues.md` |
 | 新功能与机制的来龙去脉 | `docs/features/`、`docs/logic/`（首次记录时创建） |
+| 思畅 AI 的按钮/类名/文案反查 | `docs/anchors/sichang.md` |
 
 ## 开工流程
 

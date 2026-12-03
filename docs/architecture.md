@@ -16,7 +16,7 @@
 - `src/core/imagefreePrompt.js`：imagefree 提示词直传的 URL 编码/解码；提示词放在 hash 里的 base64url 中，Venice 代码块入口与 imagefree handler 共用。
 - `src/core/openInBackground.js`：后台新标签打开链接；优先 `GM_openInTab(url, { active: false })`，无脚本管理器环境退回 `window.open`。
 - `src/core/pageWindow.js`：页面自己的 `window`。脚本带 `@grant`，运行在脚本管理器沙箱里；需要包装页面 `fetch` 时必须用这里的 `pageWindow.fetch`，沙箱里的 `window.fetch` 拦不到页面请求。
-- `src/assets/icon.svg`：脚本图标，`@icon` 与站点 favicon 共用；源码用 `?raw` 导入，`vite.config.js` 直接读文件；黑圆白字，圆的填充留 25% 透明（原因见 `known-issues.md`）。
+- `src/assets/icon.svg`：脚本图标，`@icon` 与站点 favicon 共用；源码用 `?raw` 导入，`vite.config.js` 直接读文件；黑圆白字加白环，圆的填充留 25% 透明（原因见 `known-issues.md`）。
 - `src/handlers/video.js`：通用 `<video>` 处理；音量设为 50%、取消静音，并在 Musedam 页面尝试自动播放。
 - `src/handlers/pornhub/index.js`：PornHub handler 聚合入口；判断域名后组合年龄验证、背景播放、favicon、标题、GIF 链接与搜索切换。
 - `src/handlers/pornhub/dom.js`：PornHub 选择器契约；站点 class 名是混淆产物，改版时只改这里。

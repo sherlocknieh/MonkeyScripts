@@ -24,7 +24,7 @@ const PEEK_LINES = 2;
 const OVERFLOW_SLACK = 3;
 
 const CSS = `
-.chat-message-markdown pre.sichang-code-collapsed {
+.chat-message-markdown .sichang-code-collapsed {
     max-height: var(--sichang-code-peek);
     overflow: hidden;
 }
@@ -32,7 +32,7 @@ ${CODE_ACTIONS_SELECTOR} {
     display: flex;
     justify-content: flex-end;
     gap: 6px;
-    margin: -0.55rem 0 0.3rem;
+    margin: 0.2rem 0 -0.55rem;
 }
 ${CODE_ACTIONS_SELECTOR} button {
     display: flex;
@@ -108,7 +108,8 @@ function ensureActions(pre, id, canFold, collapsed) {
             <button type="button" ${COPY_ATTR}>复制</button>
             <button type="button" ${TOGGLE_ATTR}></button>
         `;
-        pre.insertAdjacentElement('afterend', actions);
+        // 操作行放在代码块上方，读长回答时不用先滚到块尾
+        pre.insertAdjacentElement('beforebegin', actions);
     }
     const fold = actions.querySelector(CODE_FOLD_TOGGLE_SELECTOR);
     if (!fold) return actions;

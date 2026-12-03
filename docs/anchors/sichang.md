@@ -89,7 +89,7 @@
 | 图片建议 / 自动建议 / 自拍 / 改图 | `createMessageInsights`、`collectSuggestions`、`data-sichang-image-suggestions`、`sis-head` | `message-insights.js` |
 | 分支模型 / 1/2 变体模型 | `variantInfo`、`data-sichang-variant-model`、`fiberMessage` | `message-insights.js`、`official-page.js` |
 | 积分 / 余额 / 模型消耗 | `.credits`、`createAccountStatus`、`BILLING_PATH`、`MODELS_PATH`、`creditCost` | `account-status.js`、`panel.js`、`constants.js` |
-| 对话代码块折叠、复制 / 展开代码 / 默认两行 | `CHAT_CODE_BLOCK_SELECTOR`、`CODE_ACTIONS_SELECTOR`、`CODE_COPY_SELECTOR`、`CODE_FOLD_TOGGLE_SELECTOR`、`data-sichang-code-fold`、`sichang-code-collapsed`、`peekHeight`、`syncBlock` | `code-fold.js`、`constants.js` |
+| 对话代码块折叠、复制 / 展开代码 / 默认两行 | `CHAT_CODE_BLOCK_SELECTOR`（`pre` + `.chat-status-panel`）、`CODE_ACTIONS_SELECTOR`、`CODE_COPY_SELECTOR`、`CODE_FOLD_TOGGLE_SELECTOR`、`data-sichang-code-fold`、`sichang-code-collapsed`、`peekHeight`、`syncBlock` | `code-fold.js`、`constants.js` |
 | 官方 TTS 偏好 / 默认音色 / 语速 | `createOfficialPrefs`、`PREFERENCES_PATH`、`host.synthesisRate` | `official-prefs.js`、`compose.js` |
 | 操作中旋转箭头 | `data-sichang-busy`、`setBusyIcon`、`clearBusyIcons`、`ensureBusyIconStyle` | `busy-icon.js` |
 | 官方顶栏定位 | `OFFICIAL_CHAT_HEADER_SELECTOR`（`div.h-14`）、`OFFICIAL_HEADER_HISTORY_SELECTOR`、`OFFICIAL_NEW_CHAT_SELECTOR` | `constants.js` |
@@ -200,9 +200,9 @@
 | `.sichang-merge-dialog` | 合并目标选择/确认弹窗（`[data-sichang-merge-id]` 是列表项） | `merge-conversation.js` |
 | `button[data-sichang-fork]` | 每条消息的 fork | `fork-message.js` |
 | `button[data-sichang-imagefree]` | 每条回答的 Imagefree 入口 | `imagefree.js` |
-| `button[data-sichang-code-toggle]` | 代码块下方的「展开代码 / 收起代码」 | `code-fold.js` |
-| `button[data-sichang-code-copy]` | 代码块下方的「复制」 | `code-fold.js` |
-| `[data-sichang-code-actions]` | 代码块下方的操作行（复制 + 折叠） | `code-fold.js` |
+| `button[data-sichang-code-toggle]` | 代码块上方的「展开代码 / 收起代码」 | `code-fold.js` |
+| `button[data-sichang-code-copy]` | 代码块上方的「复制」 | `code-fold.js` |
+| `[data-sichang-code-actions]` | 代码块上方的操作行（复制 + 折叠） | `code-fold.js` |
 | `[data-sichang-busy]` | 操作中按钮（旋转箭头） | `busy-icon.js` |
 
 ## 3. `data-*` 与存储键
@@ -233,7 +233,7 @@
 | `data-sichang-code-id` | 代码块编号，操作行靠它反查 `pre` |
 | `data-sichang-code-toggle` | 代码块折叠按钮 |
 | `data-sichang-code-copy` | 代码块复制按钮 |
-| `data-sichang-code-actions` | 代码块下方操作行 |
+| `data-sichang-code-actions` | 代码块上方操作行 |
 | `data-sichang-code-for` | 操作行对应的代码块编号 |
 | `data-live` | 记录还在实时捕获（`.item[data-live]`） |
 | `data-state` | 分段行状态：`pending` / `active` / `done` / `failed` / `skipped` |

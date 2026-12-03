@@ -72,7 +72,7 @@
 
 **原因**：标签数据未到时分类头先以骨架渲染，标题位置是 `div` 占位。旧选择器要求 `span.font-bold`，`ElementTracker` 在骨架阶段回调后就把按钮记为已处理；真实标题随后替换子节点，但按钮本身没有再次插入，不会二次回调。
 
-**规避**：`isTagHeader()` 只认 `div` + 末位 `span > svg`，骨架阶段直接折叠；详见 `features/createporn.md`。
+**规避**：`isTagHeader()` 只认 `div` + 末位 `span > svg`，骨架阶段点击一次即可，不要等标题渲染；详见 `features/createporn.md`。
 
 ## 思畅 AI（sichang.xyz）
 

@@ -31,7 +31,7 @@
 | --- | --- | --- |
 | 记录 / 条目 / 列表行 | `.item`、`beginRecord`、`host.records`、`MAX_RECORDS` | `record-view.js`、`index.js`、`constants.js` |
 | 记录头 | `.itemHead`、`record.head` | `record-view.js`、`styles.js` |
-| **下载按钮** | **`.itemDownload`**、`downloadRecord`、`ICONS.download` | `record-view.js`、`src/core/icons.js` |
+| **下载按钮** | **`.itemDownload`**、`downloadRecord`、`ICONS.download` | `record-view.js`、`icons.js` |
 | 下载文件名 | `link.download`、`sichang-tts-${...}.wav` | `record-view.js` |
 | 删除整条记录 | `.itemDelete`、`removeRecord`、`ICONS.close` | `record-view.js` |
 | 折叠 / 展开分段 | `.itemCaret`、`setRecordFold`、`toggleRecordFold`、`aria-expanded` | `record-view.js` |
@@ -128,7 +128,7 @@
 | 重生成单段请求 | `requestSegmentAudio`、`tts.js`、`regenerateSegment` | `tts.js`、`regenerate.js` |
 | 时长/预览格式化 | `formatDuration`、`formatSegmentDuration`、`previewText` | `text.js` |
 | 音频内存上限 | `MAX_PCM_BYTES`、`record.bytes` | `constants.js`、`timeline.js` |
-| 图标 | `ICONS`、`SEGMENT_ICONS` | `src/core/icons.js`、`segments.js` |
+| 图标 | `ICONS`、`SEGMENT_ICONS` | `icons.js`、`segments.js` |
 
 ## 2. 面板 DOM 类名速查
 

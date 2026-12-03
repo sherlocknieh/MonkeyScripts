@@ -9,7 +9,7 @@ import {
 } from './constants.js';
 import { DEFAULT_VOICE } from './voices.js';
 import { canMutate } from './hydration.js';
-import { ICONS } from '../../core/icons.js';
+import { ICONS } from './icons.js';
 import { findComposer, setNativeValue } from './official-page.js';
 import { cleanSpeechText } from './text.js';
 

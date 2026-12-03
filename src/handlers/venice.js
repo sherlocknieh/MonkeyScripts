@@ -1,5 +1,4 @@
 import ElementTracker from '../core/ElementTracker.js';
-import { ICONS } from '../core/icons.js';
 import { buildImagefreePromptUrl } from '../core/imagefreePrompt.js';
 import openInBackground from '../core/openInBackground.js';
 
@@ -10,6 +9,7 @@ const CODE_SELECTOR = 'pre code';
 const ACTIONS_SELECTOR = '.minds-chat-message-actions';
 const MESSAGE_SELECTOR = '.assistant';
 const OPEN_ALL_CLASS = 'nsfw-imagefree-open-all';
+const OPEN_ALL_ICON = '<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M15 3h6v6"></path><path d="M10 14L21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>';
 // 与站点分享提示词的上限一致，避免超长代码把 URL 撑到浏览器上限
 const MAX_PROMPT_LENGTH = 5000;
 
@@ -59,7 +59,7 @@ function decorateActions(group) {
     button.classList.add(OPEN_ALL_CLASS);
     button.setAttribute('aria-label', '在 Imagefree 中打开本回答');
     button.title = '在后台打开 Imagefree：有代码块时逐个打开，否则用回答正文';
-    button.innerHTML = ICONS.openExternal;
+    button.innerHTML = OPEN_ALL_ICON;
     const onClick = () => openAllCodeblocks(group);
     button.addEventListener('click', onClick);
     group.appendChild(button);

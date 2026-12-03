@@ -1,5 +1,9 @@
 import ElementTracker from '../core/ElementTracker.js';
 import { readImagefreePrompt } from '../core/imagefreePrompt.js';
+// 标签栏状态图标（生成中/成功/失败）放 assets，构建时内联进产物
+import FAIL_SVG from '../assets/icons/imagefree-fail.svg?raw';
+import GENERATING_SVG from '../assets/icons/imagefree-generating.svg?raw';
+import SUCCESS_SVG from '../assets/icons/imagefree-success.svg?raw';
 
 // imagefree 的生成器把提示词框锁成固定高度、预览框锁成 1:1：
 // 长提示词只能在框内滚动，非方形图片被 object-cover 裁掉边缘。
@@ -17,34 +21,11 @@ const PROMPT_MAX_HEIGHT = 320;
 // 标签栏进度：站点用 #loading-state 的 display 表示生成中，结果图加载完成表示成功。
 // 生成失败/超时时 loading 被隐藏但图片仍隐藏，因此把「结束」和「成功」分开判断。
 // 状态只用静态图标：生成中蓝色时钟、成功绿色对勾、失败黄色圆形感叹号，避免标签栏持续动画。
-function iconSvg(content) {
-    return 'data:image/svg+xml,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + content + '</svg>',
-    );
-}
-
 // 生成中用蓝色时钟，与站点绿色的成功/生成按钮区分开
-const GENERATING_ICON = iconSvg(
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="64" y2="64">'
-    + '<stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#4f46e5"/>'
-    + '</linearGradient></defs>'
-    + '<circle cx="32" cy="32" r="32" fill="url(#g)"/>'
-    + '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="5"/>'
-    + '<path d="M32 21v12l8 5" fill="none" stroke="#fff" stroke-width="5" '
-    + 'stroke-linecap="round" stroke-linejoin="round"/>',
-);
-
-const SUCCESS_ICON = iconSvg(
-    '<circle cx="32" cy="32" r="32" fill="#16a34a"/>'
-    + '<path d="M17 33l10 10 20-22" fill="none" stroke="#fff" stroke-width="7" '
-    + 'stroke-linecap="round" stroke-linejoin="round"/>',
-);
-
-const FAIL_ICON = iconSvg(
-    '<circle cx="32" cy="32" r="32" fill="#facc15"/>'
-    + '<path d="M32 14v22" stroke="#1f2937" stroke-width="7" stroke-linecap="round"/>'
-    + '<circle cx="32" cy="48" r="4" fill="#1f2937"/>',
-);
+const iconUrl = svg => 'data:image/svg+xml,' + encodeURIComponent(svg.trim());
+const GENERATING_ICON = iconUrl(GENERATING_SVG);
+const SUCCESS_ICON = iconUrl(SUCCESS_SVG);
+const FAIL_ICON = iconUrl(FAIL_SVG);
 
 // 元素 -> 它那对监听的清理函数；tracker 的回调可能重复触发，这里保证只绑一次
 const promptCleanups = new Map();

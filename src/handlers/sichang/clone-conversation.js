@@ -1,7 +1,6 @@
 // 克隆官方会话：读取当前对话的元数据和全部消息，新建一个副本。
 // 入口是聊天页顶栏「新建对话」左侧的按钮；官方没有克隆接口，复制实现见 conversation-copy.js。
 // 站点改版时优先核对顶栏选择器与 conversation-api.js 里的接口契约。
-import { ICONS } from '../../core/icons.js';
 import { clearBusyIcons, setBusyIcon } from './busy-icon.js';
 import { canMutate, onSettled } from './hydration.js';
 import {
@@ -15,6 +14,15 @@ import {
 import { readConversationId } from './conversation-api.js';
 import { copyConversation, readConversationForCopy } from './conversation-copy.js';
 import { officialContext } from './official-page.js';
+
+const COPY_ICON = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+    </svg>
+`;
 
 function cloneTitle(title) {
     return `${title || '新对话'}${CLONE_TITLE_SUFFIX}`;
@@ -67,7 +75,7 @@ export function createConversationClone() {
         next.setAttribute('data-sichang-clone', '');
         next.setAttribute('aria-label', CLONE_BUTTON_LABEL);
         next.title = CLONE_BUTTON_LABEL;
-        next.innerHTML = ICONS.clone;
+        next.innerHTML = COPY_ICON;
         source.parentElement.insertBefore(next, source);
         button = next;
         setBusy(state.busy);

@@ -1,6 +1,6 @@
 // 面板外壳：Shadow DOM 里的骨架与剪贴板兜底。这里只关心 DOM，不碰播放和合成状态。
 import { PANEL_ID } from './constants.js';
-import { ICONS } from '../../core/icons.js';
+import { ICONS } from './icons.js';
 import { VOICE_GROUPS } from './voices.js';
 import { PANEL_CSS } from './styles.js';
 

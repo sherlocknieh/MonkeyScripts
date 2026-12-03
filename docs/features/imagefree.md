@@ -27,6 +27,7 @@
 - **生成中**：观察 `#loading-state` 的 `display` 变为可见，换成蓝色时钟图标（蓝色与站点的绿色成功/生成按钮区分）。
 - **成功**：`#generated-image` 的 `load` 触发后换成绿色对勾图标，并在下一次生成开始前保持不变。
 - **失败**：loading 隐藏但结果图仍隐藏（失败、超时）时换成黄色圆形感叹号，同样保持到下一次生成。
+- 三张状态图在 `src/assets/icons/imagefree-{generating,success,fail}.svg`，由 `src/handlers/imagefree.js` 以 `?raw` 导入后转成 favicon 的 data URI。
 - 成功瞬间页面先隐藏 loading、再显示结果图；因此 loading 隐藏时若图片已可见，进入 `success-pending` 等待 `load`，超过 10 秒仍无结果才按失败处理。
 - 脚本晚注入时会在绑定时同步一次状态，已在生成中就直接显示沙漏。
 - 站点没有 icon 链接时临时创建一个，清理时移除；有的话只改 `href`/`type`，清理时还原原值。

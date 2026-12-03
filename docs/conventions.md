@@ -15,13 +15,8 @@
 - 需要拦截页面网络请求时用 `src/core/pageWindow.js` 导出的 `pageWindow.fetch`，不要用 `window.fetch`；沙箱里的替换对页面无效。
 - `document` 与原型方法（如 `HTMLMediaElement.prototype.pause`）仍是页面共享对象，可以直接改，但必须在清理函数里还原。
 
-## 图标
-
-- 界面图标放 `src/assets/icons/`，由 `src/core/icons.js` 用 `?raw` 导入并按用途登记到 `ICONS`；业务模块只引用 `ICONS`，不在 handler 里内联 SVG。
-- 图标用 `currentColor`，尺寸由所在按钮的 CSS 决定；新增图标不写死像素。
-- 脚本清单图标（`src/assets/icon.svg`）和 PornHub 标签页图标（`src/assets/pornhub-favicon.svg`）单独维护，与界面图标分开。
-
 ## 选择器
+
 - 选择器集中成契约：PornHub 的混淆 class 写在 `src/handlers/pornhub/dom.js`，其它站点的放在对应 handler 顶部的常量里。
 - 业务逻辑里直接写 class 选择器会让改版时漏改，新增控件一律先加到契约文件。
 

@@ -338,7 +338,7 @@
 
 锚点只能定位代码；机制和契约看这些：
 
-- 功能行为：`features/sichang.md`
+- 功能行为：`features/sichang.md`（索引，按功能分文件）
 - 接管与流式播放：`logic/pcm-stream-capture.md`
 - 单条删除：`logic/message-delete.md`
 - 克隆会话：`logic/conversation-clone.md`

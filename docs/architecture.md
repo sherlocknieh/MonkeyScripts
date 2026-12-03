@@ -34,7 +34,7 @@
 - `src/handlers/createporn.js`：CreatePorn 创建页的标签分类栏首次出现时自动折叠；按分类头结构识别，不依赖多语言文案。见 `docs/features/createporn.md`。
 - `src/handlers/photoGrid.js`：通用图库窄屏多列（≤767px 两列）；不登记站点或容器 id，只在整页按结构特征识别图库（容器或子项被砌砖脚本写了内联定位，且子项成片是图片链接），命中后由共享样式统一覆盖。窄屏布局由脚本接管：每张图仅在插入时算一次位置（`--pg-x/--pg-y`），新格子放进当前较矮的一列，已有格子不复排；高度按站点的 `--ratio` 或图片固有比例提前占位（兜底 2:3）；桌面交回站点自己的砌砖脚本。
 - `src/handlers/sichang/index.js`：思畅 AI handler 的装配入口；判断 `sichang.xyz` 域名后创建 `host`（记录、选中、正在播放的音频/会话/时间线等共享状态），按依赖顺序登记各模块，清理时逆序撤销监听器与 `fetch` 包装。
-- `src/handlers/sichang/`：思畅站点的功能模块，按职责拆分（面板与布局、输入区、记录/分段、实时时间线与顺序播放、合成与重生成、官方会话接口、删除/克隆/合并/fork、Imagefree 跳转、图片提示词、消息隐藏信息、积分与官方 TTS 偏好等）。模块统一导出 `createX(host)` 并返回 `{ api, dispose }`，跨模块调用走 `host.fn()`。完整文件清单、装配顺序与选择器契约见 `docs/anchors/sichang.md` 与 `docs/features/sichang.md`。
+- `src/handlers/sichang/`：思畅站点的功能模块，按职责拆分（面板与布局、输入区、记录/分段、实时时间线与顺序播放、合成与重生成、官方会话接口、删除/克隆/合并/fork、Imagefree 跳转、图片提示词、消息隐藏信息、积分与官方 TTS 偏好等）。模块统一导出 `createX(host)` 并返回 `{ api, dispose }`，跨模块调用走 `host.fn()`。完整文件清单、装配顺序与选择器契约见 `docs/anchors/sichang.md`；功能行为按方向拆在 `docs/features/sichang-*.md`，入口见 `docs/features/sichang.md`。
 - `vite.config.js`：userscript 元数据、匹配域名与构建产物配置；`match` 引用 `src/core/sites.js`。
 - `dist/nsfw-tools.user.js`：构建产物，由构建脚本生成。
 - `.dev/`：开发构建相关代码。

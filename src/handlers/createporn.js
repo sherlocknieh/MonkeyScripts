@@ -8,6 +8,10 @@ const TAG_HEADER_SELECTOR = 'button[class*="justify-between"]';
 const RETRY_MS = 200;
 const MAX_ATTEMPTS = 25;
 
+function isCreatePage() {
+    return window.location.pathname.split('/').includes('create');
+}
+
 function isTagHeader(button) {
     return Boolean(
         button.querySelector(':scope > span.font-bold') &&
@@ -39,13 +43,14 @@ function collapse(button, timers) {
 }
 
 export default function initCreatepornHandler() {
-    const url = new URL(window.location.href);
-    if (url.hostname !== 'createporn.com' && !url.hostname.endsWith('.createporn.com')) return;
-    if (!url.pathname.split('/').includes('create')) return;
+    const { hostname } = window.location;
+    if (hostname !== 'createporn.com' && !hostname.endsWith('.createporn.com')) return;
 
     const timers = new Set();
     new ElementTracker().track(TAG_HEADER_SELECTOR, button => {
-        if (!isTagHeader(button)) return;
+        // 站点是客户端路由：从首页点「创建」不会重新加载脚本，
+        // 因此路径要等分类栏真正出现时再判断，不能在初始化时取一次。
+        if (!isCreatePage() || !isTagHeader(button)) return;
         collapse(button, timers);
     });
 

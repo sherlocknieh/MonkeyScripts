@@ -1,6 +1,6 @@
 // 官方消息里的代码块没有折叠也没有复制入口，长代码会把整条回答撑得很长。
-// 这里给每个代码块加一行操作：默认收成两行，点「展开代码」再完整显示，旁边是复制。
-// 收起的可见高度按代码实际行高和内边距现算，不写死像素：站点改字号后仍只露两行。
+// 这里给每个代码块加一行操作：默认收成一行，点「展开代码」再完整显示，旁边是复制。
+// 收起的可见高度按代码实际行高和内边距现算，不写死像素：站点改字号后仍只露一行。
 import {
     CHAT_CODE_BLOCK_SELECTOR,
     CODE_ACTIONS_SELECTOR,
@@ -19,8 +19,8 @@ const COPY_ATTR = 'data-sichang-code-copy';
 const TOGGLE_ATTR = 'data-sichang-code-toggle';
 const COLLAPSED_CLASS = 'sichang-code-collapsed';
 const ENSURE_MS = 150;
-const PEEK_LINES = 2;
-// scrollHeight 与两行高度相差太小时不值得出现折叠入口
+const PEEK_LINES = 1;
+// scrollHeight 与一行高度相差太小时不值得出现折叠入口
 const OVERFLOW_SLACK = 3;
 
 const CSS = `
@@ -86,7 +86,7 @@ function codeText(pre) {
     return (pre.querySelector('code') || pre).textContent || '';
 }
 
-// 恰好两行代码：max-height 是 border-box，overflow 从 padding box 裁，
+// 恰好一行代码：max-height 是 border-box，overflow 从 padding box 裁，
 // 所以只加上内边距，不能再加下内边距，否则会多露出半行。
 function peekHeight(pre) {
     const code = pre.querySelector('code') || pre;
@@ -134,7 +134,7 @@ function syncBlock(pre) {
         pre.style.setProperty('--sichang-code-peek', peekValue);
     }
 
-    // scrollHeight 量的是收起后仍被隐藏的完整内容；不超过两行就不需要折叠入口
+    // scrollHeight 量的是收起后仍被隐藏的完整内容；不超过一行就不需要折叠入口
     const canFold = pre.scrollHeight > peek + OVERFLOW_SLACK;
     if (!canFold) pre.removeAttribute(FOLD_ATTR);
     else if (!pre.hasAttribute(FOLD_ATTR)) pre.setAttribute(FOLD_ATTR, 'collapsed');

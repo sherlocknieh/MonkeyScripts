@@ -89,7 +89,7 @@
 | 图片建议 / 自动建议 / 自拍 / 改图 | `createMessageInsights`、`collectSuggestions`、`data-sichang-image-suggestions`、`sis-head` | `message-insights.js` |
 | 分支模型 / 1/2 变体模型 | `variantInfo`、`data-sichang-variant-model`、`fiberMessage` | `message-insights.js`、`official-page.js` |
 | 积分 / 余额 / 模型消耗 | `.credits`、`createAccountStatus`、`BILLING_PATH`、`MODELS_PATH`、`creditCost` | `account-status.js`、`panel.js`、`constants.js` |
-| 对话代码块折叠、复制 / 展开代码 / 默认两行 | `CHAT_CODE_BLOCK_SELECTOR`（`pre` + `.chat-status-panel`）、`CODE_ACTIONS_SELECTOR`、`CODE_COPY_SELECTOR`、`CODE_FOLD_TOGGLE_SELECTOR`、`data-sichang-code-fold`、`sichang-code-collapsed`、`peekHeight`、`syncBlock` | `code-fold.js`、`constants.js` |
+| 对话代码块折叠、复制 / 展开代码 / 默认一行 | `CHAT_CODE_BLOCK_SELECTOR`（`pre` + `.chat-status-panel`）、`CODE_ACTIONS_SELECTOR`、`CODE_COPY_SELECTOR`、`CODE_FOLD_TOGGLE_SELECTOR`、`data-sichang-code-fold`、`sichang-code-collapsed`、`peekHeight`、`syncBlock` | `code-fold.js`、`constants.js` |
 | 官方 TTS 偏好 / 默认音色 / 语速 | `createOfficialPrefs`、`PREFERENCES_PATH`、`host.synthesisRate` | `official-prefs.js`、`compose.js` |
 | 操作中旋转箭头 | `data-sichang-busy`、`setBusyIcon`、`clearBusyIcons`、`ensureBusyIconStyle` | `busy-icon.js` |
 | 官方顶栏定位 | `OFFICIAL_CHAT_HEADER_SELECTOR`（`div.h-14`）、`OFFICIAL_HEADER_HISTORY_SELECTOR`、`OFFICIAL_NEW_CHAT_SELECTOR` | `constants.js` |

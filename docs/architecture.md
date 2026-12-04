@@ -59,7 +59,7 @@
 | Venice | `venice.ai` |
 | Grok | `grok.com` |
 | 思畅 AI | `sichang.xyz` |
-| CreatePorn 及子域 | `*.createporn.com` |
+| CreatePorn 及子域 | `*.createporn.com`、`*.createaiasian.com` |
 | Elite Babes / Hot Naked Women / HD Porn Pictures / PornPics 及子域 | 对应域名 |
 
 新增站点只改 `MATCH_PATTERNS`，元数据与运行时判断会同时生效。

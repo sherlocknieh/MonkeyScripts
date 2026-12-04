@@ -5,6 +5,8 @@ import ElementTracker from '../core/ElementTracker.js';
 // 骨架阶段漏掉就再也不会处理。
 const TAG_HEADER_SELECTOR = 'button[class*="justify-between"]';
 
+const SUPPORTED_HOSTS = ['createporn.com', 'createaiasian.com'];
+
 function isCreatePage() {
     return window.location.pathname.split('/').includes('create');
 }
@@ -23,7 +25,7 @@ function isExpanded(button) {
 
 export default function initCreatepornHandler() {
     const { hostname } = window.location;
-    if (hostname !== 'createporn.com' && !hostname.endsWith('.createporn.com')) return;
+    if (!SUPPORTED_HOSTS.some(host => hostname === host || hostname.endsWith(`.${host}`))) return;
 
     new ElementTracker().track(TAG_HEADER_SELECTOR, button => {
         // 站点是客户端路由：从首页点「创建」不会重新加载脚本，

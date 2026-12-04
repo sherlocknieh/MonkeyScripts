@@ -4,7 +4,7 @@ audience: [developer, agent]
 
 # CreatePorn 标签栏折叠
 
-`src/handlers/createporn.js`，只处理 `createporn.com` 及子域的创建页（路径含 `create` 段）。创建页分类栏默认全部展开，21 个分类把提示词区推得很长；脚本在分类头插入时点击一次将其折叠。
+`src/handlers/createporn.js`，只处理 `createporn.com` / `createaiasian.com` 及其子域的创建页（路径含 `create` 段）。创建页分类栏默认全部展开，21 个分类把提示词区推得很长；脚本在分类头插入时点击一次将其折叠。
 
 ## 代码导航
 
@@ -12,7 +12,7 @@ audience: [developer, agent]
 
 | 符号 | 职责 |
 | --- | --- |
-| `initCreatepornHandler()` | 域名判断后挂载 `ElementTracker`，由 [main.js](../../src/main.js) 调用 |
+| `initCreatepornHandler()` | 域名判断（`SUPPORTED_HOSTS`）后挂载 `ElementTracker`，由 [main.js](../../src/main.js) 调用 |
 | `TAG_HEADER_SELECTOR` | 分类头按钮选择器 |
 | `isCreatePage()` | 路径含 `create` 段才处理 |
 | `isTagHeader()` | 按直系 `div` 与末位 `span > svg` 识别分类头 |

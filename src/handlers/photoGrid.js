@@ -127,6 +127,24 @@ function isNarrow() {
     return window.matchMedia(NARROW_QUERY).matches;
 }
 
+/**
+ * 窄屏下站点自己已经排成目标列数时不要接管。
+ * createporn 的图库是虚拟列表：滚动时会把已渲染的节点移出再插到列表另一头，DOM 顺序不断变化。
+ * 一次性装箱按 DOM 顺序算位置，顺序一变就会整块重排，正在看的图会被挪走；而站点自己的绝对定位
+ * 在节点回收后仍然成立。因此只在站点列数不对时才接管，避免和这类布局抢所有权。
+ */
+function siteOwnsLayout(el) {
+    const items = [...el.children];
+    if (!items.length) return false;
+    const lefts = new Set();
+    for (const item of items) {
+        if (getComputedStyle(item).position !== 'absolute') return false;
+        lefts.add(Math.round(item.getBoundingClientRect().left));
+        if (lefts.size > COLUMNS) return false;
+    }
+    return lefts.size === COLUMNS;
+}
+
 // 站点常把缩略图宽高比写在格子的自定义属性上（如 elitebabes 的 --ratio），用它就能在下载前算准高度；
 // 没有的话退到图片自身信息：已解码用自然尺寸，未解码用 width/height 属性
 function ratioOf(item) {
@@ -189,6 +207,12 @@ function layout(el) {
     const colWidth = (width - GAP * (COLUMNS - 1)) / COLUMNS;
     let state = states.get(el);
     if (!state) {
+        // 站点窄屏已经是目标列数：交还布局，不要因为后续虚拟列表重排而整块装箱
+        if (siteOwnsLayout(el)) {
+            release(el);
+            return;
+        }
+        el.setAttribute(GRID_ATTR, '');
         state = { colWidth: 0, heights: new Array(COLUMNS).fill(0), placed: new Map() };
         states.set(el, state);
     }
@@ -260,8 +284,6 @@ function observeContainer(el) {
         layout(el);
         return;
     }
-    el.setAttribute(GRID_ATTR, '');
-    layout(el);
     const childObserver = new MutationObserver(() => layout(el));
     childObserver.observe(el, { childList: true });
     containerObserver.observe(el);
@@ -274,6 +296,7 @@ function observeContainer(el) {
     };
     el.addEventListener('load', onLoad, true);
     containerCleanups.set(el, { childObserver, onLoad });
+    layout(el);
 }
 
 let resizeTimer = null;
@@ -284,29 +307,37 @@ function relayoutAll() {
     document.querySelectorAll(`[${GRID_ATTR}]`).forEach(el => layout(el));
 }
 
-// 把布局彻底交还站点：断开本 handler 的全部观察与监听，清掉接管标记和写进去的定位变量
+// 把单个图库的布局交还站点：断开它的观察与监听，清掉接管标记和写进去的定位变量
+function release(el) {
+    const tracked = containerCleanups.get(el);
+    if (tracked) {
+        tracked.childObserver.disconnect();
+        el.removeEventListener('load', tracked.onLoad, true);
+        containerCleanups.delete(el);
+    }
+    containerObserver.unobserve(el);
+    const state = states.get(el);
+    if (state) {
+        for (const item of state.placed.keys()) resizeObserver.unobserve(item);
+        states.delete(el);
+    }
+    el.removeAttribute(GRID_ATTR);
+    el.style.removeProperty('--pg-height');
+    for (const item of el.children) {
+        for (const name of ['--pg-x', '--pg-y', '--pg-w', '--pg-ratio']) item.style.removeProperty(name);
+        item.removeAttribute(GUESS_ATTR);
+    }
+}
+
+// 热更新或重复注入时把全部图库交还站点
 function teardown() {
     window.removeEventListener('resize', resizeHandler);
     resizeHandler = null;
     clearTimeout(resizeTimer);
     resizeTimer = null;
+    document.querySelectorAll(`[${GRID_ATTR}]`).forEach(el => release(el));
     containerObserver.disconnect();
     resizeObserver.disconnect();
-
-    document.querySelectorAll(`[${GRID_ATTR}]`).forEach(container => {
-        const tracked = containerCleanups.get(container);
-        if (tracked) {
-            tracked.childObserver.disconnect();
-            container.removeEventListener('load', tracked.onLoad, true);
-            containerCleanups.delete(container);
-        }
-        container.removeAttribute(GRID_ATTR);
-        container.style.removeProperty('--pg-height');
-        for (const item of container.children) {
-            for (const name of ['--pg-x', '--pg-y', '--pg-w', '--pg-ratio']) item.style.removeProperty(name);
-            item.removeAttribute(GUESS_ATTR);
-        }
-    });
 
     styleElement?.remove();
     styleElement = null;

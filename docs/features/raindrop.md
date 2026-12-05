@@ -94,7 +94,7 @@ audience: [developer, agent]
 
 ## 侧栏曾经「两列只剩数字」
 
-手机（约 293 CSS 宽）打开抽屉时收藏夹树被挤成两列、只剩数量，**不是本 handler 造成的**：`photoGrid.js` 把它当图库接管了（每行都有图标 `<img>`，行又都是内联绝对定位）。`hasThumbnail()` 加上 48px 缩略图下限后不再误判，细节见 `docs/known-issues.md`。排查这类「某块布局突然被排成两列」时，先看元素有没有 `data-photo-grid` 和 `--pg-*` 内联变量。
+手机（约 293 CSS 宽）打开抽屉时收藏夹树被挤成两列、只剩数量，**不是本 handler 造成的**：`photoGrid.js` 把它当图库接管了（每行都有图标 `<img>`，行又都是内联绝对定位）。`hasThumbnail()` 现在先看图片的**渲染尺寸**（48px 下限），只有图片还没排版成 0×0 时才看 `naturalWidth`——收藏夹图标显示 20px 左右、原图却有 128/256px，早先并列判断 `naturalWidth` 时仍会误判。细节见 `docs/known-issues.md`。排查这类「某块布局突然被排成两列」时，先看元素有没有 `data-photo-grid` 和 `--pg-*` 内联变量。
 
 ## 验证
 

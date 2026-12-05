@@ -104,8 +104,13 @@ function isMasonryItem(el) {
 function hasThumbnail(item) {
     const image = item.querySelector('img');
     if (!image) return false;
-    // 刚插入还没排版的图库量不出宽度，退到图片自身信息
-    if (image.getBoundingClientRect().width >= MIN_THUMB) return true;
+    const rect = image.getBoundingClientRect();
+    // 已经排版：只认实际显示尺寸。收藏夹树的图标显示 20px 左右，原图却有 128/256px，
+    // 先看 naturalWidth 会让它们重新混进缩略图，把图标列表排成两列。
+    if (rect.width > 0 || rect.height > 0) {
+        return Math.max(rect.width, rect.height) >= MIN_THUMB;
+    }
+    // 刚插入还没排版（0×0）量不出尺寸，才退到图片自身信息
     if (image.naturalWidth >= MIN_THUMB) return true;
     return parseFloat(image.getAttribute('width')) >= MIN_THUMB;
 }

@@ -56,7 +56,7 @@
 
 **原因**：不是 raindrop handler，是 `photoGrid.js` 误判。站点的收藏夹树是虚拟列表：每个行容器都带内联 `position: absolute`，行里又都有 20px 的图标 `<img>`，同时满足「子项被脚本定位」和「子项成片有 img」，于是被当成图库接管，写成 2 列（`--pg-w: 99.5px`）。只有在抽屉窄到触发虚拟化时才出现，宽一点（如 390 CSS）站点不虚拟化，所以看不到。
 
-**规避**：`photoGrid.js` 的 `hasThumbnail()` 要求格子里的图片达到 `MIN_THUMB`（48 CSS px，量渲染宽度、`naturalWidth` 或 `width` 属性），图标这类小 `<img>` 不再算缩略图。诊断时看元素上的 `data-photo-grid` 和子项的 `--pg-*` 内联变量，就能判断是不是它接管了；这类「行内带小图标」的列表（收藏夹树、目录、菜单）都优先怀疑这一点。
+**规避**：`photoGrid.js` 的 `hasThumbnail()` 要求格子里的图片达到 `MIN_THUMB`（48 CSS px）。**先量渲染尺寸**：只要图片已经排版出非零盒子，就只看 `getBoundingClientRect()`；只有 0×0（还没排版/`display:none`）时才退到 `naturalWidth` 和 `width` 属性。早先版本把 `naturalWidth` 和渲染尺寸并列判断，收藏夹图标显示 20px、原图却有 128/256px，于是图标行仍被算成缩略图；行数够多时 `hasImageLinks()` 的 0.6 比例通过，侧栏依旧被排成两列。诊断时看元素上的 `data-photo-grid` 和子项的 `--pg-*` 内联变量，就能判断是不是它接管了；这类「行内带小图标」的列表（收藏夹树、目录、菜单）都优先怀疑这一点。
 
 ## 算法深色化（force dark）下脚本图标被刷白
 

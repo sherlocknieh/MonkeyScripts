@@ -7,6 +7,8 @@
 // 长按窗口内的手指抖动容错（见下方），不改拖拽本身。
 // 只对触屏或窄屏生效，其余环境不注入样式。
 
+import { pageWindow } from '../core/pageWindow.js';
+
 const MOBILE_QUERY = '(hover: none), (pointer: coarse), (max-width: 767px)';
 
 // 收藏夹树的拖拽由 react-beautiful-dnd 提供；这两个属性是库契约，不是站点 hash class
@@ -44,6 +46,7 @@ const STYLE = `
 // 位移超过阈值（确实想滚动）或 rbd 已经抬起（出现 fixed 克隆）就立刻放行。
 const JITTER_PX = 8;
 const PENDING_SAFETY_MS = 250;
+const BRIDGE_EVENTS = ['touchmove', 'touchend', 'touchcancel'];
 
 let cleanup = null;
 

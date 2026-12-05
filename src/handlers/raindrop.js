@@ -4,7 +4,7 @@
 // 正下方——列表视图是 grid，指定第 2 列；瀑布流/卡片视图是 flex 列，自然落到最后。
 // 只改样式不插节点：往 about 里插入元素会被 React 重渲染抹掉（切视图后全部消失）。
 // 侧栏收藏夹的排序/嵌套由站点自带的 react-beautiful-dnd 长按驱动，这里补
-// 长按窗口内的手指抖动容错和虚拟列表抬起后的触摸事件转发（见下方），不改拖拽本身。
+// 长按窗口内的手指抖动容错、虚拟列表抬起后的触摸事件转发，以及拖拽时的滚动冻结。
 // 只对触屏或窄屏生效，其余环境不注入样式。
 
 const MOBILE_QUERY = '(hover: none), (pointer: coarse), (max-width: 767px)';
@@ -52,6 +52,16 @@ function isDragLifted() {
     return Boolean(document.querySelector(RBD_LIFTED));
 }
 
+function findScrollParent(el) {
+    let node = el?.parentElement;
+    while (node && node !== document.body) {
+        const style = getComputedStyle(node);
+        if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight) return node;
+        node = node.parentElement;
+    }
+    return null;
+}
+
 function enable() {
     const style = document.createElement('style');
     style.dataset.nsfwRd = '1';
@@ -67,6 +77,33 @@ ${RBD_HANDLE} {
 
     let pending = null;
     let bridge = null;
+    let scrollFreeze = null;
+
+    // rbd 在指针进入容器边缘 25% 后开始加速自动滚动，手机上会越滚越快，
+    // 落点很难控制，虚拟列表滚动还会回收行。触摸一开始就把列表滚动位置钉住，
+    // 要拖到更远的位置先滚动再开始拖；手指移动超过阈值时放开，正常滚动不受影响。
+    const releaseScrollFreeze = () => {
+        if (!scrollFreeze) return;
+        scrollFreeze.el.removeEventListener('scroll', scrollFreeze.onScroll);
+        scrollFreeze = null;
+    };
+
+    const freezeScroll = (el) => {
+        if (scrollFreeze || !el) return;
+        const top = el.scrollTop;
+        let locked = false;
+        const onScroll = () => {
+            if (locked) return;
+            if (el.scrollTop === top) return;
+            locked = true;
+            el.scrollTop = top;
+            requestAnimationFrame(() => {
+                locked = false;
+            });
+        };
+        el.addEventListener('scroll', onScroll, { passive: true });
+        scrollFreeze = { el, onScroll };
+    };
 
     const clearBridge = () => {
         if (!bridge) return;
@@ -91,6 +128,7 @@ ${RBD_HANDLE} {
         // rbd 虚拟列表抬起时会把原节点克隆替换掉，真实 touchmove/touchend 仍以被移除的
         // 节点为目标，不再冒泡到 window，rbd 的 window 监听收不到，第一次长按就拖不动。
         // 这里手动把事件转发到 document（会继续冒泡到 window），并阻止原生滚动和拖拽后的 click。
+        freezeScroll(bridge.scrollEl);
         event.preventDefault();
         const forwarded = new TouchEvent(event.type, {
             touches: Array.from(event.touches),
@@ -103,12 +141,15 @@ ${RBD_HANDLE} {
         // 标记一下，避免下面自己的捕获监听再把它当成新的触摸处理
         forwarded.nsfwRdForwarded = true;
         document.dispatchEvent(forwarded);
-        if (ended) clearBridge();
+        if (ended) {
+            clearBridge();
+            releaseScrollFreeze();
+        }
     };
 
-    const watchTarget = (target) => {
+    const watchTarget = (target, scrollEl) => {
         clearBridge();
-        bridge = { target };
+        bridge = { target, scrollEl };
         for (const type of BRIDGE_EVENTS) {
             target.addEventListener(type, onBridgedEvent, { passive: false });
         }
@@ -125,8 +166,12 @@ ${RBD_HANDLE} {
         const interactive = target.closest('a, button, input, textarea, select, [contenteditable], [role="button"]');
         if (interactive && interactive !== handle) return;
         const touch = event.touches[0];
-        pending = { x: touch.clientX, y: touch.clientY, at: performance.now() };
-        watchTarget(target);
+        const scrollEl = findScrollParent(handle);
+        // 上一次手势如果没收到结束事件，先清掉旧冻结；正在拖拽时不要动
+        if (!isDragLifted()) releaseScrollFreeze();
+        freezeScroll(scrollEl);
+        pending = { x: touch.clientX, y: touch.clientY, at: performance.now(), scrollEl };
+        watchTarget(target, scrollEl);
     };
 
     const onTouchMove = (event) => {
@@ -139,11 +184,18 @@ ${RBD_HANDLE} {
         const touch = event.touches[0];
         // 滚动意图：放行，让 rbd 照常取消 pending，原生滚动接管
         if (Math.hypot(touch.clientX - pending.x, touch.clientY - pending.y) > JITTER_PX) {
+            if (!isDragLifted()) releaseScrollFreeze();
             pending = null;
             return;
         }
-        // 已经抬起（或等待超时）：后续移动必须交给 rbd
-        if (isDragLifted() || performance.now() - pending.at > PENDING_SAFETY_MS) {
+        // 已经抬起：后续移动必须交给 rbd，并冻结列表滚动
+        if (isDragLifted()) {
+            freezeScroll(pending.scrollEl);
+            pending = null;
+            return;
+        }
+        // 等待超时：不再拦截，交给 rbd
+        if (performance.now() - pending.at > PENDING_SAFETY_MS) {
             pending = null;
             return;
         }
@@ -154,6 +206,7 @@ ${RBD_HANDLE} {
     const onTouchEnd = (event) => {
         if (event.nsfwRdForwarded) return;
         pending = null;
+        releaseScrollFreeze();
     };
 
     const options = { capture: true, passive: true };
@@ -169,6 +222,7 @@ ${RBD_HANDLE} {
         document.removeEventListener('touchend', onTouchEnd, options);
         document.removeEventListener('touchcancel', onTouchEnd, options);
         clearBridge();
+        releaseScrollFreeze();
         pending = null;
     };
 }

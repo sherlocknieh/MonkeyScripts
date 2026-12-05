@@ -7,6 +7,7 @@ import initImagefreeHandler from './handlers/imagefree.js';
 import initChatImagefreeHandler from './handlers/chatImagefree.js';
 import initPhotoGridHandler from './handlers/photoGrid.js';
 import initSichangHandler from './handlers/sichang/index.js';
+import initRaindropHandler from './handlers/raindrop.js';
 import initCreatepornHandler from './handlers/createporn.js';
 
 // handler 各自返回清理函数，这里统一登记；热更新或重复注入时按逆序执行
@@ -42,6 +43,7 @@ function initialize() {
     run(initChatImagefreeHandler);
     run(initPhotoGridHandler);
     run(initSichangHandler);
+    run(initRaindropHandler);
     run(initCreatepornHandler);
 }
 

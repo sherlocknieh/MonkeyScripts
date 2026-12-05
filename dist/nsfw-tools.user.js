@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.04.1327
+// @version      2026.12.05.2008
 // @description  增强一些XX网站的浏览体验；接管思畅 AI 朗读与聊天增强
-// @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%20%20%3CradialGradient%20id%3D%22bg%22%20cx%3D%2235%25%22%20cy%3D%2228%25%22%20r%3D%2285%25%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23333333%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000000%22%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22url(%23bg)%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2226.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff9000%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%3C!--%2018%2B%20%E5%B7%B2%E8%BD%AC%E8%BD%AE%E5%BB%93%EF%BC%88Liberation%20Sans%20Bold%2022px%EF%BC%89%EF%BC%8Cbbox%20%E4%B8%AD%E5%BF%83%E5%AF%B9%E9%BD%90%20(32%2C32)%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E5%AD%97%E4%BD%93%E5%92%8C%20dominant-baseline%20--%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M24.72%2039.57L14.48%2039.57L14.48%2037.33L18.23%2037.33L18.23%2027L14.60%2029.27L14.60%2026.90L18.39%2024.44L21.25%2024.44L21.25%2037.33L24.72%2037.33L24.72%2039.57M36.89%2035.31Q36.89%2037.44%2035.48%2038.61Q34.07%2039.79%2031.46%2039.79Q28.87%2039.79%2027.45%2038.62Q26.03%2037.45%2026.03%2035.33Q26.03%2033.88%2026.87%2032.89Q27.70%2031.89%2029.11%2031.66L29.11%2031.61Q27.89%2031.34%2027.13%2030.40Q26.38%2029.45%2026.38%2028.22Q26.38%2026.36%2027.70%2025.29Q29.01%2024.21%2031.42%2024.21Q33.88%2024.21%2035.20%2025.26Q36.51%2026.31%2036.51%2028.24Q36.51%2029.48%2035.77%2030.41Q35.02%2031.34%2033.76%2031.59L33.76%2031.63Q35.22%2031.87%2036.06%2032.83Q36.89%2033.79%2036.89%2035.31M33.41%2028.40Q33.41%2027.33%2032.91%2026.83Q32.42%2026.33%2031.42%2026.33Q29.46%2026.33%2029.46%2028.40Q29.46%2030.57%2031.44%2030.57Q32.43%2030.57%2032.92%2030.07Q33.41%2029.56%2033.41%2028.40M33.76%2035.06Q33.76%2032.69%2031.40%2032.69Q30.30%2032.69%2029.72%2033.31Q29.13%2033.93%2029.13%2035.10Q29.13%2036.44%2029.71%2037.05Q30.29%2037.66%2031.48%2037.66Q32.66%2037.66%2033.21%2037.05Q33.76%2036.44%2033.76%2035.06M49.52%2033.46L45.20%2033.46L45.20%2037.84L42.77%2037.84L42.77%2033.46L38.49%2033.46L38.49%2031.05L42.77%2031.05L42.77%2026.67L45.20%2026.67L45.20%2031.05L49.52%2031.05%22%2F%3E%0A%3C%2Fsvg%3E%0A
+// @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0D%0A%20%20%20%20%3Cdefs%3E%0D%0A%20%20%20%20%20%20%20%20%3CradialGradient%20id%3D%22bg%22%20cx%3D%2235%25%22%20cy%3D%2228%25%22%20r%3D%2285%25%22%3E%0D%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23333333%22%2F%3E%0D%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000000%22%2F%3E%0D%0A%20%20%20%20%20%20%20%20%3C%2FradialGradient%3E%0D%0A%20%20%20%20%3C%2Fdefs%3E%0D%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22url(%23bg)%22%20fill-opacity%3D%220.85%22%2F%3E%0D%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2226.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff9000%22%20stroke-width%3D%222.5%22%2F%3E%0D%0A%20%20%20%20%3C!--%2018%2B%20%E5%B7%B2%E8%BD%AC%E8%BD%AE%E5%BB%93%EF%BC%88Liberation%20Sans%20Bold%2022px%EF%BC%89%EF%BC%8Cbbox%20%E4%B8%AD%E5%BF%83%E5%AF%B9%E9%BD%90%20(32%2C32)%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E5%AD%97%E4%BD%93%E5%92%8C%20dominant-baseline%20--%3E%0D%0A%20%20%20%20%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M24.72%2039.57L14.48%2039.57L14.48%2037.33L18.23%2037.33L18.23%2027L14.60%2029.27L14.60%2026.90L18.39%2024.44L21.25%2024.44L21.25%2037.33L24.72%2037.33L24.72%2039.57M36.89%2035.31Q36.89%2037.44%2035.48%2038.61Q34.07%2039.79%2031.46%2039.79Q28.87%2039.79%2027.45%2038.62Q26.03%2037.45%2026.03%2035.33Q26.03%2033.88%2026.87%2032.89Q27.70%2031.89%2029.11%2031.66L29.11%2031.61Q27.89%2031.34%2027.13%2030.40Q26.38%2029.45%2026.38%2028.22Q26.38%2026.36%2027.70%2025.29Q29.01%2024.21%2031.42%2024.21Q33.88%2024.21%2035.20%2025.26Q36.51%2026.31%2036.51%2028.24Q36.51%2029.48%2035.77%2030.41Q35.02%2031.34%2033.76%2031.59L33.76%2031.63Q35.22%2031.87%2036.06%2032.83Q36.89%2033.79%2036.89%2035.31M33.41%2028.40Q33.41%2027.33%2032.91%2026.83Q32.42%2026.33%2031.42%2026.33Q29.46%2026.33%2029.46%2028.40Q29.46%2030.57%2031.44%2030.57Q32.43%2030.57%2032.92%2030.07Q33.41%2029.56%2033.41%2028.40M33.76%2035.06Q33.76%2032.69%2031.40%2032.69Q30.30%2032.69%2029.72%2033.31Q29.13%2033.93%2029.13%2035.10Q29.13%2036.44%2029.71%2037.05Q30.29%2037.66%2031.48%2037.66Q32.66%2037.66%2033.21%2037.05Q33.76%2036.44%2033.76%2035.06M49.52%2033.46L45.20%2033.46L45.20%2037.84L42.77%2037.84L42.77%2033.46L38.49%2033.46L38.49%2031.05L42.77%2031.05L42.77%2026.67L45.20%2026.67L45.20%2031.05L49.52%2031.05%22%2F%3E%0D%0A%3C%2Fsvg%3E%0D%0A
 // @match        https://greasyfork.org/*
 // @match        https://sleazyfork.org/*
 // @match        https://*.pornhub.com/*
@@ -20,6 +20,7 @@
 // @match        https://venice.ai/*
 // @match        https://grok.com/*
 // @match        https://sichang.xyz/*
+// @match        https://app.raindrop.io/*
 // @match        https://*.createporn.com/*
 // @match        https://*.createaiasian.com/*
 // @grant        GM_openInTab
@@ -178,7 +179,7 @@
 		};
 		return restore;
 	}
-	var FAVICON_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\">\n    <circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#000\"/>\n    <circle cx=\"32\" cy=\"32\" r=\"26.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\"/>\n    <!-- PH 已转轮廓（Liberation Sans Regular 26px），bbox 中心对齐 (32,32)，不依赖字体和 dominant-baseline -->\n    <path fill=\"#fff\" d=\"M29.91 28.44Q29.91 30.98 28.25 32.48Q26.59 33.97 23.75 33.97L18.49 33.97L18.49 40.94L16.07 40.94L16.07 23.06L23.6 23.06Q26.6 23.06 28.25 24.47Q29.91 25.87 29.91 28.44ZM27.47 28.46Q27.47 25 23.3 25L18.49 25L18.49 32.06L23.41 32.06Q27.47 32.06 27.47 28.46ZM45.51 40.94L45.51 32.65L35.83 32.65L35.83 40.94L33.41 40.94L33.41 23.06L35.83 23.06L35.83 30.62L45.51 30.62L45.51 23.06L47.93 23.06L47.93 40.94L45.51 40.94Z\"/>\n</svg>\n");
+	var FAVICON_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\">\r\n    <circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#000\"/>\r\n    <circle cx=\"32\" cy=\"32\" r=\"26.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\"/>\r\n    <!-- PH 已转轮廓（Liberation Sans Regular 26px），bbox 中心对齐 (32,32)，不依赖字体和 dominant-baseline -->\r\n    <path fill=\"#fff\" d=\"M29.91 28.44Q29.91 30.98 28.25 32.48Q26.59 33.97 23.75 33.97L18.49 33.97L18.49 40.94L16.07 40.94L16.07 23.06L23.6 23.06Q26.6 23.06 28.25 24.47Q29.91 25.87 29.91 28.44ZM27.47 28.46Q27.47 25 23.3 25L18.49 25L18.49 32.06L23.41 32.06Q27.47 32.06 27.47 28.46ZM45.51 40.94L45.51 32.65L35.83 32.65L35.83 40.94L33.41 40.94L33.41 23.06L35.83 23.06L35.83 30.62L45.51 30.62L45.51 23.06L47.93 23.06L47.93 40.94L45.51 40.94Z\"/>\r\n</svg>\r\n");
 	function replaceFavicon() {
 		const links = [...document.querySelectorAll("link[rel*=\"icon\"]")];
 		const originals = links.map((link) => ({
@@ -455,9 +456,9 @@
 		}
 		return decodePlainText(value);
 	}
-	var imagefree_fail_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#facc15\"/><path d=\"M32 14v22\" stroke=\"#1f2937\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"48\" r=\"4\" fill=\"#1f2937\"/></svg>\n";
-	var imagefree_generating_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"27\" fill=\"none\" stroke=\"#16a34a\" stroke-opacity=\".18\" stroke-width=\"9\"/><circle cx=\"32\" cy=\"32\" r=\"27\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-dasharray=\"118.75 50.89\" transform=\"rotate(9 32 32)\"/></svg>\n";
-	var imagefree_success_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#16a34a\"/><path d=\"M17 33l10 10 20-22\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n";
+	var imagefree_fail_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#facc15\"/><path d=\"M32 14v22\" stroke=\"#1f2937\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"48\" r=\"4\" fill=\"#1f2937\"/></svg>\r\n";
+	var imagefree_generating_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"27\" fill=\"none\" stroke=\"#16a34a\" stroke-opacity=\".18\" stroke-width=\"9\"/><circle cx=\"32\" cy=\"32\" r=\"27\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-dasharray=\"118.75 50.89\" transform=\"rotate(9 32 32)\"/></svg>\r\n";
+	var imagefree_success_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#16a34a\"/><path d=\"M17 33l10 10 20-22\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\r\n";
 	var PROMPT_SELECTOR = "#prompt";
 	var PREVIEW_SELECTOR = "#preview-container";
 	var GENERATE_SELECTOR = "#generate-btn";
@@ -886,7 +887,7 @@
 	function syncHeight(el, state) {
 		el.style.setProperty("--pg-height", `${containerHeight(state)}px`);
 	}
-	function place(el, state, item) {
+	function place$1(el, state, item) {
 		const ratio = ratioOf(item);
 		item.style.setProperty("--pg-ratio", String(ratio || FALLBACK_RATIO));
 		if (ratio) item.removeAttribute(GUESS_ATTR);
@@ -936,7 +937,7 @@
 			state.colWidth = colWidth;
 		}
 		for (const item of items) item.style.setProperty("--pg-w", `${colWidth}px`);
-		for (const item of items) if (!state.placed.has(item)) place(el, state, item);
+		for (const item of items) if (!state.placed.has(item)) place$1(el, state, item);
 		syncHeight(el, state);
 	}
 	function applyMeasuredHeight(el, state, item) {
@@ -7600,6 +7601,315 @@ ${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
 			ui.dispose();
 		};
 	}
+	var MOBILE_QUERY = "(hover: none), (pointer: coarse)";
+	var SELECTORS = {
+		card: "article.element-DxJD",
+		actions: ".actions-iba3",
+		thumb: ".wrap-Qx8h",
+		title: ".title-yyxF"
+	};
+	var LABELS = {
+		current_tab: "直接打开",
+		new_tab: "新标签页",
+		preview: "预览模式",
+		web: "Web 预览",
+		copy: "复制链接",
+		ask: "询问 AI",
+		important: "收藏",
+		tags: "标签",
+		edit: "编辑",
+		remove: "删除"
+	};
+	var STYLE = `
+.nsfw-rd-more {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .55);
+    color: #fff;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    backdrop-filter: blur(4px);
+}
+.nsfw-rd-more svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+    fill: currentColor;
+}
+.nsfw-rd-more:active { background: rgba(0, 0, 0, .78); }
+/* 列表视图缩略图只占左侧一小块，按钮贴右居中；瀑布流缩略图铺满整卡，贴右上角 */
+.nsfw-rd-more--row { top: 50%; right: 8px; transform: translateY(-50%); }
+.selectModeEnabled-RiCw .nsfw-rd-more { display: none; }
+
+.nsfw-rd-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    background: rgba(0, 0, 0, .55);
+    animation: nsfw-rd-fade .15s ease-out;
+}
+.nsfw-rd-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2147483001;
+    box-sizing: border-box;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 6px 10px calc(10px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+    background: var(--background-color, #232427);
+    color: var(--primary-text-color, #e8e8ea);
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, .5);
+    font-size: 12px;
+    animation: nsfw-rd-slide .2s ease-out;
+}
+.nsfw-rd-sheet__handle {
+    width: 36px;
+    height: 4px;
+    margin: 4px auto 10px;
+    border-radius: 999px;
+    background: var(--secondary-text-color, #888);
+    opacity: .6;
+}
+.nsfw-rd-sheet__title {
+    padding: 0 6px 8px;
+    font-size: 13px;
+    opacity: .7;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.nsfw-rd-sheet__title[hidden] { display: none; }
+.nsfw-rd-sheet__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+}
+.nsfw-rd-sheet__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 64px;
+    padding: 10px 4px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+.nsfw-rd-sheet__item:active { background: var(--hover-background-color, rgba(255, 255, 255, .07)); }
+.nsfw-rd-sheet__icon { display: block; width: 22px; height: 22px; }
+.nsfw-rd-sheet__icon svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.nsfw-rd-sheet__label { font-size: 11px; line-height: 1.2; opacity: .85; }
+.nsfw-rd-sheet__item--danger .nsfw-rd-sheet__icon { color: #f27474; }
+
+html.nsfw-rd-lock, html.nsfw-rd-lock body { overflow: hidden; }
+
+@keyframes nsfw-rd-fade { from { opacity: 0 } }
+@keyframes nsfw-rd-slide { from { transform: translateY(100%) } }
+
+/* 标签编辑页：删除叉同样只在 :hover 下出现，触屏上换成常显 */
+@media (hover: none), (pointer: coarse) {
+    .token-IUgz .close-kBsL { display: block !important; }
+    .token-IUgz .icon-IS5D { display: none !important; }
+}
+`;
+	function injectStyle() {
+		const style = document.createElement("style");
+		style.dataset.nsfwRd = "1";
+		style.textContent = STYLE;
+		document.head.appendChild(style);
+		return style;
+	}
+	function readIcon(control) {
+		const use = control.querySelector("svg use");
+		if (!use) return "";
+		return use.getAttribute("href") || use.getAttribute("xlink:href") || use.getAttributeNS("http://www.w3.org/1999/xlink", "href") || "";
+	}
+	function buildEntry(control, close) {
+		if (control.nodeType !== 1) return null;
+		const key = control.dataset.button || "";
+		const label = (LABELS[key] || control.getAttribute("title") || control.textContent || "").trim();
+		if (!label) return null;
+		const isLink = control.tagName === "A" && !!control.getAttribute("href");
+		const node = document.createElement(isLink ? "a" : "button");
+		node.className = "nsfw-rd-sheet__item";
+		if (isLink) {
+			node.href = control.getAttribute("href");
+			if (control.getAttribute("target")) {
+				node.target = control.getAttribute("target");
+				node.rel = "noopener";
+			}
+		} else {
+			node.type = "button";
+			node.addEventListener("click", () => control.click());
+		}
+		node.addEventListener("click", close);
+		const icon = readIcon(control);
+		if (icon) {
+			const wrap = document.createElement("span");
+			wrap.className = "nsfw-rd-sheet__icon";
+			const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+			svg.setAttribute("aria-hidden", "true");
+			const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+			use.setAttribute("href", icon);
+			svg.appendChild(use);
+			wrap.appendChild(svg);
+			node.appendChild(wrap);
+		}
+		const text = document.createElement("span");
+		text.className = "nsfw-rd-sheet__label";
+		text.textContent = label;
+		node.appendChild(text);
+		if (key === "remove") node.classList.add("nsfw-rd-sheet__item--danger");
+		return node;
+	}
+	function createSheet() {
+		const backdrop = document.createElement("div");
+		backdrop.className = "nsfw-rd-backdrop";
+		const panel = document.createElement("div");
+		panel.className = "nsfw-rd-sheet";
+		panel.setAttribute("role", "dialog");
+		panel.setAttribute("aria-modal", "true");
+		panel.setAttribute("aria-label", "书签操作");
+		const handle = document.createElement("div");
+		handle.className = "nsfw-rd-sheet__handle";
+		const title = document.createElement("div");
+		title.className = "nsfw-rd-sheet__title";
+		const grid = document.createElement("div");
+		grid.className = "nsfw-rd-sheet__grid";
+		panel.append(handle, title, grid);
+		const close = () => {
+			backdrop.remove();
+			panel.remove();
+			document.documentElement.classList.remove("nsfw-rd-lock");
+		};
+		backdrop.addEventListener("click", close);
+		const onKey = (event) => {
+			if (event.key === "Escape") close();
+		};
+		document.addEventListener("keydown", onKey);
+		return {
+			open(card) {
+				const actions = card.querySelector(SELECTORS.actions);
+				if (!actions) return;
+				grid.textContent = "";
+				for (const control of [...actions.children]) {
+					const entry = buildEntry(control, close);
+					if (entry) grid.appendChild(entry);
+				}
+				if (!grid.firstElementChild) return;
+				const heading = card.querySelector(SELECTORS.title)?.textContent?.trim() || "";
+				title.textContent = heading;
+				title.hidden = !heading;
+				close();
+				document.body.append(backdrop, panel);
+				document.documentElement.classList.add("nsfw-rd-lock");
+			},
+			dispose() {
+				document.removeEventListener("keydown", onKey);
+				close();
+			}
+		};
+	}
+	function place(card, btn, tries = 0) {
+		if (!card.isConnected) return;
+		const width = card.clientWidth;
+		if (!width) {
+			if (tries < 10) requestAnimationFrame(() => place(card, btn, tries + 1));
+			return;
+		}
+		const thumb = card.querySelector(SELECTORS.thumb);
+		const thumbWidth = thumb ? thumb.getBoundingClientRect().width : 0;
+		btn.classList.toggle("nsfw-rd-more--row", thumbWidth > 0 && thumbWidth < width * .55);
+	}
+	function decorate(card, sheet, isActive) {
+		if (!isActive()) return;
+		if (card.querySelector(":scope > .nsfw-rd-more")) return;
+		if (!card.querySelector(SELECTORS.actions)) return;
+		const btn = document.createElement("button");
+		btn.type = "button";
+		btn.className = "nsfw-rd-more";
+		btn.setAttribute("aria-label", "更多操作");
+		btn.setAttribute("title", "更多操作");
+		btn.innerHTML = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"2\"></circle><circle cx=\"12\" cy=\"12\" r=\"2\"></circle><circle cx=\"19\" cy=\"12\" r=\"2\"></circle></svg>";
+		btn.addEventListener("pointerdown", (event) => event.stopPropagation());
+		btn.addEventListener("click", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			sheet.open(card);
+		});
+		card.appendChild(btn);
+		place(card, btn);
+	}
+	function enable() {
+		const styleEl = injectStyle();
+		const sheet = createSheet();
+		const state = { active: true };
+		const tracker = new ElementTracker();
+		document.querySelectorAll(SELECTORS.card).forEach((card) => decorate(card, sheet, () => state.active));
+		tracker.track(SELECTORS.card, (card) => decorate(card, sheet, () => state.active));
+		let resizeTimer = 0;
+		const onResize = () => {
+			clearTimeout(resizeTimer);
+			resizeTimer = setTimeout(() => {
+				document.querySelectorAll(".nsfw-rd-more").forEach((btn) => {
+					if (btn.parentElement) place(btn.parentElement, btn);
+				});
+			}, 200);
+		};
+		window.addEventListener("resize", onResize);
+		return () => {
+			state.active = false;
+			clearTimeout(resizeTimer);
+			window.removeEventListener("resize", onResize);
+			document.querySelectorAll(".nsfw-rd-more").forEach((btn) => btn.remove());
+			sheet.dispose();
+			styleEl.remove();
+		};
+	}
+	function initRaindropHandler() {
+		if (window.location.hostname !== "app.raindrop.io") return;
+		const media = window.matchMedia(MOBILE_QUERY);
+		let cleanup = null;
+		const sync = () => {
+			if (media.matches) {
+				if (!cleanup) cleanup = enable();
+			} else if (cleanup) {
+				cleanup();
+				cleanup = null;
+			}
+		};
+		sync();
+		const listen = media.addEventListener ? "addEventListener" : "addListener";
+		const unlisten = media.addEventListener ? "removeEventListener" : "removeListener";
+		media[listen]("change", sync);
+		return () => {
+			media[unlisten]("change", sync);
+			cleanup?.();
+			cleanup = null;
+		};
+	}
 	var TAG_HEADER_SELECTOR = "button[class*=\"justify-between\"]";
 	var SUPPORTED_HOSTS = ["createporn.com", "createaiasian.com"];
 	function isCreatePage() {
@@ -7645,6 +7955,7 @@ ${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
 		run(initChatImagefreeHandler);
 		run(initPhotoGridHandler);
 		run(initSichangHandler);
+		run(initRaindropHandler);
 		run(initCreatepornHandler);
 	}
 	var host = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;

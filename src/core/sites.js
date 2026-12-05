@@ -18,6 +18,7 @@ export const MATCH_PATTERNS = [
     'https://venice.ai/*',
     'https://grok.com/*',
     'https://sichang.xyz/*',
+    'https://app.raindrop.io/*',
     'https://*.createporn.com/*',
     'https://*.createaiasian.com/*',
 ];

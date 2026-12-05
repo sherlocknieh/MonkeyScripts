@@ -71,7 +71,8 @@ writeFileSync(
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 console.log('\n▶ 构建产物 (npm run build)');
-const built = spawnSync(npm, ['run', 'build'], { cwd: root, stdio: 'inherit' });
+// Node 20.12+ 在 Windows 上 spawn .cmd 需要 shell，否则 EINVAL
+const built = spawnSync(npm, ['run', 'build'], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
 if (built.status !== 0) {
     writeFileSync(CONFIG_PATH, configSource);
     console.error('\n✗ 构建失败，已还原 vite.config.js');

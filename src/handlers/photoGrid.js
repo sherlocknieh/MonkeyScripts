@@ -7,6 +7,10 @@ const MIN_ITEMS = 6;
 // 缩略图尺寸下限（CSS px）：收藏夹树、目录列表这类行里也有图标 <img>，按尺寸把它们排除掉
 const MIN_THUMB = 48;
 
+// 这些站点的图库排版由站点自己维护，脚本完全不接管：它们的虚拟列表会在滚动时回收/重插节点，
+// 与一次性装箱的「按插入顺序算位置」冲突，接管只会和站点抢布局。新增同类站点只改这里。
+const LAYOUT_EXCLUDED_HOSTS = ['createporn.com', 'createaiasian.com'];
+
 // 只在窄屏接管布局；桌面让站点自己的砌砖脚本继续工作
 const NARROW_QUERY = '(max-width: 767px)';
 const COLUMNS = 2;
@@ -145,11 +149,17 @@ function isNarrow() {
     return window.matchMedia(NARROW_QUERY).matches;
 }
 
+function isExcludedHost() {
+    const { hostname } = window.location;
+    return LAYOUT_EXCLUDED_HOSTS.some(host => hostname === host || hostname.endsWith(`.${host}`));
+}
+
 /**
  * 窄屏下站点自己已经排成目标列数时不要接管。
- * createporn 的图库是虚拟列表：滚动时会把已渲染的节点移出再插到列表另一头，DOM 顺序不断变化。
- * 一次性装箱按 DOM 顺序算位置，顺序一变就会整块重排，正在看的图会被挪走；而站点自己的绝对定位
- * 在节点回收后仍然成立。因此只在站点列数不对时才接管，避免和这类布局抢所有权。
+ * 虚拟列表会随滚动把已渲染的节点移出再插到列表另一头，DOM 顺序不断变化；
+ * 一次性装箱按 DOM 顺序算位置，顺序一变就会整块重排，正在看的图会被挪走，
+ * 而站点自己的绝对定位在节点回收后仍然成立。因此只在站点列数不对时才接管，
+ * 避免和这类布局抢所有权。（已知的 CreatePorn 站点已在 LAYOUT_EXCLUDED_HOSTS 里整体排除。）
  */
 function siteOwnsLayout(el) {
     const items = [...el.children];
@@ -364,6 +374,8 @@ function teardown() {
 }
 
 export default function initPhotoGridHandler() {
+    if (isExcludedHost()) return;
+
     const style = document.createElement('style');
     style.textContent = STYLE_TEXT;
     (document.head || document.documentElement).appendChild(style);

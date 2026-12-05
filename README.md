@@ -6,7 +6,7 @@
 
 ## 功能
 
-- 通用：`<video>` 音量设为 50% 并取消静音；图库站点窄屏自动两列。
+- 通用：`<video>` 音量设为 50% 并取消静音；图库站点窄屏自动两列（CreatePorn / CreateAIAsian 保留站点自身排版，不接管）。
 - **PornHub**：跳过年龄验证、替换标签栏图标、显示原始标题、取消 GIF 静音、补 GIF 链接、Video/GIF 搜索页互跳、切后台不暂停播放。
 - **Musedam**：视频自动播放。
 - **GreasyFork / SleazyFork**：两个站点页面互链。

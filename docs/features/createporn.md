@@ -37,6 +37,10 @@ audience: [developer, agent]
 
 标题 `span.font-bold` 在数据到位后才出现，不参与识别；`[单选]` / `[多选]` 文案也不读取，切换语言后仍能命中。站点改版时先核对 `TAG_HEADER_SELECTOR` 与 `isTagHeader()`；`rotate-180` 变化会让 `isExpanded()` 失效，表现为不再折叠或重复点击。
 
+## 站点自主布局
+
+CreatePorn / CreateAIAsian 的图库排版由站点自己维护，尤其是首页图库为虚拟列表，滚动时会回收并重插节点。脚本的通用图库排版（`photoGrid.js`）把这两个域名写进 `LAYOUT_EXCLUDED_HOSTS`，在这些域名下完全不初始化：不注入窄屏样式、不写 `data-photo-grid`、不改列数。创建页的分类栏折叠与图库排版无关，仍然保留。详见 `docs/known-issues.md` 的「CreatePorn 首页窄屏滚动时图片顺序跳动」。
+
 ## 验证
 
-打开 https://www.createporn.com/zh/cn/create?type=image ，分类栏应自动折叠；从首页点「创建」进入（客户端路由）也应折叠。手动展开某个分类后，脚本不应把它再次折起。
+打开 https://www.createporn.com/zh/cn/create?type=image ，分类栏应自动折叠；从首页点「创建」进入（客户端路由）也应折叠。手动展开某个分类后，脚本不应把它再次折起。窄屏打开 `createporn.com` / `createaiasian.com` 首页，图库应保持站点原始排版，元素上没有 `data-photo-grid` 与 `--pg-*` 变量。

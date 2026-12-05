@@ -3,9 +3,16 @@
 // 做法：把站点自己的操作栏从「右上角悬浮」改成卡片内容流里的一行，排在文字块 `.about-X3Q4`
 // 正下方——列表视图是 grid，指定第 2 列；瀑布流/卡片视图是 flex 列，自然落到最后。
 // 只改样式不插节点：往 about 里插入元素会被 React 重渲染抹掉（切视图后全部消失）。
+// 侧栏收藏夹的排序/嵌套由站点自带的 react-beautiful-dnd 长按驱动，这里只补
+// 长按窗口内的手指抖动容错（见下方），不改拖拽本身。
 // 只对触屏或窄屏生效，其余环境不注入样式。
 
 const MOBILE_QUERY = '(hover: none), (pointer: coarse), (max-width: 767px)';
+
+// 收藏夹树的拖拽由 react-beautiful-dnd 提供；这两个属性是库契约，不是站点 hash class
+const RBD_HANDLE = '[data-rbd-drag-handle-draggable-id]';
+// 抬起（DRAGGING）后 rbd 会在拖拽克隆上写 position: fixed，用来判断长按已生效
+const RBD_LIFTED = '[data-rbd-draggable-id][style*="position: fixed"]';
 
 const STYLE = `
 .element-DxJD .actions-iba3 {
@@ -29,15 +36,89 @@ const STYLE = `
 .token-IUgz .icon-IS5D { display: none !important; }
 `;
 
+// 侧栏收藏夹排序/嵌套走 react-beautiful-dnd 的触摸传感器：长按 120ms 后进入
+// DRAGGING，但等待期间只要收到一次 touchmove 就当作「用户想滚动」取消拖拽。
+// 手机上手指几乎不可能 120ms 一动不动，于是长按总被这一下抖动取消。
+// 做法：在长按窗口内、位移还很小的时候只在捕获阶段截住 touchmove，rbd 收不到
+// 取消信号；不 preventDefault，原生滚动的判断和滚动本身完全不受影响。
+// 位移超过阈值（确实想滚动）或 rbd 已经抬起（出现 fixed 克隆）就立刻放行。
+const JITTER_PX = 8;
+const PENDING_SAFETY_MS = 250;
+
 let cleanup = null;
+
+function isDragLifted() {
+    return Boolean(document.querySelector(RBD_LIFTED));
+}
 
 function enable() {
     const style = document.createElement('style');
     style.dataset.nsfwRd = '1';
     // 整个规则包在媒体查询里，样式只在该环境生效，注入本身不改变桌面布局
-    style.textContent = `@media ${MOBILE_QUERY} {${STYLE}}`;
+    style.textContent = `@media ${MOBILE_QUERY} {${STYLE}
+/* 长按时不要弹出文字选择/系统菜单（iOS 的 callout），拖拽由 rbd 接管 */
+${RBD_HANDLE} {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}}`;
     document.head.appendChild(style);
-    return () => style.remove();
+
+    let pending = null;
+
+    const onTouchStart = (event) => {
+        pending = null;
+        if (event.touches.length !== 1) return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const handle = target.closest(RBD_HANDLE);
+        if (!handle) return;
+        // 行内的展开箭头、⋯ 菜单、链接仍是普通触摸，不参与拖拽等待
+        const interactive = target.closest('a, button, input, textarea, select, [contenteditable], [role="button"]');
+        if (interactive && interactive !== handle) return;
+        const touch = event.touches[0];
+        pending = { x: touch.clientX, y: touch.clientY, at: performance.now() };
+    };
+
+    const onTouchMove = (event) => {
+        if (!pending) return;
+        if (event.touches.length !== 1) {
+            pending = null;
+            return;
+        }
+        const touch = event.touches[0];
+        // 滚动意图：放行，让 rbd 照常取消 pending，原生滚动接管
+        if (Math.hypot(touch.clientX - pending.x, touch.clientY - pending.y) > JITTER_PX) {
+            pending = null;
+            return;
+        }
+        // 已经抬起（或等待超时）：后续移动必须交给 rbd
+        if (isDragLifted() || performance.now() - pending.at > PENDING_SAFETY_MS) {
+            pending = null;
+            return;
+        }
+        // 只截断 rbd 的取消信号；不 preventDefault，浏览器滚动判断不受影响
+        event.stopPropagation();
+    };
+
+    const onTouchEnd = () => {
+        pending = null;
+    };
+
+    const options = { capture: true, passive: true };
+    document.addEventListener('touchstart', onTouchStart, options);
+    document.addEventListener('touchmove', onTouchMove, options);
+    document.addEventListener('touchend', onTouchEnd, options);
+    document.addEventListener('touchcancel', onTouchEnd, options);
+
+    return () => {
+        style.remove();
+        document.removeEventListener('touchstart', onTouchStart, options);
+        document.removeEventListener('touchmove', onTouchMove, options);
+        document.removeEventListener('touchend', onTouchEnd, options);
+        document.removeEventListener('touchcancel', onTouchEnd, options);
+        pending = null;
+    };
 }
 
 export default function initRaindropHandler() {

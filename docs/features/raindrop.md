@@ -66,12 +66,31 @@ audience: [developer, agent]
 | `.about-X3Q4` | 文字块，操作栏在流里排在它之后 |
 | `.selectModeEnabled-RiCw` | 选择模式标记 |
 | `.token-IUgz` / `.close-kBsL` / `.icon-IS5D` | 标签块及其删除叉 |
+| `[data-rbd-drag-handle-draggable-id]` | 侧栏收藏夹行（rbd 拖拽把手），长按拖拽只认它 |
+| `[data-rbd-draggable-id][style*="position: fixed"]` | rbd 抬起后的拖拽克隆，用来判断已进入 `DRAGGING` |
+
+## 侧栏收藏夹长按拖拽的抖动容错
+
+收藏夹的排序/嵌套由站点自带的 react-beautiful-dnd（rbd）触摸传感器驱动：`touchstart` 后等 120ms 进入 `DRAGGING`，但**等待期间收到任意一次 `touchmove` 就按「用户想滚动」取消**。手机上手指几乎不可能 120ms 一动不动，实测 60ms 时抖 3px 就再也拖不起来。
+
+脚本不改 rbd，也不接管拖拽，只补这一段等待窗口：
+
+- 触摸起点在收藏夹行上、且不在行内的 `⋯` 菜单/链接/按钮/可编辑元素里时，记下起点。
+- 等待窗口内累计位移 ≤ 8px：在 `document` 捕获阶段 `stopPropagation()` 掉 `touchmove`，rbd 收不到取消信号，它自己的 120ms 定时器照常把行抬起来。
+- **不调用 `preventDefault`**：是否开始原生滚动仍由浏览器判断，侧栏的正常滚动不受影响。
+- 位移 > 8px：视为确实要滚动，立即放行，rbd 照常取消。
+- 已经抬起（出现 `position: fixed` 的拖拽克隆）或等待超过 250ms：放行，后续移动交给 rbd 跟手；250ms 是克隆判断失效时的兜底。
+- 多指触摸、`touchend`、`touchcancel` 都会清空等待状态。
+- 触屏下给行加 `-webkit-touch-callout: none; user-select: none`，避免 iOS 长按弹出文字选择/系统菜单。
+
+监听与样式都只在 `(hover: none), (pointer: coarse), (max-width: 767px)` 命中时挂上，桌面宽屏不安装。
 
 ## 已知取舍
 
 - `grid-column: 2` 依赖列表视图是两列（`auto 1fr`）。站点若改成单列网格，会多出一个隐式列，需要换定位方式。
 - 按钮左对齐文字列但带 `calc(padding-medium - padding-mini)` 的缩进，列表视图下比正文右移约 8px。
 - 站点自己的悬停态在触屏上仍可能「粘住」一次，脚本不干预。
+- 抖动容错依赖 rbd 抬起后克隆带 `position: fixed` 这一实现；rbd 若改成纯 `transform` 克隆，会退回到 250ms 超时放行，拖拽仍能开始，只是等待窗口内的容错变短。
 
 ## 侧栏曾经「两列只剩数字」
 
@@ -86,3 +105,6 @@ audience: [developer, agent]
 3. 进入选择模式，三个按钮消失。
 4. 标签编辑页的标签块带 ✕。
 5. 窗口拉宽到 768px 以上：`style[data-nsfw-rd]` 为 0，操作栏恢复绝对定位与悬停显示。
+6. 安卓 UA / 真机：侧栏收藏夹长按约 0.2s 后出现拖拽克隆，按住时手指抖动 3–5px 不会取消；拖到另一行可排序或嵌套。
+7. 快速上下滑动侧栏仍正常滚动，不会误触拖拽。
+8. 点行尾 `⋯` 仍打开菜单，不进入拖拽。

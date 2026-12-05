@@ -40,8 +40,9 @@ audience: [developer, agent]
     position: relative;
     inset: auto;
     z-index: 1;
-    display: grid;
-    justify-content: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
     grid-column: 2;
     margin: 2px 0 6px;
     padding-inline-start: calc(var(--padding-medium) - var(--padding-mini));
@@ -50,6 +51,7 @@ audience: [developer, agent]
 
 - 显示哪几个按钮由账号设置决定：站点用 `.button-<name> [data-button="<name>"] { display: grid }` 控制，未启用的仍是 `display: none`。脚本不写死清单（当前账号是 新标签页 / 编辑 / 删除）。
 - 按钮是站点原生节点，跳转、确认弹窗、拖拽都走站点自己的逻辑。
+- 极窄屏（卡片只有 ~120px，如 293 CSS 宽的 Pixel）三个按钮一行放不下：操作栏用 `flex-wrap` 换到第二行，而不是被卡片的 `overflow: clip` 裁掉。
 - `z-index: 1` 保证按钮压在铺满卡片的 `.permalink-Wc76` 之上；站点选择模式的 `.selectModeEnabled-RiCw .actions-iba3 { display: none !important }` 优先级更高，选择模式自动让位。
 - 编辑页把 `.close-kBsL` 常显、`.icon-IS5D` 隐藏，触屏才能删标签。
 
@@ -70,6 +72,10 @@ audience: [developer, agent]
 - `grid-column: 2` 依赖列表视图是两列（`auto 1fr`）。站点若改成单列网格，会多出一个隐式列，需要换定位方式。
 - 按钮左对齐文字列但带 `calc(padding-medium - padding-mini)` 的缩进，列表视图下比正文右移约 8px。
 - 站点自己的悬停态在触屏上仍可能「粘住」一次，脚本不干预。
+
+## 侧栏曾经「两列只剩数字」
+
+手机（约 293 CSS 宽）打开抽屉时收藏夹树被挤成两列、只剩数量，**不是本 handler 造成的**：`photoGrid.js` 把它当图库接管了（每行都有图标 `<img>`，行又都是内联绝对定位）。`hasThumbnail()` 加上 48px 缩略图下限后不再误判，细节见 `docs/known-issues.md`。排查这类「某块布局突然被排成两列」时，先看元素有没有 `data-photo-grid` 和 `--pg-*` 内联变量。
 
 ## 验证
 

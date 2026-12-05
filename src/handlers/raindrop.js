@@ -13,12 +13,16 @@ const STYLE = `
     position: relative;
     inset: auto;
     z-index: 1;
-    display: grid;
-    justify-content: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
     grid-column: 2;
     margin: 2px 0 6px;
     padding-inline-start: calc(var(--padding-medium) - var(--padding-mini));
 }
+/* 极窄屏（卡片只有 120px 宽）放不下三个按钮，换行而不是被裁掉 */
+.element-DxJD .actions-iba3 > * { flex: 0 0 auto; }
 
 /* 标签编辑页：删除叉同样只在 :hover 下出现，触屏上换成常显 */
 .token-IUgz .close-kBsL { display: block !important; }

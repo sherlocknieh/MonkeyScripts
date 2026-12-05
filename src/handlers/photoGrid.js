@@ -4,6 +4,8 @@ import ElementTracker from '../core/ElementTracker.js';
 const GRID_ATTR = 'data-photo-grid';
 // 格子太少的容器更可能是推荐位、广告位，不当图库处理
 const MIN_ITEMS = 6;
+// 缩略图尺寸下限（CSS px）：收藏夹树、目录列表这类行里也有图标 <img>，按尺寸把它们排除掉
+const MIN_THUMB = 48;
 
 // 只在窄屏接管布局；桌面让站点自己的砌砖脚本继续工作
 const NARROW_QUERY = '(max-width: 767px)';
@@ -97,10 +99,21 @@ function isMasonryItem(el) {
         || /--(?:w|h)\s*:/.test(style);
 }
 
+// 图库格子里的缩略图会铺满格子；图标（100% 高度的侧栏收藏夹树、目录列表）只有十几像素，
+// 光看「格子里有没有 img」会把它们误判成图库，所以按尺寸筛一遍。
+function hasThumbnail(item) {
+    const image = item.querySelector('img');
+    if (!image) return false;
+    // 刚插入还没排版的图库量不出宽度，退到图片自身信息
+    if (image.getBoundingClientRect().width >= MIN_THUMB) return true;
+    if (image.naturalWidth >= MIN_THUMB) return true;
+    return parseFloat(image.getAttribute('width')) >= MIN_THUMB;
+}
+
 function hasImageLinks(container) {
     const items = [...container.children];
     if (items.length < MIN_ITEMS) return false;
-    const linked = items.filter(item => item.querySelector('a img, a picture img, img'));
+    const linked = items.filter(hasThumbnail);
     return linked.length >= MIN_ITEMS && linked.length / items.length >= 0.6;
 }
 

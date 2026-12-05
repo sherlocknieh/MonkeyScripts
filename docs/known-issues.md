@@ -50,6 +50,14 @@
 
 **规避**：`photoGrid.js` 的 `siteOwnsLayout()` 在接管前检查：子项全部是绝对定位且只有 2 个不同的左偏移时，视为站点已经排好目标列数，直接交还布局，不写 `data-photo-grid`。只有单列或多列（列数不是 2）才接管。遇到其它站点的同类跳动，先确认是不是虚拟列表在移动 DOM，不要简单把 `needsRepack` 改成忽略顺序变化，否则会留下空洞或错位。
 
+## Raindrop 侧栏收藏夹在手机上是两列、只剩数字
+
+**现象**：手机上（视口约 293×651 CSS，dpr 2.625）打开 raindrop.io 的侧栏抽屉，收藏夹行挤成两列，图标缩成小点、名称消失，只剩数量和一排「⋯」。
+
+**原因**：不是 raindrop handler，是 `photoGrid.js` 误判。站点的收藏夹树是虚拟列表：每个行容器都带内联 `position: absolute`，行里又都有 20px 的图标 `<img>`，同时满足「子项被脚本定位」和「子项成片有 img」，于是被当成图库接管，写成 2 列（`--pg-w: 99.5px`）。只有在抽屉窄到触发虚拟化时才出现，宽一点（如 390 CSS）站点不虚拟化，所以看不到。
+
+**规避**：`photoGrid.js` 的 `hasThumbnail()` 要求格子里的图片达到 `MIN_THUMB`（48 CSS px，量渲染宽度、`naturalWidth` 或 `width` 属性），图标这类小 `<img>` 不再算缩略图。诊断时看元素上的 `data-photo-grid` 和子项的 `--pg-*` 内联变量，就能判断是不是它接管了；这类「行内带小图标」的列表（收藏夹树、目录、菜单）都优先怀疑这一点。
+
 ## 算法深色化（force dark）下脚本图标被刷白
 
 **触发条件**：只在浏览器/WebView 开启**算法深色化**（force dark / auto dark）时发生，例如桌面 Chrome 手动开 `chrome://flags/#enable-force-dark`、部分第三方浏览器或国产 ROM 的「夜间模式 / 强制反色」、以及应用显式 opt-in force dark 的 WebView 壳。**普通深色主题不会触发**：深色模式只改 UI 配色，不重映射页面图片。

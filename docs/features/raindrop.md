@@ -85,6 +85,16 @@ audience: [developer, agent]
 
 监听与样式都只在 `(hover: none), (pointer: coarse), (max-width: 767px)` 命中时挂上，桌面宽屏不安装。
 
+### 虚拟列表抬起后事件目标被移除
+
+收藏夹树是 rbd 的虚拟列表：长按抬起时它会把原行节点替换成拖拽克隆，原节点脱离文档。浏览器后续的 `touchmove` / `touchend` 仍以原节点为目标，事件不再冒泡到 `window`，rbd 挂在 `window` 上的监听收不到，表现为「第一次长按抬不起来」。
+
+脚本在 `touchstart` 时给实际触摸目标挂 `touchmove` / `touchend` / `touchcancel`（`passive: false`）：
+
+- 事件触发时目标还在文档里：正常冒泡，rbd 自己收得到，脚本不重复转发。
+- 目标已被移除：`preventDefault()` 后把事件转发到 `pageWindow`（`src/core/pageWindow.js`，沙箱里取页面自己的 `window`），rbd 的 `window` 监听继续收到移动/结束信号；转发时阻止原生滚动和拖拽后的 click。
+- `touchend` / `touchcancel` 或下一次 `touchstart` 时清掉桥接，避免残留监听。
+
 ## 已知取舍
 
 - `grid-column: 2` 依赖列表视图是两列（`auto 1fr`）。站点若改成单列网格，会多出一个隐式列，需要换定位方式。

@@ -7,8 +7,6 @@
 // 长按窗口内的手指抖动容错（见下方），不改拖拽本身。
 // 只对触屏或窄屏生效，其余环境不注入样式。
 
-import { pageWindow } from '../core/pageWindow.js';
-
 const MOBILE_QUERY = '(hover: none), (pointer: coarse), (max-width: 767px)';
 
 // 收藏夹树的拖拽由 react-beautiful-dnd 提供；这两个属性是库契约，不是站点 hash class
@@ -68,6 +66,53 @@ ${RBD_HANDLE} {
     document.head.appendChild(style);
 
     let pending = null;
+    let bridge = null;
+
+    const clearBridge = () => {
+        if (!bridge) return;
+        for (const type of BRIDGE_EVENTS) bridge.target.removeEventListener(type, onBridgedEvent);
+        bridge = null;
+    };
+
+    const onBridgedEvent = (event) => {
+        if (!bridge) return;
+        const target = bridge.target;
+        const ended = event.type !== 'touchmove';
+        // 节点还在文档里：事件会正常冒泡到 window，rbd 已经能收到，不重复转发
+        if (target.isConnected) {
+            if (ended) clearBridge();
+            return;
+        }
+        // 节点被移除但不是拖拽抬起（例如列表重渲染）：不要吞掉点击，直接放弃转发
+        if (!isDragLifted()) {
+            if (ended) clearBridge();
+            return;
+        }
+        // rbd 虚拟列表抬起时会把原节点克隆替换掉，真实 touchmove/touchend 仍以被移除的
+        // 节点为目标，不再冒泡到 window，rbd 的 window 监听收不到，第一次长按就拖不动。
+        // 这里手动把事件转发到 document（会继续冒泡到 window），并阻止原生滚动和拖拽后的 click。
+        event.preventDefault();
+        const forwarded = new TouchEvent(event.type, {
+            touches: Array.from(event.touches),
+            targetTouches: Array.from(event.targetTouches),
+            changedTouches: Array.from(event.changedTouches),
+            bubbles: true,
+            cancelable: true,
+            composed: true,
+        });
+        // 标记一下，避免下面自己的捕获监听再把它当成新的触摸处理
+        forwarded.nsfwRdForwarded = true;
+        document.dispatchEvent(forwarded);
+        if (ended) clearBridge();
+    };
+
+    const watchTarget = (target) => {
+        clearBridge();
+        bridge = { target };
+        for (const type of BRIDGE_EVENTS) {
+            target.addEventListener(type, onBridgedEvent, { passive: false });
+        }
+    };
 
     const onTouchStart = (event) => {
         pending = null;
@@ -81,9 +126,11 @@ ${RBD_HANDLE} {
         if (interactive && interactive !== handle) return;
         const touch = event.touches[0];
         pending = { x: touch.clientX, y: touch.clientY, at: performance.now() };
+        watchTarget(target);
     };
 
     const onTouchMove = (event) => {
+        if (event.nsfwRdForwarded) return;
         if (!pending) return;
         if (event.touches.length !== 1) {
             pending = null;
@@ -104,7 +151,8 @@ ${RBD_HANDLE} {
         event.stopPropagation();
     };
 
-    const onTouchEnd = () => {
+    const onTouchEnd = (event) => {
+        if (event.nsfwRdForwarded) return;
         pending = null;
     };
 
@@ -120,6 +168,7 @@ ${RBD_HANDLE} {
         document.removeEventListener('touchmove', onTouchMove, options);
         document.removeEventListener('touchend', onTouchEnd, options);
         document.removeEventListener('touchcancel', onTouchEnd, options);
+        clearBridge();
         pending = null;
     };
 }

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.06.0005
+// @version      2026.12.06.0035
 // @description  增强一些XX网站的浏览体验；接管思畅 AI 朗读与聊天增强
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0D%0A%20%20%20%20%3Cdefs%3E%0D%0A%20%20%20%20%20%20%20%20%3CradialGradient%20id%3D%22bg%22%20cx%3D%2235%25%22%20cy%3D%2228%25%22%20r%3D%2285%25%22%3E%0D%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23333333%22%2F%3E%0D%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000000%22%2F%3E%0D%0A%20%20%20%20%20%20%20%20%3C%2FradialGradient%3E%0D%0A%20%20%20%20%3C%2Fdefs%3E%0D%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%2F%3E%0D%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2226.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff9000%22%20stroke-width%3D%222.5%22%2F%3E%0D%0A%20%20%20%20%3C!--%2018%2B%20%E5%B7%B2%E8%BD%AC%E8%BD%AE%E5%BB%93%EF%BC%88Liberation%20Sans%20Bold%2022px%EF%BC%89%EF%BC%8Cbbox%20%E4%B8%AD%E5%BF%83%E5%AF%B9%E9%BD%90%20(32%2C32)%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E5%AD%97%E4%BD%93%E5%92%8C%20dominant-baseline%20--%3E%0D%0A%20%20%20%20%3Cpath%20fill%3D%22%23ff9000%22%20d%3D%22M24.72%2039.57L14.48%2039.57L14.48%2037.33L18.23%2037.33L18.23%2027L14.60%2029.27L14.60%2026.90L18.39%2024.44L21.25%2024.44L21.25%2037.33L24.72%2037.33L24.72%2039.57M36.89%2035.31Q36.89%2037.44%2035.48%2038.61Q34.07%2039.79%2031.46%2039.79Q28.87%2039.79%2027.45%2038.62Q26.03%2037.45%2026.03%2035.33Q26.03%2033.88%2026.87%2032.89Q27.70%2031.89%2029.11%2031.66L29.11%2031.61Q27.89%2031.34%2027.13%2030.40Q26.38%2029.45%2026.38%2028.22Q26.38%2026.36%2027.70%2025.29Q29.01%2024.21%2031.42%2024.21Q33.88%2024.21%2035.20%2025.26Q36.51%2026.31%2036.51%2028.24Q36.51%2029.48%2035.77%2030.41Q35.02%2031.34%2033.76%2031.59L33.76%2031.63Q35.22%2031.87%2036.06%2032.83Q36.89%2033.79%2036.89%2035.31M33.41%2028.40Q33.41%2027.33%2032.91%2026.83Q32.42%2026.33%2031.42%2026.33Q29.46%2026.33%2029.46%2028.40Q29.46%2030.57%2031.44%2030.57Q32.43%2030.57%2032.92%2030.07Q33.41%2029.56%2033.41%2028.40M33.76%2035.06Q33.76%2032.69%2031.40%2032.69Q30.30%2032.69%2029.72%2033.31Q29.13%2033.93%2029.13%2035.10Q29.13%2036.44%2029.71%2037.05Q30.29%2037.66%2031.48%2037.66Q32.66%2037.66%2033.21%2037.05Q33.76%2036.44%2033.76%2035.06M49.52%2033.46L45.20%2033.46L45.20%2037.84L42.77%2037.84L42.77%2033.46L38.49%2033.46L38.49%2031.05L42.77%2031.05L42.77%2026.67L45.20%2026.67L45.20%2031.05L49.52%2031.05%22%2F%3E%0D%0A%3C%2Fsvg%3E%0D%0A
 // @match        https://greasyfork.org/*
@@ -850,22 +850,32 @@
 		return parseFloat(image.getAttribute("width")) >= MIN_THUMB;
 	}
 	function hasImageLinks(container) {
-		const items = [...container.children];
+		const items = container.children;
 		if (items.length < MIN_ITEMS) return false;
-		const linked = items.filter(hasThumbnail);
-		return linked.length >= MIN_ITEMS && linked.length / items.length >= .6;
+		let linked = 0;
+		for (const item of items) if (hasThumbnail(item)) linked++;
+		return linked >= MIN_ITEMS && linked / items.length >= .6;
 	}
 	function isGalleryContainer(el) {
 		if (!el.matches("div, ul, section, main")) return false;
+		if (el.children.length < MIN_ITEMS) return false;
 		if (el.hasAttribute(GRID_ATTR)) return false;
-		if (el.querySelector(`[${GRID_ATTR}]`)) return false;
 		const style = el.getAttribute("style") || "";
-		if (!(/position\s*:\s*(absolute|fixed)/.test(style) || /translate/.test(style)) && ![...el.children].some(isMasonryItem)) return false;
+		if (!(/position\s*:\s*(absolute|fixed)/.test(style) || /translate/.test(style))) {
+			let masonry = false;
+			for (const child of el.children) if (isMasonryItem(child)) {
+				masonry = true;
+				break;
+			}
+			if (!masonry) return false;
+		}
+		if (el.querySelector(`[${GRID_ATTR}]`)) return false;
 		return hasImageLinks(el);
 	}
 	var GALLERY_SELECTOR = "div, ul, section, main";
 	var states = new WeakMap();
 	var containerCleanups = new WeakMap();
+	var activeContainers = new Set();
 	function isNarrow() {
 		return window.matchMedia(NARROW_QUERY).matches;
 	}
@@ -899,9 +909,13 @@
 		return total > 0 ? total - GAP : 0;
 	}
 	function syncHeight(el, state) {
-		el.style.setProperty("--pg-height", `${containerHeight(state)}px`);
+		const height = containerHeight(state);
+		if (height === state.height) return;
+		state.height = height;
+		el.style.setProperty("--pg-height", `${height}px`);
 	}
 	function place(el, state, item) {
+		item.style.setProperty("--pg-w", `${state.colWidth}px`);
 		const ratio = ratioOf(item);
 		item.style.setProperty("--pg-ratio", String(ratio || FALLBACK_RATIO));
 		if (ratio) item.removeAttribute(GUESS_ATTR);
@@ -920,11 +934,17 @@
 		resizeObserver.observe(item);
 	}
 	function needsRepack(state, items) {
-		const known = [...state.placed.keys()];
-		const kept = items.filter((item) => state.placed.has(item));
-		return kept.length !== known.length || kept.some((item, i) => item !== known[i]);
+		const known = state.placed.keys();
+		let remaining = state.placed.size;
+		for (const item of items) {
+			if (!state.placed.has(item)) continue;
+			if (item !== known.next().value) return true;
+			remaining--;
+		}
+		return remaining !== 0;
 	}
 	function layout(el) {
+		if (!activeContainers.has(el)) return;
 		if (!isNarrow()) return;
 		const width = el.clientWidth;
 		if (width <= 0) return;
@@ -939,7 +959,8 @@
 			state = {
 				colWidth: 0,
 				heights: new Array(COLUMNS).fill(0),
-				placed: new Map()
+				placed: new Map(),
+				height: -1
 			};
 			states.set(el, state);
 		}
@@ -950,14 +971,44 @@
 			state.heights.fill(0);
 			state.colWidth = colWidth;
 		}
-		for (const item of items) item.style.setProperty("--pg-w", `${colWidth}px`);
 		for (const item of items) if (!state.placed.has(item)) place(el, state, item);
 		syncHeight(el, state);
 	}
-	function applyMeasuredHeight(el, state, item) {
+	var pendingHeights = new Map();
+	var heightFrame = null;
+	function queueMeasuredHeight(el, item) {
+		let items = pendingHeights.get(el);
+		if (!items) {
+			items = new Set();
+			pendingHeights.set(el, items);
+		}
+		items.add(item);
+		if (heightFrame !== null) return;
+		heightFrame = requestAnimationFrame(flushMeasuredHeights);
+	}
+	function flushMeasuredHeights() {
+		heightFrame = null;
+		const batches = [...pendingHeights];
+		pendingHeights.clear();
+		const measured = [];
+		for (const [el, items] of batches) {
+			const state = states.get(el);
+			if (!state) continue;
+			for (const item of items) {
+				if (!state.placed.has(item)) continue;
+				measured.push({
+					el,
+					state,
+					item,
+					height: item.offsetHeight
+				});
+			}
+		}
+		for (const { el, state, item, height } of measured) applyMeasuredHeight(el, state, item, height);
+	}
+	function applyMeasuredHeight(el, state, item, height = item.offsetHeight) {
 		const placed = state.placed.get(item);
 		if (!placed) return;
-		const height = item.offsetHeight;
 		const delta = height - placed.height;
 		if (Math.abs(delta) < 1) return;
 		placed.height = height;
@@ -972,8 +1023,7 @@
 	var resizeObserver = new ResizeObserver((entries) => {
 		for (const { target } of entries) {
 			const container = target.closest(`[${GRID_ATTR}]`);
-			const state = container && states.get(container);
-			if (state) applyMeasuredHeight(container, state, target);
+			if (container && states.get(container)) queueMeasuredHeight(container, target);
 		}
 	});
 	function refineRatio(el, item) {
@@ -982,8 +1032,7 @@
 		if (!image || !image.naturalWidth || !image.naturalHeight) return;
 		item.removeAttribute(GUESS_ATTR);
 		item.style.setProperty("--pg-ratio", String(image.naturalWidth / image.naturalHeight));
-		const state = states.get(el);
-		if (state) applyMeasuredHeight(el, state, item);
+		if (states.get(el)) queueMeasuredHeight(el, item);
 	}
 	var containerObserver = new ResizeObserver((entries) => {
 		for (const { target } of entries) layout(target);
@@ -993,6 +1042,7 @@
 			layout(el);
 			return;
 		}
+		activeContainers.add(el);
 		const childObserver = new MutationObserver(() => layout(el));
 		childObserver.observe(el, { childList: true });
 		containerObserver.observe(el);
@@ -1012,10 +1062,13 @@
 	var resizeTimer = null;
 	var resizeHandler = null;
 	var styleElement = null;
+	var removalObserver = null;
 	function relayoutAll() {
 		document.querySelectorAll(`[${GRID_ATTR}]`).forEach((el) => layout(el));
 	}
 	function release(el) {
+		activeContainers.delete(el);
+		pendingHeights.delete(el);
 		const tracked = containerCleanups.get(el);
 		if (tracked) {
 			tracked.childObserver.disconnect();
@@ -1045,7 +1098,15 @@
 		resizeHandler = null;
 		clearTimeout(resizeTimer);
 		resizeTimer = null;
-		document.querySelectorAll(`[${GRID_ATTR}]`).forEach((el) => release(el));
+		if (heightFrame !== null) {
+			cancelAnimationFrame(heightFrame);
+			heightFrame = null;
+		}
+		pendingHeights.clear();
+		for (const el of [...activeContainers]) release(el);
+		activeContainers.clear();
+		removalObserver?.disconnect();
+		removalObserver = null;
 		containerObserver.disconnect();
 		resizeObserver.disconnect();
 		styleElement?.remove();
@@ -1058,6 +1119,18 @@
 		style.textContent = STYLE_TEXT;
 		(document.head || document.documentElement).appendChild(style);
 		styleElement = style;
+		removalObserver = new MutationObserver((records) => {
+			const removed = new Set();
+			for (const record of records) for (const node of record.removedNodes) {
+				if (node.nodeType !== 1) continue;
+				for (const el of activeContainers) if (!el.isConnected && (node === el || node.contains(el))) removed.add(el);
+			}
+			for (const el of removed) release(el);
+		});
+		removalObserver.observe(document.documentElement, {
+			childList: true,
+			subtree: true
+		});
 		new ElementTracker().trackStructure(isGalleryContainer, observeContainer, GALLERY_SELECTOR);
 		resizeHandler = () => {
 			clearTimeout(resizeTimer);

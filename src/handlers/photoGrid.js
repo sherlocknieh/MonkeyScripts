@@ -120,21 +120,36 @@ function hasThumbnail(item) {
 }
 
 function hasImageLinks(container) {
-    const items = [...container.children];
+    const items = container.children;
     if (items.length < MIN_ITEMS) return false;
-    const linked = items.filter(hasThumbnail);
-    return linked.length >= MIN_ITEMS && linked.length / items.length >= 0.6;
+    let linked = 0;
+    for (const item of items) if (hasThumbnail(item)) linked++;
+    return linked >= MIN_ITEMS && linked / items.length >= 0.6;
 }
 
 function isGalleryContainer(el) {
     if (!el.matches('div, ul, section, main')) return false;
+    // 格子太少直接排除。先数子项再查子树，避免首次全量扫描时每个 div 都做一次后代查询
+    if (el.children.length < MIN_ITEMS) return false;
     if (el.hasAttribute(GRID_ATTR)) return false;
-    // 已接管图库的祖先不再当成另一个图库，避免嵌套布局
-    if (el.querySelector(`[${GRID_ATTR}]`)) return false;
+
     // 容器自己就被脚本内联定位（含 translate 到屏幕外的隐藏手法）
     const style = el.getAttribute('style') || '';
     const takenOver = /position\s*:\s*(absolute|fixed)/.test(style) || /translate/.test(style);
-    if (!takenOver && ![...el.children].some(isMasonryItem)) return false;
+    if (!takenOver) {
+        let masonry = false;
+        for (const child of el.children) {
+            if (isMasonryItem(child)) {
+                masonry = true;
+                break;
+            }
+        }
+        if (!masonry) return false;
+    }
+
+    // 已接管图库的祖先不再当成另一个图库，避免嵌套布局。
+    // 只在便宜的结构判断通过后才扫后代，普通容器不付这个代价。
+    if (el.querySelector(`[${GRID_ATTR}]`)) return false;
     return hasImageLinks(el);
 }
 
@@ -144,6 +159,9 @@ const GALLERY_SELECTOR = 'div, ul, section, main';
 let states = new WeakMap();
 // 容器 -> 自己那份子项观察器与 load 监听，清理时逐个断开
 const containerCleanups = new WeakMap();
+// 已接管容器。ResizeObserver / MutationObserver 都会强引用目标，路由切换后
+// 光靠 WeakMap 释放不掉，必须维护一份可遍历的集合主动 release
+const activeContainers = new Set();
 
 function isNarrow() {
     return window.matchMedia(NARROW_QUERY).matches;
@@ -196,11 +214,17 @@ function containerHeight(state) {
 }
 
 function syncHeight(el, state) {
-    el.style.setProperty('--pg-height', `${containerHeight(state)}px`);
+    const height = containerHeight(state);
+    // 同类追加/图片加载常连续触发 layout，高度没变就不要再写一次自定义属性
+    if (height === state.height) return;
+    state.height = height;
+    el.style.setProperty('--pg-height', `${height}px`);
 }
 
 // 单张格子：优先用比例算高度；比例未知时先按兜底比例占位，避免图片加载前整页塌成一条
 function place(el, state, item) {
+    // 只有新格子需要写列宽；列宽变化会走 repack，所有格子都会重新 place
+    item.style.setProperty('--pg-w', `${state.colWidth}px`);
     const ratio = ratioOf(item);
     // 比例写在格子上（img 继承），图片按此提前占位，下载完成也不会撑动布局
     item.style.setProperty('--pg-ratio', String(ratio || FALLBACK_RATIO));
@@ -219,14 +243,22 @@ function place(el, state, item) {
     resizeObserver.observe(item);
 }
 
-// 格子被移除或被重新排序时，保留的旧位置全部失效，只能整体重排
+// 格子被移除或被重新排序时，保留的旧位置全部失效，只能整体重排；
+// 只是追加新格子时不要重排，已有格子保持不动
 function needsRepack(state, items) {
-    const known = [...state.placed.keys()];
-    const kept = items.filter(item => state.placed.has(item));
-    return kept.length !== known.length || kept.some((item, i) => item !== known[i]);
+    const known = state.placed.keys();
+    let remaining = state.placed.size;
+    for (const item of items) {
+        if (!state.placed.has(item)) continue;
+        if (item !== known.next().value) return true;
+        remaining--;
+    }
+    return remaining !== 0;
 }
 
 function layout(el) {
+    // 已释放的容器不再 layout；也要挡掉 ResizeObserver 在 release 前已排队的旧条目
+    if (!activeContainers.has(el)) return;
     // 宽屏交回站点自己的砌砖脚本，这里只负责窄屏
     if (!isNarrow()) return;
     const width = el.clientWidth;
@@ -241,7 +273,13 @@ function layout(el) {
             return;
         }
         el.setAttribute(GRID_ATTR, '');
-        state = { colWidth: 0, heights: new Array(COLUMNS).fill(0), placed: new Map() };
+        state = {
+            colWidth: 0,
+            heights: new Array(COLUMNS).fill(0),
+            placed: new Map(),
+            // 上一次写进 --pg-height 的值，避免重复写同一个高度
+            height: -1,
+        };
         states.set(el, state);
     }
 
@@ -255,19 +293,52 @@ function layout(el) {
         state.colWidth = colWidth;
     }
 
-    // 先统一列宽，量高度时才是最终尺寸
-    for (const item of items) item.style.setProperty('--pg-w', `${colWidth}px`);
+    // 新格子由 place() 自己写列宽；已排好的格子不重复写
     for (const item of items) {
         if (!state.placed.has(item)) place(el, state, item);
     }
     syncHeight(el, state);
 }
 
+// 图片陆续解码时，load 与 ResizeObserver 可能在同一帧触发多次。
+// 合并到 rAF 后先统一量高度、再统一写位置，避免每张图都同步回流一次
+const pendingHeights = new Map();
+let heightFrame = null;
+
+function queueMeasuredHeight(el, item) {
+    let items = pendingHeights.get(el);
+    if (!items) {
+        items = new Set();
+        pendingHeights.set(el, items);
+    }
+    items.add(item);
+    if (heightFrame !== null) return;
+    heightFrame = requestAnimationFrame(flushMeasuredHeights);
+}
+
+function flushMeasuredHeights() {
+    heightFrame = null;
+    const batches = [...pendingHeights];
+    pendingHeights.clear();
+    const measured = [];
+    for (const [el, items] of batches) {
+        const state = states.get(el);
+        if (!state) continue;
+        for (const item of items) {
+            if (!state.placed.has(item)) continue;
+            measured.push({ el, state, item, height: item.offsetHeight });
+        }
+    }
+    // 先量完再写，避免第一张图的位置修正影响下一张图的高度读取
+    for (const { el, state, item, height } of measured) {
+        applyMeasuredHeight(el, state, item, height);
+    }
+}
+
 // 图片下载完才露出真实高度（站点没给比例的情况）：只把同列后面的格子跟着挪，前面的和另一列都不动
-function applyMeasuredHeight(el, state, item) {
+function applyMeasuredHeight(el, state, item, height = item.offsetHeight) {
     const placed = state.placed.get(item);
     if (!placed) return;
-    const height = item.offsetHeight;
     const delta = height - placed.height;
     if (Math.abs(delta) < 1) return;
 
@@ -285,7 +356,7 @@ const resizeObserver = new ResizeObserver(entries => {
     for (const { target } of entries) {
         const container = target.closest(`[${GRID_ATTR}]`);
         const state = container && states.get(container);
-        if (state) applyMeasuredHeight(container, state, target);
+        if (state) queueMeasuredHeight(container, target);
     }
 });
 
@@ -297,7 +368,7 @@ function refineRatio(el, item) {
     item.removeAttribute(GUESS_ATTR);
     item.style.setProperty('--pg-ratio', String(image.naturalWidth / image.naturalHeight));
     const state = states.get(el);
-    if (state) applyMeasuredHeight(el, state, item);
+    if (state) queueMeasuredHeight(el, item);
 }
 
 // 容器宽度变了（滚动条出现、旋转、窗口缩放）列宽就变了，只能整体重排
@@ -312,6 +383,7 @@ function observeContainer(el) {
         layout(el);
         return;
     }
+    activeContainers.add(el);
     const childObserver = new MutationObserver(() => layout(el));
     childObserver.observe(el, { childList: true });
     containerObserver.observe(el);
@@ -330,6 +402,7 @@ function observeContainer(el) {
 let resizeTimer = null;
 let resizeHandler = null;
 let styleElement = null;
+let removalObserver = null;
 
 function relayoutAll() {
     document.querySelectorAll(`[${GRID_ATTR}]`).forEach(el => layout(el));
@@ -337,6 +410,8 @@ function relayoutAll() {
 
 // 把单个图库的布局交还站点：断开它的观察与监听，清掉接管标记和写进去的定位变量
 function release(el) {
+    activeContainers.delete(el);
+    pendingHeights.delete(el);
     const tracked = containerCleanups.get(el);
     if (tracked) {
         tracked.childObserver.disconnect();
@@ -363,7 +438,16 @@ function teardown() {
     resizeHandler = null;
     clearTimeout(resizeTimer);
     resizeTimer = null;
-    document.querySelectorAll(`[${GRID_ATTR}]`).forEach(el => release(el));
+    if (heightFrame !== null) {
+        cancelAnimationFrame(heightFrame);
+        heightFrame = null;
+    }
+    pendingHeights.clear();
+    // 用 activeContainers 而不是 querySelectorAll：路由切换后已脱离 DOM 的图库也要断开
+    for (const el of [...activeContainers]) release(el);
+    activeContainers.clear();
+    removalObserver?.disconnect();
+    removalObserver = null;
     containerObserver.disconnect();
     resizeObserver.disconnect();
 
@@ -380,6 +464,22 @@ export default function initPhotoGridHandler() {
     style.textContent = STYLE_TEXT;
     (document.head || document.documentElement).appendChild(style);
     styleElement = style;
+
+    // 客户端路由会整块移除图库，但 ResizeObserver / MutationObserver 仍持有它。
+    // 只在移除后仍 isConnected === false 时释放，避免「先移除再插回」的节点被误拆
+    removalObserver = new MutationObserver(records => {
+        const removed = new Set();
+        for (const record of records) {
+            for (const node of record.removedNodes) {
+                if (node.nodeType !== 1) continue;
+                for (const el of activeContainers) {
+                    if (!el.isConnected && (node === el || node.contains(el))) removed.add(el);
+                }
+            }
+        }
+        for (const el of removed) release(el);
+    });
+    removalObserver.observe(document.documentElement, { childList: true, subtree: true });
 
     new ElementTracker().trackStructure(isGalleryContainer, observeContainer, GALLERY_SELECTOR);
 

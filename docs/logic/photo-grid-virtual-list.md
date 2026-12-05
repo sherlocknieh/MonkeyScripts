@@ -132,6 +132,16 @@ max-height: none !important;
 - 创建页分类栏折叠由独立的 `createporn.js` 负责，与图库排版无关，仍然保留。
 - 其它站点的虚拟列表仍由 `siteOwnsLayout()` 兜底，但它只适用于「站点已经排成 2 列」的情况；遇到新的虚拟列表站点，优先考虑加入 `LAYOUT_EXCLUDED_HOSTS`，不要为了强行多列去改装箱算法。
 
+## 性能与清理（2026-12 优化）
+
+下面这些是实现边界，不是可选风格，改动时不要退回去：
+
+- **检测顺序**：`isGalleryContainer()` 先看子项数量和便宜的内联定位，再查后代是否已有 `data-photo-grid`。首次全量扫描时不要对每个 `div` 做子树查询。
+- **列宽只写新格子**：`--pg-w` 在 `place()` 里写；已排好的格子不重复写。只有列宽变化触发 repack 时才全体重写。
+- **高度修正按帧合并**：图片 `load` 和 `ResizeObserver` 都通过 `queueMeasuredHeight()` 进入同一个 `requestAnimationFrame`，先统一量高度再统一写 `--pg-y`，避免每张图同步回流一次。
+- **高度写入去重**：`syncHeight()` 只在 `--pg-height` 实际变化时写。
+- **脱离 DOM 的图库主动释放**：`activeContainers` 配合文档级移除观察，客户端路由换页后断开旧容器的 observer；`teardown()` 也遍历这个集合，而不是只查当前 DOM。
+
 ## 相关文档
 
 - [CreatePorn 标签栏折叠](../features/createporn.md)

@@ -37,11 +37,14 @@ await page.addScriptTag({ path: 'dist/nsfw-tools.user.js' });
 
 ## 版本号与发布
 
-版本号在 `vite.config.js` 的 `userscript.version`，由脚本按本地时间生成 `YYYY.MM.DD.HHmm`，不要手改，也不要手改 `dist`。
+版本号在 `vite.config.js` 的 `userscript.version`，由 `.dev/build.mjs` 在构建时按本地时间生成 `YYYY.MM.DD.HHmm`，不要手改，也不要手改 `dist`。
 
-- 提交前钩子 `.dev/githooks/pre-commit` → `.dev/bump-and-build.mjs`：升版本 → 构建 → 核对产物 `@version`，失败还原配置并中断提交
+- `npm run build`：升版本 → 构建 → 核对产物 `@version`，失败还原配置；日常构建默认就走这条
+- `npm run build -- --no-bump`：不改版本号，按现有版本构建（只验证改动、不想留版本 diff 时用）
+- `npm run build -- --dry-run`：只打印将要使用的版本号
+- 提交前钩子 `.dev/githooks/pre-commit` → `.dev/build.mjs`：升版本 → 构建，失败中断提交
 - `npm run release "feat: …"`：升版本 → 构建 → commit → tag → push；`npm run release "feat: …" -- --no-push` 只做本地提交与标签（`--` 让 npm 把参数透传给脚本），`--dry-run` 只预览版本号
-- `npm run build`：只构建，不改版本号
+- 热更新与调试用的 `vite` / `vite build --watch` 直接调 vite，不经过升版本，避免每次重编译都改版本号
 
 源码、版本号与 `dist/nsfw-tools.user.js` 永远在同一个提交里。
 

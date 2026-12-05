@@ -3,7 +3,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node .dev/build.mjs",
     "preview": "vite preview",
     "release": "node .dev/release.mjs",
     "hooks": "git config core.hooksPath .dev/githooks"

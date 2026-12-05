@@ -39,9 +39,10 @@
 - `vite.config.js`：userscript 元数据、匹配域名与构建产物配置；`match` 引用 `src/core/sites.js`。
 - `dist/nsfw-tools.user.js`：构建产物，由构建脚本生成。
 - `.dev/`：开发构建相关代码。
-  - `bump-and-build.mjs`：升版本 + 构建，提交前钩子调用。
+  - `version.mjs`：版本号生成、比较与读写 `vite.config.js`（`YYYY.MM.DD.HHmm`，始终递增）。
+  - `build.mjs`：构建入口，先升版本再跑 `vite build`，产物版本号不符则还原配置；`npm run build` 指向它。
   - `release.mjs`：发布（升版本 → 构建 → commit → tag → push）。
-  - `githooks/pre-commit`：提交前自动升版本 + 构建并 `git add vite.config.js dist`。
+  - `githooks/pre-commit`：提交前构建（含自动升版本）并 `git add vite.config.js dist`。
   - `build/`：调试构建产物，已在 `.gitignore` 中。
 
 ## 受支持的站点
@@ -70,6 +71,6 @@
 
 机制细节见 `development.md`（开发环境、热更新、CSP 调试、版本号规则），此处只记边界：
 
-- `vite.config.js` 的 `userscript.version` 由 `.dev/bump-and-build.mjs` 按本地时间写入，格式 `YYYY.MM.DD.HHmm`。
-- `npm run build` 只构建；`npm run release "<msg>"` 升版本、构建、commit、tag、push。
+- `vite.config.js` 的 `userscript.version` 由 `.dev/build.mjs` 在每次构建时按本地时间写入，格式 `YYYY.MM.DD.HHmm`。
+- `npm run build` 升版本 + 构建；`npm run build -- --no-bump` 只构建不改版本；`npm run release "<msg>"` 升版本、构建、commit、tag、push。
 - 源码、版本号与 `dist/nsfw-tools.user.js` 始终在同一个提交里。

@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BUMP_SCRIPT = path.join(root, '.dev/bump-and-build.mjs');
+const BUILD_SCRIPT = path.join(root, '.dev/build.mjs');
 const DIST_PATH = path.join(root, 'dist/nsfw-tools.user.js');
 
 const argv = process.argv.slice(2);
@@ -33,7 +33,7 @@ function run(command, args, description) {
 }
 
 const node = process.platform === 'win32' ? 'node.exe' : 'node';
-run(node, [BUMP_SCRIPT, ...(dryRun ? ['--dry-run'] : [])], '生成版本号并构建');
+run(node, [BUILD_SCRIPT, ...(dryRun ? ['--dry-run'] : [])], '生成版本号并构建');
 if (dryRun) {
     console.log('\n(dry-run) 未做任何修改');
     process.exit(0);

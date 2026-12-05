@@ -19,7 +19,7 @@
 - `src/assets/icon.svg`：脚本清单图标，只用于 `@icon`（`vite.config.js` 直接读文件）；炭黑径向渐变圆（`#333333`→`#000000`）配橙环 `#ff9000` 和白字，走 PornHub 黑橙体系，圆底留 15% 透明作兜底。黑底只在开启算法深色化（force dark）时才会被白化，普通深色模式与手机默认环境都不受影响，故**有意接受**该取舍（见 `known-issues.md`）；若被影响，把圆底换回亮橙 `#ff9000` 即可，环与字形路径不用动。`18+` 已转成轮廓路径并按包围盒居中，不受字体回退和 `dominant-baseline` 支持差异影响。
 - `src/assets/pornhub-favicon.svg`：PornHub 标签页图标，只由 `src/handlers/pornhub/favicon.js` 以 `?raw` 导入；黑底白环加白色常规字重 `PH`，与脚本图标的橙底粗体 `18+` 区分，独立维护，改一边不会影响另一边。
 - `src/assets/icons/`：imagefree 标签栏的三个状态图标（`imagefree-generating/success/fail.svg`），由 `src/handlers/imagefree.js` 以 `?raw` 导入并转成 favicon 的 data URI；自带配色、固定 64×64，与按钮图标分开。
-- `src/handlers/video.js`：通用 `<video>` 处理；音量设为 50%、取消静音，并在 Musedam 页面尝试自动播放。
+- `src/handlers/video.js`：通用 `<video>` 处理；音量设为 50%、取消静音，并在 Musedam 页面尝试自动播放。站点在 `loadeddata`/`playing` 里重新静音时（如 CreatePorn）在事件分发后用微任务补解；浏览器拦下有生自动播放时退回静音继续播，首次用户手势再真正取消静音。机制见 `docs/logic/video-autoplay-unmute.md`。
 - `src/handlers/pornhub/index.js`：PornHub handler 聚合入口；判断域名后组合年龄验证、背景播放、favicon、标题、GIF 链接与搜索切换。
 - `src/handlers/pornhub/dom.js`：PornHub 选择器契约；站点 class 名是混淆产物，改版时只改这里。
 - `src/handlers/pornhub/backgroundPlayback.js`：阻止页面因切后台而暂停媒体；改的是页面共享原型，清理时可还原。

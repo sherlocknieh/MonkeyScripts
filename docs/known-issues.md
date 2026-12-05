@@ -82,6 +82,14 @@
 
 **规避**：`tekjam.js` 读取该状态，为 `large` 时恢复单列，其余情况才接管多列。
 
+## CreatePorn GIF 页视频仍然静音
+
+**现象**：打开 `createporn.com/gif/<id>`，视频自动播放但始终静音；脚本已经在视频出现时设过 `muted = false`。
+
+**原因**：站点播放器在 React 挂载和 `onLoadedData` 里各写一次 `video.muted = true`，覆盖了 `ElementTracker` 只回调一次的初次解静音；而浏览器又禁止无用户手势的有声自动播放，不能简单在 `loadeddata` 里再解一次，否则视频会暂停。
+
+**规避**：`video.js` 监听 `loadeddata`/`canplay`/`playing`，在事件分发后用微任务补解静音（每个视频最多两次），浏览器暂停时退回静音继续播；首次可信的 `pointerdown`/`keydown` 再解除静音。完整机制与验证见 [视频自动取消静音](./logic/video-autoplay-unmute.md)。
+
 ## CreatePorn 创建页分类栏不折叠
 
 **现象**：创建页 21 个分类保持展开，控制台无报错，`__USERSCRIPT_TEARDOWN__` 正常。

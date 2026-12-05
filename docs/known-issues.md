@@ -48,7 +48,7 @@
 
 **原因**：图库是虚拟列表，滚动时会把已渲染的节点从列表一头移除、再插到另一头，DOM 顺序不再等于插入顺序。`photoGrid` 的一次性装箱按 DOM 顺序算位置，顺序一变化 `needsRepack` 就清空整块重排，所有图重新落位。站点自己的绝对定位在节点回收后仍然成立，而且窄屏本来就是 2 列。
 
-**规避**：`createporn.com` / `createaiasian.com` 已整体写进 `photoGrid.js` 的 `LAYOUT_EXCLUDED_HOSTS`，在这些域名下 handler 直接不初始化，不注入样式、不写 `data-photo-grid`，排版完全交还站点。其它站点的虚拟列表仍由 `siteOwnsLayout()` 兜底：子项全部绝对定位且只有 2 个不同左偏移时不接管。遇到类似跳动，先确认是不是虚拟列表在移动 DOM，并优先考虑把站点加入排除表；不要简单把 `needsRepack` 改成忽略顺序变化，否则会留下空洞或错位。
+**规避**：`createporn.com` / `createaiasian.com` 已整体写进 `photoGrid.js` 的 `LAYOUT_EXCLUDED_HOSTS`，在这些域名下 handler 直接不初始化，不注入样式、不写 `data-photo-grid`，排版完全交还站点。站点还提供「卡片大小」滑块，单列也是用户主动选择，不能按「列数不是 2」接管。完整机制见 [图库虚拟列表与一次性装箱的冲突](./logic/photo-grid-virtual-list.md)。其它站点的虚拟列表仍由 `siteOwnsLayout()` 兜底：子项全部绝对定位且只有 2 个不同左偏移时不接管。遇到类似跳动，先确认是不是虚拟列表在移动 DOM，并优先考虑把站点加入排除表；不要简单把 `needsRepack` 改成忽略顺序变化，否则会留下空洞或错位。
 
 ## Raindrop 侧栏收藏夹在手机上是两列、只剩数字
 

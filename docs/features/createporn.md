@@ -39,7 +39,7 @@ audience: [developer, agent]
 
 ## 站点自主布局
 
-CreatePorn / CreateAIAsian 的图库排版由站点自己维护，尤其是首页图库为虚拟列表，滚动时会回收并重插节点。脚本的通用图库排版（`photoGrid.js`）把这两个域名写进 `LAYOUT_EXCLUDED_HOSTS`，在这些域名下完全不初始化：不注入窄屏样式、不写 `data-photo-grid`、不改列数。创建页的分类栏折叠与图库排版无关，仍然保留。详见 `docs/known-issues.md` 的「CreatePorn 首页窄屏滚动时图片顺序跳动」。
+CreatePorn / CreateAIAsian 的图库排版由站点自己维护，尤其是首页图库为虚拟列表，滚动时会回收并重插节点；用户还能用「卡片大小」滑块切换单列/双列。脚本的通用图库排版（`photoGrid.js`）把这两个域名写进 `LAYOUT_EXCLUDED_HOSTS`，在这些域名下完全不初始化：不注入窄屏样式、不写 `data-photo-grid`、不改列数。创建页的分类栏折叠与图库排版无关，仍然保留。机制与实测数据见 [图库虚拟列表与一次性装箱的冲突](../logic/photo-grid-virtual-list.md)，现象见 [已知坑](../known-issues.md#createporn-首页窄屏滚动时图片顺序跳动)。
 
 ## 验证
 

@@ -92,8 +92,9 @@ audience: [developer, agent]
 脚本在 `touchstart` 时给实际触摸目标挂 `touchmove` / `touchend` / `touchcancel`（`passive: false`）：
 
 - 事件触发时目标还在文档里：正常冒泡，rbd 自己收得到，脚本不重复转发。
-- 目标已被移除：`preventDefault()` 后把事件转发到 `pageWindow`（`src/core/pageWindow.js`，沙箱里取页面自己的 `window`），rbd 的 `window` 监听继续收到移动/结束信号；转发时阻止原生滚动和拖拽后的 click。
-- `touchend` / `touchcancel` 或下一次 `touchstart` 时清掉桥接，避免残留监听。
+- 目标已被移除：先确认确实出现了拖拽克隆（`position: fixed`），再 `preventDefault()` 并把事件转发到 `document`（会继续冒泡到页面 `window`），rbd 的 `window` 监听继续收到移动/结束信号；转发时阻止原生滚动和拖拽后的 click。节点只是因列表重渲染被替换、并没有真正拖拽时，不转发也不吞点击。
+- 转发事件带 `nsfwRdForwarded` 标记，脚本自己的捕获监听会跳过它，避免重复处理。
+- `touchend` / `touchcancel` 或下一次落在收藏夹行上的 `touchstart` 时清掉桥接，避免残留监听。
 
 ## 已知取舍
 

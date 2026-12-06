@@ -15,7 +15,7 @@ export default defineConfig({
         name: 'NSFW Tools',
         namespace: 'https://github.com/sherlocknieh/',
         version: '2026.12.06.1316',
-        description: '增强一些XX网站的浏览体验；接管思畅 AI 朗读与聊天增强',
+        description: '增强一些 NSWF 网站的浏览体验',
         icon: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON_SVG),
         downloadURL: 'https://raw.githubusercontent.com/sherlocknieh/NSFW/main/dist/nsfw-tools.user.js',
         updateURL: 'https://raw.githubusercontent.com/sherlocknieh/NSFW/main/dist/nsfw-tools.user.js',

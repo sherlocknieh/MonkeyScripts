@@ -20,7 +20,7 @@ export default defineConfig({
         name: devBundle ? 'server:NSFW Tools' : 'NSFW Tools',
         namespace: 'https://github.com/sherlocknieh/',
         // 版本号由 .dev/version.mjs 用正则读写，必须保留这行字面量
-        version: '2026.12.06.1316',
+        version: '2026.12.06.2212',
         description: '增强一些 NSWF 网站的浏览体验',
         icon: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON_SVG),
         match: MATCH_PATTERNS,

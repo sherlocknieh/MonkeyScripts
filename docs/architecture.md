@@ -2,6 +2,8 @@
 
 用户脚本由 `src/main.js` 按顺序初始化各 handler，handler 直接操作页面 DOM；没有框架、没有状态管理，也没有常驻后台。
 
+功能层面的现状见 [features/index.md](./features/index.md)，机制与根因见 [logic/](./logic/)。
+
 ## 入口与生命周期
 
 - `src/main.js` 是唯一运行入口，按 `video → pornhub → greasyfork → tekjam → imagefree → chatImagefree → photoGrid → sichang` 顺序初始化。
@@ -29,7 +31,7 @@
 - `src/handlers/pornhub/searchSwitch.js`：在 Video/GIF 搜索页之间跳转或添加切换按钮；跳转 GIF 搜索页时把搜索词清理为字母、数字和空格。
 - `src/handlers/greasyfork.js`：在 GreasyFork 与 SleazyFork 页面之间添加互链。
 - `src/handlers/tekjam.js`：在 Tekjam 相册页恢复移动端视图切换控件，并让图片列表使用响应式多列瀑布流（默认 4 列，中等宽度 3 列，窄屏 2 列）；选择 Large photos 时尊重页面的 `data-aview="large"` 状态并恢复单列。
-- `src/handlers/imagefree.js`：imagefree 生成器增强；提示词框随内容长高（82–320px，超出框内滚动），生成结果预览框按图片原生比例撑开并完整显示图片；从外站链接的 `#nsfw_prompt=` 回填提示词；生成中在标签栏显示静态蓝色时钟，成功显示对勾，失败显示黄色圆形感叹号。
+- `src/handlers/imagefree.js`：imagefree 生成器增强；提示词框随内容长高（82–320px，超出框内滚动），生成结果预览框按图片原生比例撑开并完整显示图片；从外站链接的 `#nsfw_prompt=` 回填提示词；生成中在标签栏显示静态绿色进度环，成功显示对勾，失败显示黄色圆形感叹号。
 - `src/handlers/chatImagefree.js`：聊天回答增强，Venice 与 Grok 共用；按域名选站点契约，在回答操作栏加一键按钮（该回答的全部代码块各开一个后台 imagefree 标签，没有代码块时用回答正文）。契约表见 `docs/features/chat-imagefree.md`。
 - `src/handlers/createporn.js`：CreatePorn 创建页的标签分类栏首次出现时自动折叠；按分类头结构识别，不依赖多语言文案。见 `docs/features/createporn.md`。
 - `src/handlers/raindrop.js`：raindrop.io 触屏增强；站点把书签操作栏和标签删除叉都挂在 `:hover` 上，触屏无法管理，脚本用一段媒体查询把站点自己的操作栏从「右上角悬浮」改成卡片内容流里的一行（列表视图 `grid-column: 2`，瀑布流/卡片视图靠 flex 列自然排在文字块后），按钮数量随账号设置变化，不插入 DOM。另给侧栏收藏夹的 rbd 长按拖拽补长按窗口内的手指抖动容错，在虚拟列表把原节点替换成克隆后把触摸事件转发回页面（否则第一次长按拖不动），并在拖拽期间冻结侧栏自动滚动。见 `docs/features/raindrop.md`。

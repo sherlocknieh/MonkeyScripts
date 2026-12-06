@@ -11,6 +11,8 @@ const MOBILE_QUERY = '(hover: none), (pointer: coarse), (max-width: 767px)';
 
 // 收藏夹树的拖拽由 react-beautiful-dnd 提供；这两个属性是库契约，不是站点 hash class
 const RBD_HANDLE = '[data-rbd-drag-handle-draggable-id]';
+// 收藏夹行的展开箭头（站点 class 是构建产物，改版时核对）
+const RBD_EXPAND = '.expand-Wpo0';
 // 抬起（DRAGGING）后 rbd 会在拖拽克隆上写 position: fixed，用来判断长按已生效
 const RBD_LIFTED = '[data-rbd-draggable-id][style*="position: fixed"]';
 
@@ -211,7 +213,59 @@ ${RBD_HANDLE} {
         releaseScrollFreeze();
     };
 
+    const onRowClick = (event) => {
+        if (event.defaultPrevented) return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const handle = target.closest(RBD_HANDLE);
+        if (!handle) return;
+        // 展开箭头、⋯ 菜单、表单控件保持原行为
+        const control = target.closest(`${RBD_EXPAND}, [role="button"], button, input, textarea, select, [contenteditable]`);
+        if (control && control !== handle) return;
+        // 只有带子收藏夹的行才有 collapsed-/expanded- 状态；没有子目录的收藏夹
+        // 再次点击仍按原逻辑导航，不吞掉点击。
+        const item = handle.querySelector('[role=listitem]');
+        if (!item) return;
+        const expandable = item.className.split(/\s+/).some((name) => name.startsWith('collapsed-') || name.startsWith('expanded-'));
+        if (!expandable) return;
+        const expand = handle.querySelector(RBD_EXPAND);
+        if (!expand) return;
+        const link = handle.querySelector('a[href]');
+        if (!link) return;
+        let path;
+        try {
+            path = new URL(link.href, location.href).pathname;
+        } catch {
+            return;
+        }
+        // 只改「当前已选中的收藏夹」：再次点击图标/标题区域切换展开/收起，
+        // 未选中的行仍然正常导航。行表面是铺满整行的覆盖链接，所以点击图标和标题都会走到这里。
+        if (path !== location.pathname) return;
+        event.preventDefault();
+        event.stopPropagation();
+        // 站点的展开箭头要完整 mousedown → mouseup → click 才会切换；
+        // 直接用 expand.click() 不会响应。mousedown 在 document 冒泡阶段截住，
+        // 让 React 的处理先跑、但不要冒泡到 window 触发 rbd 的鼠标拖拽。
+        const swallowMouseDown = (downEvent) => downEvent.stopPropagation();
+        const fire = (type, buttons) => expand.dispatchEvent(new MouseEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            view: document.defaultView,
+            button: 0,
+            buttons,
+        }));
+        document.addEventListener('mousedown', swallowMouseDown);
+        try {
+            fire('mousedown', 1);
+        } finally {
+            document.removeEventListener('mousedown', swallowMouseDown);
+        }
+        fire('mouseup', 0);
+        fire('click', 0);
+    };
+
     const options = { capture: true, passive: true };
+    document.addEventListener('click', onRowClick, true);
     document.addEventListener('touchstart', onTouchStart, options);
     document.addEventListener('touchmove', onTouchMove, options);
     document.addEventListener('touchend', onTouchEnd, options);
@@ -219,6 +273,7 @@ ${RBD_HANDLE} {
 
     return () => {
         style.remove();
+        document.removeEventListener('click', onRowClick, true);
         document.removeEventListener('touchstart', onTouchStart, options);
         document.removeEventListener('touchmove', onTouchMove, options);
         document.removeEventListener('touchend', onTouchEnd, options);

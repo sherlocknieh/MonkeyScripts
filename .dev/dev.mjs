@@ -5,22 +5,25 @@
  * 安装脚本里同时内联了当前产物，因此严格 CSP 的站点也能先跑起来。
  * 页面加载时 loader 再拉一次最新产物，在自己的沙箱里 eval；改完代码刷新页面即可。
  * 若站点 CSP 连 eval 也拦，loader 会报错，安装时内联的那份仍然生效——
- * 此时改用 Tampermonkey 的本地文件跟踪（导入 .dev/build/nsfw-tools.user.js 并保持编辑器打开）。
+ * 此时改用 Tampermonkey 的本地文件跟踪（导入 .dev/build/ 下的调试产物并保持编辑器打开）。
  *
- * 构建时注入 NSFW_DEV_BUNDLE=1：脚本名变成 server:MonkeyScripts，和正式版共存。
+ * 构建时注入 US_DEV_BUNDLE=1：脚本名加上 server: 前缀，和正式版共存。
  */
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { Script } from 'node:vm';
+import project from '../project.config.js';
 
 const root = path.resolve(import.meta.dirname, '..');
-const bundlePath = path.join(root, '.dev', 'build', 'nsfw-tools.user.js');
+const bundlePath = path.join(root, '.dev', 'build', project.fileName);
+// 调试构建的 @name：readBundle 用它识别产物是不是 dev bundle
+const DEV_NAME = `server:${project.name}`;
 
 function readPort() {
     const flag = process.argv.indexOf('--port');
-    const value = flag > -1 ? process.argv[flag + 1] : process.env.NSFW_DEV_PORT;
+    const value = flag > -1 ? process.argv[flag + 1] : process.env.US_DEV_PORT;
     const port = Number(value);
     // 默认 5174：避开 vite serve 的 5173
     return Number.isInteger(port) && port > 0 ? port : 5174;
@@ -46,15 +49,15 @@ function startBuild() {
     const viteBin = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js');
     return spawn(process.execPath, [viteBin, 'build', '--watch', '--outDir', '.dev/build'], {
         cwd: root,
-        env: { ...process.env, NSFW_DEV_BUNDLE: '1' },
+        env: { ...process.env, US_DEV_BUNDLE: '1' },
         stdio: 'inherit',
     });
 }
 
 async function readBundle() {
     const text = await readFile(bundlePath, 'utf8');
-    // 防止旧 build watch（没有 NSFW_DEV_BUNDLE=1）留下的正式版产物被当成调试脚本安装
-    if (!/^\/\/ @name\s+server:MonkeyScripts\s*$/m.test(text)) {
+    // 防止旧 build watch（没有 US_DEV_BUNDLE=1）留下的正式版产物被当成调试脚本安装
+    if (!new RegExp(`^// @name\\s+${DEV_NAME}\\s*$`, 'm').test(text)) {
         throw new Error('bundle-not-dev');
     }
     return text;
@@ -74,23 +77,23 @@ function loaderSource() {
       onerror() {
         if (warned) return;
         warned = true;
-        console.error('[MonkeyScripts] 无法连接 ' + ORIGIN + '，请确认 npm run dev:csp 已启动');
+        console.error('[${project.name}] 无法连接 ' + ORIGIN + '，请确认 npm run dev:csp 已启动');
       },
     });
   }
 
   request('/nsfw.dev.js?t=' + Date.now(), (res) => {
     if (res.status !== 200) {
-      console.error('[MonkeyScripts] 拉取调试产物失败：' + res.status);
+      console.error('[${project.name}] 拉取调试产物失败：' + res.status);
       return;
     }
     try {
       // 直接 eval：和正常安装的脚本同一作用域，能看到 unsafeWindow / GM_*
       eval(res.responseText + '\\n//# sourceURL=nsfw.dev.bundle.js');
     } catch (e) {
-      console.error('[MonkeyScripts] 执行最新产物失败', e);
-      console.error('[MonkeyScripts] 若站点有严格 CSP，这次 eval 会被拦；安装时内联的版本仍然生效。');
-      console.error('[MonkeyScripts] 需要热更新时，改用 Tampermonkey 导入 .dev/build/nsfw-tools.user.js 并保持编辑器打开。');
+      console.error('[${project.name}] 执行最新产物失败', e);
+      console.error('[${project.name}] 若站点有严格 CSP，这次 eval 会被拦；安装时内联的版本仍然生效。');
+      console.error('[${project.name}] 需要热更新时，改用 Tampermonkey 导入 .dev/build/${project.fileName} 并保持编辑器打开。');
     }
   });
 })();
@@ -101,14 +104,14 @@ const installHtml = `<!DOCTYPE html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <title>MonkeyScripts 调试脚本</title>
+    <title>${project.name} 调试脚本</title>
     <style>body{font:14px/1.6 system-ui,sans-serif;margin:40px;max-width:42em}a{color:#2563eb}code{background:#f4f4f4;padding:2px 5px;border-radius:3px}</style>
   </head>
   <body>
-    <h1>MonkeyScripts 调试脚本</h1>
-    <p>点击安装 <a href="/install.user.js">install.user.js</a>（脚本名为 <code>server:MonkeyScripts</code>，与正式版共存）。</p>
+    <h1>${project.name} 调试脚本</h1>
+    <p>点击安装 <a href="/install.user.js">install.user.js</a>（脚本名为 <code>server:${project.name}</code>，与正式版共存）。</p>
     <p>安装后每次打开/刷新页面都会拉取最新构建产物；改完代码手动刷新即可。</p>
-    <p>如果目标站点有严格 CSP 导致刷新后报 eval 错误，请改用 Tampermonkey 的本地文件跟踪：导入 <code>.dev/build/nsfw-tools.user.js</code> 并保持编辑器标签页打开。</p>
+    <p>如果目标站点有严格 CSP 导致刷新后报 eval 错误，请改用 Tampermonkey 的本地文件跟踪：导入 <code>.dev/build/${project.fileName}</code> 并保持编辑器标签页打开。</p>
   </body>
 </html>`;
 
@@ -117,7 +120,7 @@ function assertLoaderParses() {
     try {
         new Script(loaderSource());
     } catch (e) {
-        console.error(`[MonkeyScripts] 生成的加载器代码无法解析，请检查模板字符串里的转义：${e.message}`);
+        console.error(`[${project.name}] 生成的加载器代码无法解析，请检查模板字符串里的转义：${e.message}`);
         process.exit(1);
     }
 }
@@ -167,7 +170,7 @@ const server = createServer(async (req, res) => {
     } catch (error) {
         res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
         if (error?.message === 'bundle-not-dev') {
-            res.end('当前产物不是调试构建（@name 不是 server:MonkeyScripts）。请先停掉旧的 vite build --watch / dev:csp，再重新运行 npm run dev:csp。');
+            res.end(`当前产物不是调试构建（@name 不是 ${DEV_NAME}）。请先停掉旧的 vite build --watch / dev:csp，再重新运行 npm run dev:csp。`);
             return;
         }
         res.end(`构建产物还没生成（${bundlePath}），等 watch 构建完成后刷新本页。`);
@@ -178,13 +181,13 @@ let stopping = false;
 const build = noBuild ? null : startBuild();
 build?.on('exit', (code) => {
     if (!stopping && code) {
-        console.error(`[MonkeyScripts] 构建进程退出（${code}），很可能已有一个旧的 vite build --watch 在跑。`);
-        console.error('[MonkeyScripts] 先停掉旧的 dev:csp / vite build --watch，再重新运行 npm run dev:csp。');
+        console.error(`[${project.name}] 构建进程退出（${code}），很可能已有一个旧的 vite build --watch 在跑。`);
+        console.error(`[${project.name}] 先停掉旧的 dev:csp / vite build --watch，再重新运行 npm run dev:csp。`);
     }
 });
 
 server.on('error', (e) => {
-    console.error(`[MonkeyScripts] 端口 ${port} 不可用：${e.message}（用 --port 或 NSFW_DEV_PORT 换一个）`);
+    console.error(`[${project.name}] 端口 ${port} 不可用：${e.message}（用 --port 或 US_DEV_PORT 换一个）`);
     build?.kill();
     process.exit(1);
 });
@@ -192,10 +195,10 @@ server.on('error', (e) => {
 server.listen(port, '127.0.0.1', async () => {
     const ready = await waitForBundle();
     const installUrl = `${origin}/install.user.js`;
-    console.log(`\n[MonkeyScripts] 安装地址：${installUrl}`);
-    console.log(`[MonkeyScripts] 产物：${bundlePath}`);
-    if (!ready) console.log('[MonkeyScripts] 首次构建还没完成，等构建结束后刷新安装页即可。');
-    console.log('[MonkeyScripts] 首次安装后无需重装，改完代码刷新页面即可；严格 CSP 站点见安装页说明。\n');
+    console.log(`\n[${project.name}] 安装地址：${installUrl}`);
+    console.log(`[${project.name}] 产物：${bundlePath}`);
+    if (!ready) console.log(`[${project.name}] 首次构建还没完成，等构建结束后刷新安装页即可。`);
+    console.log(`[${project.name}] 首次安装后无需重装，改完代码刷新页面即可；严格 CSP 站点见安装页说明。\n`);
     if (noOpen) return;
     openInBrowser(installUrl);
 });

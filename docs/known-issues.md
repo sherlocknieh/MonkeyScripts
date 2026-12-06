@@ -18,7 +18,7 @@
 
 **原因**：脚本管理器重新执行同一份脚本时，上一轮的观察器、监听器和注入节点还在。
 
-**规避**：入口通过 `unsafeWindow.__USERSCRIPT_TEARDOWN__` 拆除上一轮再初始化；新增 handler 必须返回清理函数，否则拆不干净。
+**规避**：入口通过 `unsafeWindow.__monkeyscripts_teardown__` 拆除上一轮再初始化；新增 handler 必须返回清理函数，否则拆不干净。
 
 ## PornHub 控件突然找不到
 
@@ -34,7 +34,7 @@
 
 **原因**：`favicon.js` 在模块顶层用 `btoa()` 编码 SVG，而 `pornhub-favicon.svg` 的注释是中文，`btoa` 只接受 Latin-1 会直接抛错。该模块被 `main.js` 静态引入，顶层抛错会让整个脚本初始化中断，所以表现为「所有功能都没了」，不是 favicon 单独的问题。`52c5d23` 引入，`b95e8f0` 修复。
 
-**规避**：SVG/任意文本转 data URI 一律用 `encodeURIComponent` + `data:image/svg+xml;charset=utf-8,`，不要用 `btoa`；模块顶层不要放可能抛错的编码/解析，能放进函数就放进函数。改完用 `npm run dev` 在目标页确认 `__USERSCRIPT_TEARDOWN__` 已挂上（说明初始化跑完了）。
+**规避**：SVG/任意文本转 data URI 一律用 `encodeURIComponent` + `data:image/svg+xml;charset=utf-8,`，不要用 `btoa`；模块顶层不要放可能抛错的编码/解析，能放进函数就放进函数。改完用 `npm run dev` 在目标页确认 `__monkeyscripts_teardown__` 已挂上（说明初始化跑完了）。
 
 ## 图库列高来回跳
 
@@ -94,7 +94,7 @@
 
 ## CreatePorn 创建页分类栏不折叠
 
-**现象**：创建页 21 个分类保持展开，控制台无报错，`__USERSCRIPT_TEARDOWN__` 正常。
+**现象**：创建页 21 个分类保持展开，控制台无报错，`__monkeyscripts_teardown__` 正常。
 
 **原因**：标签数据未到时分类头先以骨架渲染，标题位置是 `div` 占位。旧选择器要求 `span.font-bold`，`ElementTracker` 在骨架阶段回调后就把按钮记为已处理；真实标题随后替换子节点，但按钮本身没有再次插入，不会二次回调。
 

@@ -245,6 +245,8 @@ function bindImage(image) {
     });
 }
 
+export const manifest = { id: 'imagefree', order: 50, init: initImagefreeHandler };
+
 export default function initImagefreeHandler() {
     const { hostname } = window.location;
     if (hostname !== 'imagefree.org' && !hostname.endsWith('.imagefree.org')) return;

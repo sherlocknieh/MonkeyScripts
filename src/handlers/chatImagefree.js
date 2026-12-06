@@ -100,6 +100,8 @@ function createDecorator(config) {
     return { decorateActions, dispose };
 }
 
+export const manifest = { id: 'chatImagefree', order: 60, init: initChatImagefreeHandler };
+
 export default function initChatImagefreeHandler() {
     const { hostname } = window.location;
     const config = SITE_CONFIGS.find(site => hostname === site.host || hostname.endsWith(`.${site.host}`));

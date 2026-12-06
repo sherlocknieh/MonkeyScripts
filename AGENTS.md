@@ -14,9 +14,9 @@ AGENTS.md 随对话直接改写对应条目，不留变更史。遇到 `[询问]
 
 Vite 构建的浏览器用户脚本（原生 ES modules，无框架），产物为 `dist/nsfw-tools.user.js`。
 
-定位是**综合站点修补脚本集**：任何网站需要修补，都优先在本仓库实现，NSFW 站点只是其中一部分。新增站点统一走 `src/core/sites.js` 的 `MATCH_PATTERNS`，不要因为站点「不属于 NSFW」而另起项目。
+定位是**综合站点修补脚本集**：任何网站需要修补，都优先在本仓库实现，NSFW 站点只是其中一部分。新增站点在 `src/handlers/` 里加 handler 并导出 `manifest`，再登记到 `src/core/sites.js` 的 `HANDLER_MATCHES`；站点 handler 成熟后可 `npm run split` 拆成独立项目，不要因为站点「不属于 NSFW」而另起仓库。
 
-- 受支持站点的唯一真源是 `src/core/sites.js` 的 `MATCH_PATTERNS`；日常门槛只有 `npm run build`（升版本 → 构建），无独立测试 / lint。
+- 受支持站点的唯一真源是 `src/core/sites.js` 的 `HANDLER_MATCHES`（`MATCH_PATTERNS` 是它的并集）；日常门槛只有 `npm run build`（升版本 → 构建），无独立测试 / lint。
 - 目录职责见 [docs/architecture.md](docs/architecture.md)；开发、CSP 调试与发布见 [docs/development.md](docs/development.md)。
 
 ## 开发流程

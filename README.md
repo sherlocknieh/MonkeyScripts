@@ -21,3 +21,5 @@ https://github.com/sherlocknieh/NSFW/raw/main/dist/nsfw-tools.user.js
 ## 开发
 
 见 [docs/development.md](./docs/development.md)，代码定位见 [AGENTS.md](./AGENTS.md)。
+
+某个站点成熟后可以拆成独立脚本：`npm run split tekjam ../tekjam-tools "Tekjam Tools"`。

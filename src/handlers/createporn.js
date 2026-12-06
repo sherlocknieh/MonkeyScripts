@@ -23,6 +23,8 @@ function isExpanded(button) {
     return button.querySelector('svg')?.classList.contains('rotate-180') ?? false;
 }
 
+export const manifest = { id: 'createporn', order: 100, init: initCreatepornHandler };
+
 export default function initCreatepornHandler() {
     const { hostname } = window.location;
     if (!SUPPORTED_HOSTS.some(host => hostname === host || hostname.endsWith(`.${host}`))) return;

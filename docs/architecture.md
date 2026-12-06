@@ -6,15 +6,15 @@
 
 ## 入口与生命周期
 
-- `src/main.js` 是唯一运行入口，按 `video → pornhub → greasyfork → tekjam → imagefree → chatImagefree → photoGrid → sichang` 顺序初始化。
+- `src/main.js` 是唯一运行入口：用 `import.meta.glob` 自动收集 `src/handlers/` 下导出 `manifest` 的模块，按 `manifest.order` 从小到大初始化（video 10 → pornhub 20 → … → createporn 100）；新增 handler 不用改入口。
 - 每个 handler 的初始化函数返回清理函数，入口把它们登记进 `disposers`，重复注入时按注册逆序执行清理，最后释放 `ElementTracker` 单例。
-- 入口把清理函数挂到 `unsafeWindow.__USERSCRIPT_TEARDOWN__`；脚本管理器重新执行同一份脚本时先调用它，避免观察器、监听器、注入节点和原型包装叠加成多份。
+- 入口把清理函数挂到 `unsafeWindow.__<id>_teardown__`（`id` 来自 `project.config.js`）；脚本管理器重新执行同一份脚本时先调用它，避免观察器、监听器、注入节点和原型包装叠加成多份。拆分出去的脚本各用各的键，不会互相拆台。
 - `runtime.initialized` 只表示当前是否已初始化，重复调用 `initialize()` 会先 `dispose()` 再重建。
 
 ## 目录与职责
 
 - `src/core/ElementTracker.js`：基于 `MutationObserver` 的动态 DOM 跟踪器；单例，所有 handler 共用一条监听；实例只由入口调 `disposeInstance()` 释放。
-- `src/core/sites.js`：`@match` 列表的唯一真源；构建时 `vite.config.js` 直接引用，运行期各 handler 用 `isSupportedUrl()` 判断当前页是否受支持。
+- `src/core/sites.js`：站点列表的唯一真源，按 handler 分组登记在 `HANDLER_MATCHES`，`MATCH_PATTERNS` 是去重后的并集；构建时 `vite.config.js` 直接引用，运行期各 handler 自己按 URL 判断（如 `tekjam.js` 判 hostname + pathname），不查这张表。
 - `src/core/imagefreePrompt.js`：imagefree 提示词直传的 URL 编码/解码；提示词放在 hash 里的 base64url 中，聊天回答入口（Venice / Grok）与 imagefree handler 共用。
 - `src/core/openInBackground.js`：后台新标签打开链接；优先 `GM_openInTab(url, { active: false })`，无脚本管理器环境退回 `window.open`。
 - `src/core/pageWindow.js`：页面自己的 `window`。脚本带 `@grant`，运行在脚本管理器沙箱里；需要包装页面 `fetch` 时必须用这里的 `pageWindow.fetch`，沙箱里的 `window.fetch` 拦不到页面请求。
@@ -38,13 +38,15 @@
 - `src/handlers/photoGrid.js`：通用图库窄屏多列（≤767px 两列）；不登记站点或容器 id，只在整页按结构特征识别图库（容器或子项被砌砖脚本写了内联定位，且子项成片是**尺寸达标的**图片——`hasThumbnail()` 按 48px 下限排除卡片图标，否则带图标的侧栏树/目录列表会被误当成图库），命中后由共享样式统一覆盖。`LAYOUT_EXCLUDED_HOSTS` 里的站点（CreatePorn / CreateAIAsian）站点自身排版已完善，handler 直接不初始化，完全不接管（原因见 `docs/logic/photo-grid-virtual-list.md`）。其余站点接管前先用 `siteOwnsLayout()` 判断站点是否已在窄屏排成 2 列（子项全部绝对定位且只有两个左偏移）；是则交还站点，避免和虚拟列表的节点回收/重排抢布局（见 `known-issues.md` 的 CreatePorn 条目）。接管后每张图仅在插入时算一次位置（`--pg-x/--pg-y`），新格子放进当前较矮的一列，已有格子不复排；高度按站点的 `--ratio` 或图片固有比例提前占位（兜底 2:3）；桌面交回站点自己的砌砖脚本。检测先做便宜结构判断再查后代；新格子只写自己的列宽；图片加载/ResizeObserver 的高度修正合并到 rAF；客户端路由移除的图库由 `activeContainers` 主动释放。实现边界见 `docs/logic/photo-grid-virtual-list.md`。
 - `src/handlers/sichang/index.js`：思畅 AI handler 的装配入口；判断 `sichang.xyz` 域名后创建 `host`（记录、选中、正在播放的音频/会话/时间线等共享状态），按依赖顺序登记各模块，清理时逆序撤销监听器与 `fetch` 包装。
 - `src/handlers/sichang/`：思畅站点的功能模块，按职责拆分（面板与布局、输入区、记录/分段、实时时间线与顺序播放、合成与重生成、官方会话接口、删除/克隆/合并/fork、Imagefree 跳转、图片提示词、消息隐藏信息、对话代码块折叠与复制、积分与官方 TTS 偏好等）。模块统一导出 `createX(host)` 并返回 `{ api, dispose }`，跨模块调用走 `host.fn()`。完整文件清单、装配顺序与选择器契约见 `docs/anchors/sichang.md`；功能行为按方向拆在 `docs/features/sichang-*.md`，入口见 `docs/features/sichang.md`。
-- `vite.config.js`：userscript 元数据、匹配域名与构建产物配置；`match` 引用 `src/core/sites.js`。
+- `vite.config.js`：userscript 元数据、构建产物配置；`match` 引用 `src/core/sites.js`，名字与产物名引用 `project.config.js`。
+- `project.config.js`：项目身份的唯一真源（`id`、`name`、`description`、产物名、仓库地址）。构建链、入口的清理键都从这里读；拆分成独立项目时基本只换这个文件。
 - `dist/nsfw-tools.user.js`：构建产物，由构建脚本生成。
 - `.dev/`：开发构建相关代码。
   - `version.mjs`：版本号生成、比较与读写 `vite.config.js`（`YYYY.MM.DD.HHmm`，始终递增）。
-  - `dev.mjs`：CSP 站点的调试服务（watch 构建 + 本地安装页 + loader）；`npm run dev:csp` 指向它。构建注入 `NSFW_DEV_BUNDLE=1`，脚本名变成 `server:MonkeyScripts`。
+  - `dev.mjs`：CSP 站点的调试服务（watch 构建 + 本地安装页 + loader）；`npm run dev:csp` 指向它。构建注入 `US_DEV_BUNDLE=1`，脚本名变成 `server:MonkeyScripts`。
   - `build.mjs`：构建入口，先升版本再跑 `vite build`，产物版本号不符则还原配置；`npm run build` 指向它。
   - `release.mjs`：发布（升版本 → 构建 → commit → tag → push）。
+  - `split.mjs`：把单个 handler 拆成独立项目（复制 core、handler 与构建链，重写站点表和项目身份）；`npm run split <id> <目录> [显示名]`。
   - `githooks/pre-commit`：提交前构建（含自动升版本）并 `git add vite.config.js dist`。
   - `build/`：调试构建产物，已在 `.gitignore` 中。
 
@@ -68,7 +70,7 @@
 | CreatePorn 及子域 | `*.createporn.com`、`*.createaiasian.com` |
 | Elite Babes / Hot Naked Women / HD Porn Pictures / PornPics 及子域 | 对应域名 |
 
-新增站点只改 `MATCH_PATTERNS`，元数据与运行时判断会同时生效。
+新增站点：在 `src/handlers/` 下新增或扩展 handler 并导出 `manifest`，再把 `@match` 写进 `src/core/sites.js` 的 `HANDLER_MATCHES` 对应数组；构建时的元数据与运行期判断各管各的，不会互相漏改。
 
 ## 构建、版本与发布
 

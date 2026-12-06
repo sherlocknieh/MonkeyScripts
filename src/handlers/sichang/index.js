@@ -25,6 +25,8 @@ import { createAccountStatus } from './account-status.js';
 import { createOfficialPrefs } from './official-prefs.js';
 import { createCodeFold } from './code-fold.js';
 
+export const manifest = { id: 'sichang', order: 80, init: initSichangHandler };
+
 export default function initSichangHandler() {
     if (window.location.hostname !== 'sichang.xyz') return;
 

@@ -25,7 +25,7 @@ serve 模式会把入口作为 `<script type="module" src="http://127.0.0.1:5173
 2. **不装扩展**：`npm run dev:csp` 启动本地调试服务（`node .dev/dev.mjs`），watch 构建到 `.dev/build/nsfw-tools.user.js`，并自动打开 `http://127.0.0.1:5174/install.user.js`。脚本名是 `server:MonkeyScripts`，和正式版共存，不覆盖 `dist/`，也不改版本号。
    - 首次安装后，打开/刷新目标页会从服务拉最新产物；改完代码刷新即可。
    - 严格 CSP 站点如果连 loader 的 `eval` 也拦（raindrop 就是），刷新时只有安装脚本里内联的那一份生效；需要持续更新就改用 Tampermonkey 的本地文件跟踪：导入 `.dev/build/nsfw-tools.user.js` 并保持编辑器标签页打开（TM 只在编辑器打开时跟踪磁盘改动）。
-   - `--no-open` 不自动开浏览器，`--port 5180` / `NSFW_DEV_PORT=5180` 换端口，`--no-build` 只起服务（已有 build watch 时）。
+   - `--no-open` 不自动开浏览器，`--port 5180` / `US_DEV_PORT=5180` 换端口，`--no-build` 只起服务（已有 build watch 时）。
    - 如果安装页返回「当前产物不是调试构建」，说明还有旧的 `vite build --watch` / `dev:csp` 在跑，先停掉再重启本服务。
 
 `@sandbox DOM` + Tampermonkey「Sandbox Mode = All」理论上也能让注入代码的 `eval` 绕开页面 CSP，但那是全局设置，不建议为了单个站点改；上面的方案二不需要动脚本管理器设置。
@@ -38,9 +38,21 @@ serve 模式会把入口作为 `<script type="module" src="http://127.0.0.1:5173
 await page.addScriptTag({ path: 'dist/nsfw-tools.user.js' });
 ```
 
-- `main.js` 会先调用 `window.__USERSCRIPT_TEARDOWN__` 拆掉上一实例，可重复注入。
+- `main.js` 会先调用 `window.__monkeyscripts_teardown__`（键名来自 `project.config.js` 的 `id`）拆掉上一实例，可重复注入；拆分出去的脚本用各自的键，互不拆台。
 - 注入只对当前页面生效，刷新后回到脚本管理器安装的版本。
 - 只做只读检查（按钮、菜单、控制台）；插入/删除/发送等会写会话的操作先征得用户同意。
+
+## 拆分站点
+
+某个站点的 handler 成熟后可以拆成独立项目：
+
+```shell
+npm run split tekjam ../tekjam-tools "Tekjam Tools"
+```
+
+生成的项目包含 `src/core`、目标 handler、同一套 `.dev/` 构建链和写好的 `project.config.js`，`@match` 只保留该 handler 的站点；进去 `npm install && npm run build` 即可。拆分后主脚本和独立脚本可以同时安装，清理协议按 `project.config.js` 的 `id` 隔离。
+
+拆分前提是 handler 只依赖 `src/core`，没有跨 handler 依赖；像 `photoGrid` 的 `LAYOUT_EXCLUDED_HOSTS` 这种站点级排除知识，拆出去后要由对应站点脚本自己维护。
 
 ## 版本号与发布
 

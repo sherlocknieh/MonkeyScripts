@@ -4,7 +4,7 @@
 
 ## 新增功能
 
-- 在 `src/handlers/` 下新增或扩展现有 handler，并在 `src/main.js` 的 `initialize()` 里注册；通用 `<video>` 逻辑归 `video.js`，图库布局归 `photoGrid.js`。
+- 在 `src/handlers/` 下新增或扩展现有 handler，并导出 `manifest = { id, order, init }`；入口自动收集，不用改 `src/main.js`。站点列表同步登记到 `src/core/sites.js` 的 `HANDLER_MATCHES`。通用 `<video>` 逻辑归 `video.js`，图库布局归 `photoGrid.js`。
 - 每个 handler 的初始化函数返回清理函数：自己添加的事件监听、observer、定时器、注入节点和改过的原型方法都要能撤销。入口按注册逆序调用，`ElementTracker` 只由入口释放。
 - 站点专属 handler 先判断当前 URL，不匹配就直接返回，不执行 DOM 修改。
 - 同一个功能只保留一处实现：能扩展已有 handler 就不新建文件。

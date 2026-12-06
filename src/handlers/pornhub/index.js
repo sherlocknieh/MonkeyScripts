@@ -5,6 +5,8 @@ import { dismissAgeDisclaimer, showOriginalTitle, unmuteGif } from './videoEnhan
 import addGifLink from './gifLink.js';
 import addSearchSwitch from './searchSwitch.js';
 
+export const manifest = { id: 'pornhub', order: 20, init: initPornhubHandler };
+
 export default function initPornhubHandler() {
     const url = window.location.href;
     if (!url.includes('pornhub.com')) return;

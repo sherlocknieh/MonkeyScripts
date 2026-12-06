@@ -11,10 +11,11 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import project from '../project.config.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD_SCRIPT = path.join(root, '.dev/build.mjs');
-const DIST_PATH = path.join(root, 'dist/nsfw-tools.user.js');
+const DIST_PATH = path.join(root, 'dist', project.fileName);
 
 const argv = process.argv.slice(2);
 const flags = new Set(argv.filter((arg) => arg.startsWith('--')));

@@ -284,6 +284,8 @@ ${RBD_HANDLE} {
     };
 }
 
+export const manifest = { id: 'raindrop', order: 90, init: initRaindropHandler };
+
 export default function initRaindropHandler() {
     if (window.location.hostname !== 'app.raindrop.io') return;
     const media = window.matchMedia(MOBILE_QUERY);

@@ -1,3 +1,5 @@
+export const manifest = { id: 'tekjam', order: 40, init: initTekjamHandler };
+
 export default function initTekjamHandler() {
     const url = new URL(window.location.href);
     if (url.hostname !== 'www.tekjam.com' || !url.pathname.startsWith('/album/')) return;

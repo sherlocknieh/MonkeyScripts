@@ -1,3 +1,5 @@
+export const manifest = { id: 'greasyfork', order: 30, init: initGreasyforkHandler };
+
 export default function initGreasyforkHandler() {
     const url = window.location.href;
     const isGreasy = url.includes('greasyfork.org');

@@ -1,26 +1,26 @@
 // ==UserScript==
 // @name         MonkeyScripts
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.06.2305
+// @version      2026.12.06.2315
 // @description  为各类网站修补浏览体验的油猴脚本集
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%20%20%3CradialGradient%20id%3D%22bg%22%20cx%3D%2235%25%22%20cy%3D%2228%25%22%20r%3D%2285%25%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23333333%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000000%22%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2226.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff9000%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%3C!--%20%E7%8C%B4%E5%AD%90%E8%84%B8%E5%85%A8%E9%83%A8%E7%94%A8%E5%9B%BE%E5%85%83%E6%8B%BC%E6%88%90%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E5%AD%97%E4%BD%93%EF%BC%9B%E4%B8%BB%E8%89%B2%E7%94%A8%E6%A9%99%EF%BC%8C%E6%B7%B1%E8%89%B2%E5%8F%AA%E5%87%BA%E7%8E%B0%E5%9C%A8%E4%BA%94%E5%AE%98%EF%BC%8Cforce%20dark%20%E7%99%BD%E5%8C%96%E9%BB%91%E5%BA%95%E6%97%B6%E4%BB%8D%E8%83%BD%E5%88%86%E8%BE%A8%20--%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2215.5%22%20cy%3D%2232%22%20r%3D%225.5%22%20fill%3D%22%23ff9000%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2215.5%22%20cy%3D%2232%22%20r%3D%222.6%22%20fill%3D%22%23000000%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2248.5%22%20cy%3D%2232%22%20r%3D%225.5%22%20fill%3D%22%23ff9000%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2248.5%22%20cy%3D%2232%22%20r%3D%222.6%22%20fill%3D%22%23000000%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232.5%22%20r%3D%2213%22%20fill%3D%22%23ff9000%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2232%22%20cy%3D%2237.6%22%20rx%3D%228.6%22%20ry%3D%226.6%22%20fill%3D%22%23ffc98a%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2227.2%22%20cy%3D%2229.2%22%20r%3D%222.1%22%20fill%3D%22%23000000%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2236.8%22%20cy%3D%2229.2%22%20r%3D%222.1%22%20fill%3D%22%23000000%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2232%22%20cy%3D%2235.1%22%20rx%3D%221.7%22%20ry%3D%221.1%22%20fill%3D%22%23000000%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27.4%2040.2Q32%2043.4%2036.6%2040.2%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E%0A
-// @downloadURL  https://raw.githubusercontent.com/sherlocknieh/NSFW/main/dist/nsfw-tools.user.js
-// @updateURL    https://raw.githubusercontent.com/sherlocknieh/NSFW/main/dist/nsfw-tools.user.js
-// @match        https://greasyfork.org/*
-// @match        https://sleazyfork.org/*
-// @match        https://*.pornhub.com/*
+// @downloadURL  https://github.com/sherlocknieh/NSFW/raw/main/dist/nsfw-tools.user.js
+// @updateURL    https://github.com/sherlocknieh/NSFW/raw/main/dist/nsfw-tools.user.js
 // @match        https://musedam.cc/*
 // @match        https://nsfw.xxx/*
 // @match        https://rule34.xxx/*
 // @match        https://anacams.com/post/*
+// @match        https://*.pornhub.com/*
+// @match        https://greasyfork.org/*
+// @match        https://sleazyfork.org/*
 // @match        https://www.tekjam.com/album/*
+// @match        https://*.imagefree.org/*
+// @match        https://venice.ai/*
+// @match        https://grok.com/*
 // @match        https://*.elitebabes.com/*
 // @match        https://*.hotnakedwomen.com/*
 // @match        https://*.hdpornpictures.com/*
 // @match        https://*.pornpics.com/*
-// @match        https://*.imagefree.org/*
-// @match        https://venice.ai/*
-// @match        https://grok.com/*
 // @match        https://sichang.xyz/*
 // @match        https://app.raindrop.io/*
 // @match        https://*.createporn.com/*
@@ -31,6 +31,16 @@
 
 (function() {
 	"use strict";
+	var __defProp = Object.defineProperty;
+	var __exportAll = (all, flags) => {
+		let target = Object.setPrototypeOf({}, null);
+		for (var name in all) __defProp(target, name, {
+			get: all[name],
+			enumerable: true
+		});
+		if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
+		return flags & 2 ? target : Object.preventExtensions(target);
+	};
 	var ElementTracker = class ElementTracker {
 		constructor() {
 			if (ElementTracker.instance) return ElementTracker.instance;
@@ -144,346 +154,6 @@
 			if (structural) this._scheduleStructuralScan();
 		}
 	};
-	var VOLUME = .5;
-	var MAX_UNMUTE_ATTEMPTS = 2;
-	var attempts = new WeakMap();
-	function applyVolume(video) {
-		video.volume = VOLUME;
-	}
-	function isMuteButton(button, action) {
-		const label = (button.getAttribute("aria-label") || "").trim().toLowerCase();
-		if (!label) return false;
-		if (action === "unmute") return label.includes("unmute") || label.includes("取消静音") || label.includes("开启声音");
-		return (label === "mute" || label.includes("静音") || label.includes("关闭声音")) && !label.includes("unmute") && !label.includes("取消静音");
-	}
-	function findMuteButton(video, action) {
-		let root = video.parentElement;
-		for (let depth = 0; depth < 4 && root; depth++, root = root.parentElement) for (const button of root.querySelectorAll("button[aria-label]")) if (!button.disabled && isMuteButton(button, action)) return button;
-		return null;
-	}
-	function unmute(video) {
-		applyVolume(video);
-		if (!video.muted) return;
-		const button = findMuteButton(video, "unmute");
-		if (button) {
-			button.click();
-			if (video.muted) video.muted = false;
-		} else video.muted = false;
-	}
-	function tryUnmute(video) {
-		applyVolume(video);
-		if (!video.muted) return;
-		if (!hasUserActivation() && video.autoplay) return;
-		const wasPlaying = !video.paused;
-		unmute(video);
-		if (!wasPlaying || !video.paused) return;
-		requestAnimationFrame(() => {
-			if (!video.paused) return;
-			const button = findMuteButton(video, "mute");
-			if (button) button.click();
-			if (!video.muted) video.muted = true;
-			video.play().catch(() => {});
-		});
-	}
-	function enforceUnmuted(video) {
-		if (!video.muted) return;
-		const count = attempts.get(video) || 0;
-		if (count >= MAX_UNMUTE_ATTEMPTS) return;
-		attempts.set(video, count + 1);
-		tryUnmute(video);
-	}
-	function hasUserActivation() {
-		return navigator.userActivation?.hasBeenActive ?? false;
-	}
-	function initVideoHandler() {
-		new ElementTracker().track("video", (video) => {
-			tryUnmute(video);
-			if (window.location.href.includes("musedam.cc")) video.play().catch(() => {});
-		});
-		const onMediaEvent = (event) => {
-			if (!(event.target instanceof HTMLVideoElement)) return;
-			const video = event.target;
-			queueMicrotask(() => enforceUnmuted(video));
-		};
-		const onGesture = (event) => {
-			if (!event.isTrusted) return;
-			document.querySelectorAll("video").forEach(unmute);
-			document.removeEventListener("pointerdown", onGesture, true);
-			document.removeEventListener("keydown", onGesture, true);
-		};
-		document.addEventListener("loadeddata", onMediaEvent, true);
-		document.addEventListener("canplay", onMediaEvent, true);
-		document.addEventListener("playing", onMediaEvent, true);
-		document.addEventListener("pointerdown", onGesture, true);
-		document.addEventListener("keydown", onGesture, true);
-		return () => {
-			document.removeEventListener("loadeddata", onMediaEvent, true);
-			document.removeEventListener("canplay", onMediaEvent, true);
-			document.removeEventListener("playing", onMediaEvent, true);
-			document.removeEventListener("pointerdown", onGesture, true);
-			document.removeEventListener("keydown", onGesture, true);
-		};
-	}
-	var restore = null;
-	function disableBackgroundPause() {
-		if (restore) return restore;
-		Object.defineProperty(document, "hidden", {
-			configurable: true,
-			get: () => false
-		});
-		Object.defineProperty(document, "visibilityState", {
-			configurable: true,
-			get: () => "visible"
-		});
-		const addEventListener = EventTarget.prototype.addEventListener;
-		EventTarget.prototype.addEventListener = function(type, listener, options) {
-			if (type === "visibilitychange") return;
-			return addEventListener.call(this, type, listener, options);
-		};
-		const pause = HTMLMediaElement.prototype.pause;
-		HTMLMediaElement.prototype.pause = function() {
-			if (document.hidden) return;
-			return pause.apply(this, arguments);
-		};
-		restore = () => {
-			delete document.hidden;
-			delete document.visibilityState;
-			EventTarget.prototype.addEventListener = addEventListener;
-			HTMLMediaElement.prototype.pause = pause;
-			restore = null;
-		};
-		return restore;
-	}
-	var FAVICON_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\">\r\n    <circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#000\"/>\r\n    <circle cx=\"32\" cy=\"32\" r=\"26.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\"/>\r\n    <!-- PH 已转轮廓（Liberation Sans Regular 26px），bbox 中心对齐 (32,32)，不依赖字体和 dominant-baseline -->\r\n    <path fill=\"#fff\" d=\"M29.91 28.44Q29.91 30.98 28.25 32.48Q26.59 33.97 23.75 33.97L18.49 33.97L18.49 40.94L16.07 40.94L16.07 23.06L23.6 23.06Q26.6 23.06 28.25 24.47Q29.91 25.87 29.91 28.44ZM27.47 28.46Q27.47 25 23.3 25L18.49 25L18.49 32.06L23.41 32.06Q27.47 32.06 27.47 28.46ZM45.51 40.94L45.51 32.65L35.83 32.65L35.83 40.94L33.41 40.94L33.41 23.06L35.83 23.06L35.83 30.62L45.51 30.62L45.51 23.06L47.93 23.06L47.93 40.94L45.51 40.94Z\"/>\r\n</svg>\r\n");
-	function replaceFavicon() {
-		const links = [...document.querySelectorAll("link[rel*=\"icon\"]")];
-		const originals = links.map((link) => ({
-			href: link.href,
-			type: link.type
-		}));
-		for (const link of links) {
-			link.href = FAVICON_URL;
-			link.type = "image/svg+xml";
-		}
-		return () => {
-			links.forEach((link, index) => {
-				if (!link.isConnected) return;
-				link.href = originals[index].href;
-				link.type = originals[index].type;
-			});
-		};
-	}
-	var AGE_DISCLAIMER = ".modalMTubes.ageDisclaimer";
-	var AGE_ENTER_BUTTON = ".buttonOver18, .js-closeAgeModal";
-	var VOLUME_TOGGLE = "#js-volumeToggle";
-	var TITLE_CONTAINER = ".title-container, .headerWrap";
-	var TITLE_TEXT = "h1 .inlineFree, .inlineFree";
-	var ORIGINAL_TITLE_BUTTON = ".js-originalTranslation";
-	var TRANSLATED_TITLE = ".swapTitle";
-	var GIF_WRAPPER = "div[data-gif]";
-	var GIF_LINK_BUTTON_CLASS = "custom-gif-link-btn";
-	var GIF_LINK_BUTTON = `.${GIF_LINK_BUTTON_CLASS}`;
-	function dismissAgeDisclaimer(tracker) {
-		tracker.track(AGE_DISCLAIMER, (modal) => {
-			const enterButton = modal.querySelector(AGE_ENTER_BUTTON);
-			if (enterButton) enterButton.click();
-			modal.style.display = "none";
-			modal.remove();
-			document.body.style.overflow = "auto";
-			document.documentElement.style.overflow = "auto";
-		});
-	}
-	function unmuteGif(tracker) {
-		tracker.track(VOLUME_TOGGLE, (volumeButton) => {
-			volumeButton.classList.remove("muted");
-		});
-	}
-	function showOriginalTitle(tracker) {
-		tracker.track(TITLE_CONTAINER, (container) => {
-			const title = container.querySelector(TITLE_TEXT);
-			const button = container.querySelector(ORIGINAL_TITLE_BUTTON);
-			const translatedTitle = button ? button.querySelector(TRANSLATED_TITLE) : null;
-			if (window.VIDEO_SHOW?.videoTitleOriginal && title) {
-				const originalTitle = window.VIDEO_SHOW.videoTitleOriginal.trim();
-				const currentTitle = title.innerHTML.trim();
-				document.title = originalTitle;
-				if (currentTitle !== originalTitle) {
-					title.innerHTML = originalTitle;
-					window.titleWrapper = title;
-					if (button) button.classList.add("original");
-					if (translatedTitle) translatedTitle.textContent = window.VIDEO_SHOW.seeTranslatedTitle || "查看翻译标题";
-				}
-			}
-		});
-	}
-	function addGifLink(tracker) {
-		const pendingTimers = new Set();
-		tracker.track(GIF_WRAPPER, (wrapper) => {
-			if (wrapper.querySelector(".custom-gif-link-btn")) return;
-			const button = document.createElement("a");
-			button.href = wrapper.getAttribute("data-gif");
-			button.target = "_blank";
-			button.innerText = "GIF";
-			button.className = GIF_LINK_BUTTON_CLASS;
-			Object.assign(button.style, {
-				position: "absolute",
-				right: "2px",
-				bottom: "2px",
-				width: "auto",
-				backgroundColor: "rgba(0, 0, 0, 0.6)",
-				color: "#fff",
-				padding: "2px 4px",
-				borderRadius: "3px",
-				fontSize: "12px",
-				zIndex: "10",
-				pointerEvents: "auto"
-			});
-			wrapper.parentElement?.appendChild(button);
-			const timer = setTimeout(() => {
-				pendingTimers.delete(timer);
-				if (wrapper.isConnected && !wrapper.contains(button)) wrapper.appendChild(button);
-			}, 1500);
-			pendingTimers.add(timer);
-		});
-		return () => {
-			pendingTimers.forEach(clearTimeout);
-			pendingTimers.clear();
-			document.querySelectorAll(GIF_LINK_BUTTON).forEach((button) => button.remove());
-		};
-	}
-	function cleanSearchTerm(term) {
-		return term.replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
-	}
-	function cleanGifSearch(pageUrl) {
-		const term = pageUrl.searchParams.get("search");
-		if (!term) return false;
-		const cleaned = cleanSearchTerm(term);
-		if (cleaned === term) return false;
-		pageUrl.searchParams.set("search", cleaned);
-		return true;
-	}
-	function toSearchUrl(pageUrl, type) {
-		pageUrl.pathname = `/${type}/search`;
-		if (type.startsWith("gif")) cleanGifSearch(pageUrl);
-		return pageUrl;
-	}
-	function createSwitchButton(pageUrl, isVideo) {
-		const button = document.createElement("a");
-		button.textContent = isVideo ? "ToGIF" : "ToVideo";
-		button.href = pageUrl.href;
-		Object.assign(button.style, {
-			position: "fixed",
-			bottom: "20px",
-			right: "20px",
-			padding: "6px 8px",
-			zIndex: 10,
-			backgroundColor: "#ff9900",
-			color: "white",
-			border: "none",
-			borderRadius: "999px",
-			cursor: "pointer",
-			fontSize: "14px",
-			boxShadow: "0 2px 5px rgba(0,0,0,0.3)"
-		});
-		document.body.appendChild(button);
-		return button;
-	}
-	function addSearchSwitch(url) {
-		if (!url.includes("search")) return;
-		const pageUrl = new URL(url);
-		if (/^\/gifs?\/search\/?$/.test(pageUrl.pathname) && cleanGifSearch(pageUrl)) {
-			window.location.replace(pageUrl.href);
-			return;
-		}
-		const pageType = pageUrl.pathname.match(/^\/(video|gif|gifs)$/)?.[1];
-		if (pageType) {
-			window.location.replace(toSearchUrl(pageUrl, pageType).href);
-			return;
-		}
-		const isVideo = pageUrl.pathname.startsWith("/video");
-		const button = createSwitchButton(toSearchUrl(pageUrl, isVideo ? "gif" : "video"), isVideo);
-		return () => button.remove();
-	}
-	function initPornhubHandler() {
-		const url = window.location.href;
-		if (!url.includes("pornhub.com")) return;
-		const tracker = new ElementTracker();
-		const restoreBackground = disableBackgroundPause();
-		const restoreFavicon = replaceFavicon();
-		dismissAgeDisclaimer(tracker);
-		unmuteGif(tracker);
-		showOriginalTitle(tracker);
-		const removeGifLinks = addGifLink(tracker);
-		const removeSearchSwitch = addSearchSwitch(url);
-		return () => {
-			restoreBackground();
-			restoreFavicon();
-			removeGifLinks();
-			removeSearchSwitch?.();
-		};
-	}
-	function initGreasyforkHandler() {
-		const url = window.location.href;
-		const isGreasy = url.includes("greasyfork.org");
-		const isSleazy = url.includes("sleazyfork.org");
-		if (!isGreasy && !isSleazy) return;
-		const target = url.replace(isGreasy ? "greasyfork" : "sleazyfork", isGreasy ? "sleazyfork" : "greasyfork");
-		const nav = document.querySelector("#site-nav > nav");
-		const li = document.createElement("li");
-		const link = document.createElement("a");
-		link.href = target;
-		link.textContent = isGreasy ? "SleazyFork" : "GreasyFork";
-		li.appendChild(link);
-		if (nav.firstChild) nav.insertBefore(li, nav.firstChild);
-		else nav.appendChild(li);
-		return () => li.remove();
-	}
-	function initTekjamHandler() {
-		const url = new URL(window.location.href);
-		if (url.hostname !== "www.tekjam.com" || !url.pathname.startsWith("/album/")) return;
-		const style = document.createElement("style");
-		style.textContent = `
-        .photos-list {
-            column-count: 4 !important;
-        }
-
-        [data-aview="large"] .photos-list {
-            column-count: auto !important;
-        }
-
-        .photos-list > * {
-            break-inside: avoid;
-        }
-
-        @media (max-width: 1199px) {
-            .photos-list {
-                column-count: 3 !important;
-            }
-
-            [data-aview="large"] .photos-list {
-                column-count: auto !important;
-            }
-        }
-
-        @media (max-width: 991px) {
-            span.view-toggle.d-only {
-                display: inline-flex !important;
-            }
-        }
-
-        @media (max-width: 767px) {
-            .photos-list {
-                column-count: 2 !important;
-            }
-
-            [data-aview="large"] .photos-list {
-                column-count: auto !important;
-            }
-        }
-    `;
-		(document.head || document.documentElement).appendChild(style);
-		return () => style.remove();
-	}
 	var PROMPT_HASH_KEY = "nsfw_prompt";
 	var IMAGEFREE_ORIGIN = "https://imagefree.org";
 	var IMAGEFREE_PATH = "/zh/";
@@ -531,9 +201,164 @@
 		}
 		return decodePlainText(value);
 	}
+	function openInBackground(url) {
+		if (typeof GM_openInTab === "function") {
+			GM_openInTab(url, { active: false });
+			return;
+		}
+		window.open(url, "_blank", "noopener,noreferrer");
+	}
+	var chatImagefree_exports = __exportAll({
+		default: () => initChatImagefreeHandler,
+		manifest: () => manifest$9
+	});
+	var OPEN_ALL_CLASS = "nsfw-imagefree-open-all";
+	var OPEN_ALL_ICON = "<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M15 3h6v6\"></path><path d=\"M10 14L21 3\"></path><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"></path></svg>";
+	var MAX_PROMPT_LENGTH$1 = 5e3;
+	var STRIP_SELECTOR = "button, svg, script, style";
+	var SITE_CONFIGS = [{
+		host: "venice.ai",
+		actions: ".minds-chat-message-actions",
+		message: ".assistant",
+		codeblocks: "div.codeblock",
+		code: "pre code, pre"
+	}, {
+		host: "grok.com",
+		actions: "[data-testid=\"response-footer-actions\"]",
+		message: "[id^=\"response-\"]",
+		bar: "[role=\"toolbar\"]",
+		codeblocks: "[data-markdown-code]",
+		code: "pre code, pre"
+	}];
+	function readCode(config, block) {
+		return block.querySelector(config.code)?.textContent?.trim().slice(0, MAX_PROMPT_LENGTH$1) || "";
+	}
+	function readMessageText(config, message) {
+		const clone = message.cloneNode(true);
+		clone.querySelectorAll(`${config.actions}, ${STRIP_SELECTOR}`).forEach((node) => node.remove());
+		return clone.textContent.replace(/\s+/g, " ").trim().slice(0, MAX_PROMPT_LENGTH$1);
+	}
+	function openAll(config, actions) {
+		const message = actions.closest(config.message);
+		if (!message) return;
+		const blocks = message.querySelectorAll(config.codeblocks);
+		if (!blocks.length) {
+			const prompt = readMessageText(config, message);
+			if (prompt) openInBackground(buildImagefreePromptUrl(prompt));
+			return;
+		}
+		for (const block of blocks) {
+			const prompt = readCode(config, block);
+			if (prompt) openInBackground(buildImagefreePromptUrl(prompt));
+		}
+	}
+	function createDecorator(config) {
+		const buttons = new Map();
+		function decorateActions(actions) {
+			if (!actions?.closest(config.message)) return;
+			const bar = config.bar && actions.querySelector(config.bar) || actions;
+			if (bar.querySelector(`.${OPEN_ALL_CLASS}`)) return;
+			const sample = bar.querySelector("button");
+			const button = document.createElement("button");
+			button.type = "button";
+			if (sample) {
+				button.className = sample.className;
+				if (sample.hasAttribute("data-icon-button")) button.setAttribute("data-icon-button", "");
+			}
+			button.classList.add(OPEN_ALL_CLASS);
+			button.setAttribute("aria-label", "在 Imagefree 中打开本回答");
+			button.title = "在后台打开 Imagefree：有代码块时逐个打开，否则用回答正文";
+			button.innerHTML = OPEN_ALL_ICON;
+			const onClick = () => openAll(config, actions);
+			button.addEventListener("click", onClick);
+			bar.appendChild(button);
+			buttons.set(button, onClick);
+		}
+		function dispose() {
+			for (const [button, onClick] of buttons) {
+				button.removeEventListener("click", onClick);
+				button.remove();
+			}
+			buttons.clear();
+		}
+		return {
+			decorateActions,
+			dispose
+		};
+	}
+	var manifest$9 = {
+		id: "chatImagefree",
+		order: 60,
+		init: initChatImagefreeHandler
+	};
+	function initChatImagefreeHandler() {
+		const { hostname } = window.location;
+		const config = SITE_CONFIGS.find((site) => hostname === site.host || hostname.endsWith(`.${site.host}`));
+		if (!config) return;
+		const { decorateActions, dispose } = createDecorator(config);
+		new ElementTracker().track(config.actions, decorateActions);
+		return dispose;
+	}
+	var createporn_exports = __exportAll({
+		default: () => initCreatepornHandler,
+		manifest: () => manifest$8
+	});
+	var TAG_HEADER_SELECTOR = "button[class*=\"justify-between\"]";
+	var SUPPORTED_HOSTS = ["createporn.com", "createaiasian.com"];
+	function isCreatePage() {
+		return window.location.pathname.split("/").includes("create");
+	}
+	function isTagHeader(button) {
+		return Boolean(button.querySelector(":scope > div") && button.querySelector(":scope > span:last-child > svg"));
+	}
+	function isExpanded(button) {
+		return button.querySelector("svg")?.classList.contains("rotate-180") ?? false;
+	}
+	var manifest$8 = {
+		id: "createporn",
+		order: 100,
+		init: initCreatepornHandler
+	};
+	function initCreatepornHandler() {
+		const { hostname } = window.location;
+		if (!SUPPORTED_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`))) return;
+		new ElementTracker().track(TAG_HEADER_SELECTOR, (button) => {
+			if (!isCreatePage() || !isTagHeader(button) || !isExpanded(button)) return;
+			button.click();
+		});
+	}
+	var greasyfork_exports = __exportAll({
+		default: () => initGreasyforkHandler,
+		manifest: () => manifest$7
+	});
+	var manifest$7 = {
+		id: "greasyfork",
+		order: 30,
+		init: initGreasyforkHandler
+	};
+	function initGreasyforkHandler() {
+		const url = window.location.href;
+		const isGreasy = url.includes("greasyfork.org");
+		const isSleazy = url.includes("sleazyfork.org");
+		if (!isGreasy && !isSleazy) return;
+		const target = url.replace(isGreasy ? "greasyfork" : "sleazyfork", isGreasy ? "sleazyfork" : "greasyfork");
+		const nav = document.querySelector("#site-nav > nav");
+		const li = document.createElement("li");
+		const link = document.createElement("a");
+		link.href = target;
+		link.textContent = isGreasy ? "SleazyFork" : "GreasyFork";
+		li.appendChild(link);
+		if (nav.firstChild) nav.insertBefore(li, nav.firstChild);
+		else nav.appendChild(li);
+		return () => li.remove();
+	}
 	var imagefree_fail_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#facc15\"/><path d=\"M32 14v22\" stroke=\"#1f2937\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"48\" r=\"4\" fill=\"#1f2937\"/></svg>\r\n";
 	var imagefree_generating_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"27\" fill=\"none\" stroke=\"#16a34a\" stroke-opacity=\".18\" stroke-width=\"9\"/><circle cx=\"32\" cy=\"32\" r=\"27\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-dasharray=\"118.75 50.89\" transform=\"rotate(9 32 32)\"/></svg>\r\n";
 	var imagefree_success_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#16a34a\"/><path d=\"M17 33l10 10 20-22\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\r\n";
+	var imagefree_exports = __exportAll({
+		default: () => initImagefreeHandler,
+		manifest: () => manifest$6
+	});
 	var PROMPT_SELECTOR = "#prompt";
 	var PREVIEW_SELECTOR = "#preview-container";
 	var GENERATE_SELECTOR = "#generate-btn";
@@ -723,6 +548,11 @@
 			image.style.height = original.height;
 		});
 	}
+	var manifest$6 = {
+		id: "imagefree",
+		order: 50,
+		init: initImagefreeHandler
+	};
 	function initImagefreeHandler() {
 		const { hostname } = window.location;
 		if (hostname !== "imagefree.org" && !hostname.endsWith(".imagefree.org")) return;
@@ -750,95 +580,10 @@
 			progressState = "idle";
 		};
 	}
-	function openInBackground(url) {
-		if (typeof GM_openInTab === "function") {
-			GM_openInTab(url, { active: false });
-			return;
-		}
-		window.open(url, "_blank", "noopener,noreferrer");
-	}
-	var OPEN_ALL_CLASS = "nsfw-imagefree-open-all";
-	var OPEN_ALL_ICON = "<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M15 3h6v6\"></path><path d=\"M10 14L21 3\"></path><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"></path></svg>";
-	var MAX_PROMPT_LENGTH$1 = 5e3;
-	var STRIP_SELECTOR = "button, svg, script, style";
-	var SITE_CONFIGS = [{
-		host: "venice.ai",
-		actions: ".minds-chat-message-actions",
-		message: ".assistant",
-		codeblocks: "div.codeblock",
-		code: "pre code, pre"
-	}, {
-		host: "grok.com",
-		actions: "[data-testid=\"response-footer-actions\"]",
-		message: "[id^=\"response-\"]",
-		bar: "[role=\"toolbar\"]",
-		codeblocks: "[data-markdown-code]",
-		code: "pre code, pre"
-	}];
-	function readCode(config, block) {
-		return block.querySelector(config.code)?.textContent?.trim().slice(0, MAX_PROMPT_LENGTH$1) || "";
-	}
-	function readMessageText(config, message) {
-		const clone = message.cloneNode(true);
-		clone.querySelectorAll(`${config.actions}, ${STRIP_SELECTOR}`).forEach((node) => node.remove());
-		return clone.textContent.replace(/\s+/g, " ").trim().slice(0, MAX_PROMPT_LENGTH$1);
-	}
-	function openAll(config, actions) {
-		const message = actions.closest(config.message);
-		if (!message) return;
-		const blocks = message.querySelectorAll(config.codeblocks);
-		if (!blocks.length) {
-			const prompt = readMessageText(config, message);
-			if (prompt) openInBackground(buildImagefreePromptUrl(prompt));
-			return;
-		}
-		for (const block of blocks) {
-			const prompt = readCode(config, block);
-			if (prompt) openInBackground(buildImagefreePromptUrl(prompt));
-		}
-	}
-	function createDecorator(config) {
-		const buttons = new Map();
-		function decorateActions(actions) {
-			if (!actions?.closest(config.message)) return;
-			const bar = config.bar && actions.querySelector(config.bar) || actions;
-			if (bar.querySelector(`.${OPEN_ALL_CLASS}`)) return;
-			const sample = bar.querySelector("button");
-			const button = document.createElement("button");
-			button.type = "button";
-			if (sample) {
-				button.className = sample.className;
-				if (sample.hasAttribute("data-icon-button")) button.setAttribute("data-icon-button", "");
-			}
-			button.classList.add(OPEN_ALL_CLASS);
-			button.setAttribute("aria-label", "在 Imagefree 中打开本回答");
-			button.title = "在后台打开 Imagefree：有代码块时逐个打开，否则用回答正文";
-			button.innerHTML = OPEN_ALL_ICON;
-			const onClick = () => openAll(config, actions);
-			button.addEventListener("click", onClick);
-			bar.appendChild(button);
-			buttons.set(button, onClick);
-		}
-		function dispose() {
-			for (const [button, onClick] of buttons) {
-				button.removeEventListener("click", onClick);
-				button.remove();
-			}
-			buttons.clear();
-		}
-		return {
-			decorateActions,
-			dispose
-		};
-	}
-	function initChatImagefreeHandler() {
-		const { hostname } = window.location;
-		const config = SITE_CONFIGS.find((site) => hostname === site.host || hostname.endsWith(`.${site.host}`));
-		if (!config) return;
-		const { decorateActions, dispose } = createDecorator(config);
-		new ElementTracker().track(config.actions, decorateActions);
-		return dispose;
-	}
+	var photoGrid_exports = __exportAll({
+		default: () => initPhotoGridHandler,
+		manifest: () => manifest$5
+	});
 	var GRID_ATTR = "data-photo-grid";
 	var MIN_ITEMS = 6;
 	var MIN_THUMB = 48;
@@ -1188,6 +933,11 @@
 		styleElement = null;
 		states = new WeakMap();
 	}
+	var manifest$5 = {
+		id: "photoGrid",
+		order: 70,
+		init: initPhotoGridHandler
+	};
 	function initPhotoGridHandler() {
 		if (isExcludedHost()) return;
 		const style = document.createElement("style");
@@ -1213,6 +963,480 @@
 		};
 		window.addEventListener("resize", resizeHandler);
 		return teardown;
+	}
+	var restore = null;
+	function disableBackgroundPause() {
+		if (restore) return restore;
+		Object.defineProperty(document, "hidden", {
+			configurable: true,
+			get: () => false
+		});
+		Object.defineProperty(document, "visibilityState", {
+			configurable: true,
+			get: () => "visible"
+		});
+		const addEventListener = EventTarget.prototype.addEventListener;
+		EventTarget.prototype.addEventListener = function(type, listener, options) {
+			if (type === "visibilitychange") return;
+			return addEventListener.call(this, type, listener, options);
+		};
+		const pause = HTMLMediaElement.prototype.pause;
+		HTMLMediaElement.prototype.pause = function() {
+			if (document.hidden) return;
+			return pause.apply(this, arguments);
+		};
+		restore = () => {
+			delete document.hidden;
+			delete document.visibilityState;
+			EventTarget.prototype.addEventListener = addEventListener;
+			HTMLMediaElement.prototype.pause = pause;
+			restore = null;
+		};
+		return restore;
+	}
+	var FAVICON_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\">\r\n    <circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#000\"/>\r\n    <circle cx=\"32\" cy=\"32\" r=\"26.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\"/>\r\n    <!-- PH 已转轮廓（Liberation Sans Regular 26px），bbox 中心对齐 (32,32)，不依赖字体和 dominant-baseline -->\r\n    <path fill=\"#fff\" d=\"M29.91 28.44Q29.91 30.98 28.25 32.48Q26.59 33.97 23.75 33.97L18.49 33.97L18.49 40.94L16.07 40.94L16.07 23.06L23.6 23.06Q26.6 23.06 28.25 24.47Q29.91 25.87 29.91 28.44ZM27.47 28.46Q27.47 25 23.3 25L18.49 25L18.49 32.06L23.41 32.06Q27.47 32.06 27.47 28.46ZM45.51 40.94L45.51 32.65L35.83 32.65L35.83 40.94L33.41 40.94L33.41 23.06L35.83 23.06L35.83 30.62L45.51 30.62L45.51 23.06L47.93 23.06L47.93 40.94L45.51 40.94Z\"/>\r\n</svg>\r\n");
+	function replaceFavicon() {
+		const links = [...document.querySelectorAll("link[rel*=\"icon\"]")];
+		const originals = links.map((link) => ({
+			href: link.href,
+			type: link.type
+		}));
+		for (const link of links) {
+			link.href = FAVICON_URL;
+			link.type = "image/svg+xml";
+		}
+		return () => {
+			links.forEach((link, index) => {
+				if (!link.isConnected) return;
+				link.href = originals[index].href;
+				link.type = originals[index].type;
+			});
+		};
+	}
+	var AGE_DISCLAIMER = ".modalMTubes.ageDisclaimer";
+	var AGE_ENTER_BUTTON = ".buttonOver18, .js-closeAgeModal";
+	var VOLUME_TOGGLE = "#js-volumeToggle";
+	var TITLE_CONTAINER = ".title-container, .headerWrap";
+	var TITLE_TEXT = "h1 .inlineFree, .inlineFree";
+	var ORIGINAL_TITLE_BUTTON = ".js-originalTranslation";
+	var TRANSLATED_TITLE = ".swapTitle";
+	var GIF_WRAPPER = "div[data-gif]";
+	var GIF_LINK_BUTTON_CLASS = "custom-gif-link-btn";
+	var GIF_LINK_BUTTON = `.${GIF_LINK_BUTTON_CLASS}`;
+	function dismissAgeDisclaimer(tracker) {
+		tracker.track(AGE_DISCLAIMER, (modal) => {
+			const enterButton = modal.querySelector(AGE_ENTER_BUTTON);
+			if (enterButton) enterButton.click();
+			modal.style.display = "none";
+			modal.remove();
+			document.body.style.overflow = "auto";
+			document.documentElement.style.overflow = "auto";
+		});
+	}
+	function unmuteGif(tracker) {
+		tracker.track(VOLUME_TOGGLE, (volumeButton) => {
+			volumeButton.classList.remove("muted");
+		});
+	}
+	function showOriginalTitle(tracker) {
+		tracker.track(TITLE_CONTAINER, (container) => {
+			const title = container.querySelector(TITLE_TEXT);
+			const button = container.querySelector(ORIGINAL_TITLE_BUTTON);
+			const translatedTitle = button ? button.querySelector(TRANSLATED_TITLE) : null;
+			if (window.VIDEO_SHOW?.videoTitleOriginal && title) {
+				const originalTitle = window.VIDEO_SHOW.videoTitleOriginal.trim();
+				const currentTitle = title.innerHTML.trim();
+				document.title = originalTitle;
+				if (currentTitle !== originalTitle) {
+					title.innerHTML = originalTitle;
+					window.titleWrapper = title;
+					if (button) button.classList.add("original");
+					if (translatedTitle) translatedTitle.textContent = window.VIDEO_SHOW.seeTranslatedTitle || "查看翻译标题";
+				}
+			}
+		});
+	}
+	function addGifLink(tracker) {
+		const pendingTimers = new Set();
+		tracker.track(GIF_WRAPPER, (wrapper) => {
+			if (wrapper.querySelector(".custom-gif-link-btn")) return;
+			const button = document.createElement("a");
+			button.href = wrapper.getAttribute("data-gif");
+			button.target = "_blank";
+			button.innerText = "GIF";
+			button.className = GIF_LINK_BUTTON_CLASS;
+			Object.assign(button.style, {
+				position: "absolute",
+				right: "2px",
+				bottom: "2px",
+				width: "auto",
+				backgroundColor: "rgba(0, 0, 0, 0.6)",
+				color: "#fff",
+				padding: "2px 4px",
+				borderRadius: "3px",
+				fontSize: "12px",
+				zIndex: "10",
+				pointerEvents: "auto"
+			});
+			wrapper.parentElement?.appendChild(button);
+			const timer = setTimeout(() => {
+				pendingTimers.delete(timer);
+				if (wrapper.isConnected && !wrapper.contains(button)) wrapper.appendChild(button);
+			}, 1500);
+			pendingTimers.add(timer);
+		});
+		return () => {
+			pendingTimers.forEach(clearTimeout);
+			pendingTimers.clear();
+			document.querySelectorAll(GIF_LINK_BUTTON).forEach((button) => button.remove());
+		};
+	}
+	function cleanSearchTerm(term) {
+		return term.replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+	}
+	function cleanGifSearch(pageUrl) {
+		const term = pageUrl.searchParams.get("search");
+		if (!term) return false;
+		const cleaned = cleanSearchTerm(term);
+		if (cleaned === term) return false;
+		pageUrl.searchParams.set("search", cleaned);
+		return true;
+	}
+	function toSearchUrl(pageUrl, type) {
+		pageUrl.pathname = `/${type}/search`;
+		if (type.startsWith("gif")) cleanGifSearch(pageUrl);
+		return pageUrl;
+	}
+	function createSwitchButton(pageUrl, isVideo) {
+		const button = document.createElement("a");
+		button.textContent = isVideo ? "ToGIF" : "ToVideo";
+		button.href = pageUrl.href;
+		Object.assign(button.style, {
+			position: "fixed",
+			bottom: "20px",
+			right: "20px",
+			padding: "6px 8px",
+			zIndex: 10,
+			backgroundColor: "#ff9900",
+			color: "white",
+			border: "none",
+			borderRadius: "999px",
+			cursor: "pointer",
+			fontSize: "14px",
+			boxShadow: "0 2px 5px rgba(0,0,0,0.3)"
+		});
+		document.body.appendChild(button);
+		return button;
+	}
+	function addSearchSwitch(url) {
+		if (!url.includes("search")) return;
+		const pageUrl = new URL(url);
+		if (/^\/gifs?\/search\/?$/.test(pageUrl.pathname) && cleanGifSearch(pageUrl)) {
+			window.location.replace(pageUrl.href);
+			return;
+		}
+		const pageType = pageUrl.pathname.match(/^\/(video|gif|gifs)$/)?.[1];
+		if (pageType) {
+			window.location.replace(toSearchUrl(pageUrl, pageType).href);
+			return;
+		}
+		const isVideo = pageUrl.pathname.startsWith("/video");
+		const button = createSwitchButton(toSearchUrl(pageUrl, isVideo ? "gif" : "video"), isVideo);
+		return () => button.remove();
+	}
+	var pornhub_exports = __exportAll({
+		default: () => initPornhubHandler,
+		manifest: () => manifest$4
+	});
+	var manifest$4 = {
+		id: "pornhub",
+		order: 20,
+		init: initPornhubHandler
+	};
+	function initPornhubHandler() {
+		const url = window.location.href;
+		if (!url.includes("pornhub.com")) return;
+		const tracker = new ElementTracker();
+		const restoreBackground = disableBackgroundPause();
+		const restoreFavicon = replaceFavicon();
+		dismissAgeDisclaimer(tracker);
+		unmuteGif(tracker);
+		showOriginalTitle(tracker);
+		const removeGifLinks = addGifLink(tracker);
+		const removeSearchSwitch = addSearchSwitch(url);
+		return () => {
+			restoreBackground();
+			restoreFavicon();
+			removeGifLinks();
+			removeSearchSwitch?.();
+		};
+	}
+	var raindrop_exports = __exportAll({
+		default: () => initRaindropHandler,
+		manifest: () => manifest$3
+	});
+	var MOBILE_QUERY = "(hover: none), (pointer: coarse), (max-width: 767px)";
+	var RBD_HANDLE = "[data-rbd-drag-handle-draggable-id]";
+	var RBD_EXPAND = ".expand-Wpo0";
+	var RBD_LIFTED = "[data-rbd-draggable-id][style*=\"position: fixed\"]";
+	var STYLE = `
+.element-DxJD .actions-iba3 {
+    /* 站点原本 position: absolute; top/right: var(--padding-medium)，只在悬停时 display: grid */
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    grid-column: 2;
+    margin: 2px 0 6px;
+    padding-inline-start: calc(var(--padding-medium) - var(--padding-mini));
+}
+/* 极窄屏（卡片只有 120px 宽）放不下三个按钮，换行而不是被裁掉 */
+.element-DxJD .actions-iba3 > * { flex: 0 0 auto; }
+
+/* 标签编辑页：删除叉同样只在 :hover 下出现，触屏上换成常显 */
+.token-IUgz .close-kBsL { display: block !important; }
+.token-IUgz .icon-IS5D { display: none !important; }
+`;
+	var JITTER_PX = 8;
+	var PENDING_SAFETY_MS = 250;
+	var BRIDGE_EVENTS = [
+		"touchmove",
+		"touchend",
+		"touchcancel"
+	];
+	var cleanup = null;
+	function isDragLifted() {
+		return Boolean(document.querySelector(RBD_LIFTED));
+	}
+	function findScrollParent(el) {
+		let node = el?.parentElement;
+		while (node && node !== document.body) {
+			const style = getComputedStyle(node);
+			if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight) return node;
+			node = node.parentElement;
+		}
+		return null;
+	}
+	function enable() {
+		const style = document.createElement("style");
+		style.dataset.nsfwRd = "1";
+		style.textContent = `@media ${MOBILE_QUERY} {${STYLE}
+/* 长按时不要弹出文字选择/系统菜单（iOS 的 callout），拖拽由 rbd 接管 */
+${RBD_HANDLE} {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}}`;
+		document.head.appendChild(style);
+		let pending = null;
+		let bridge = null;
+		let scrollFreeze = null;
+		const releaseScrollFreeze = () => {
+			if (!scrollFreeze) return;
+			scrollFreeze.el.removeEventListener("scroll", scrollFreeze.onScroll);
+			scrollFreeze = null;
+		};
+		const freezeScroll = (el) => {
+			if (scrollFreeze || !el) return;
+			const top = el.scrollTop;
+			let locked = false;
+			const onScroll = () => {
+				if (locked) return;
+				if (el.scrollTop === top) return;
+				locked = true;
+				el.scrollTop = top;
+				requestAnimationFrame(() => {
+					locked = false;
+				});
+			};
+			el.addEventListener("scroll", onScroll, { passive: true });
+			scrollFreeze = {
+				el,
+				onScroll
+			};
+		};
+		const clearBridge = () => {
+			if (!bridge) return;
+			for (const type of BRIDGE_EVENTS) bridge.target.removeEventListener(type, onBridgedEvent);
+			bridge = null;
+		};
+		const onBridgedEvent = (event) => {
+			if (!bridge) return;
+			const target = bridge.target;
+			const ended = event.type !== "touchmove";
+			if (target.isConnected) {
+				if (ended) clearBridge();
+				return;
+			}
+			if (!isDragLifted()) {
+				if (ended) clearBridge();
+				return;
+			}
+			freezeScroll(bridge.scrollEl);
+			event.preventDefault();
+			const forwarded = new TouchEvent(event.type, {
+				touches: Array.from(event.touches),
+				targetTouches: Array.from(event.targetTouches),
+				changedTouches: Array.from(event.changedTouches),
+				bubbles: true,
+				cancelable: true,
+				composed: true
+			});
+			forwarded.nsfwRdForwarded = true;
+			document.dispatchEvent(forwarded);
+			if (ended) {
+				clearBridge();
+				releaseScrollFreeze();
+			}
+		};
+		const watchTarget = (target, scrollEl) => {
+			clearBridge();
+			bridge = {
+				target,
+				scrollEl
+			};
+			for (const type of BRIDGE_EVENTS) target.addEventListener(type, onBridgedEvent, { passive: false });
+		};
+		const onTouchStart = (event) => {
+			pending = null;
+			if (event.touches.length !== 1) return;
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const handle = target.closest(RBD_HANDLE);
+			if (!handle) return;
+			const interactive = target.closest("button, input, textarea, select, [contenteditable], [role=\"button\"]");
+			if (interactive && interactive !== handle) return;
+			const touch = event.touches[0];
+			const scrollEl = findScrollParent(handle);
+			if (!isDragLifted()) releaseScrollFreeze();
+			freezeScroll(scrollEl);
+			pending = {
+				x: touch.clientX,
+				y: touch.clientY,
+				at: performance.now(),
+				scrollEl
+			};
+			watchTarget(target, scrollEl);
+		};
+		const onTouchMove = (event) => {
+			if (event.nsfwRdForwarded) return;
+			if (!pending) return;
+			if (event.touches.length !== 1) {
+				pending = null;
+				return;
+			}
+			const touch = event.touches[0];
+			if (Math.hypot(touch.clientX - pending.x, touch.clientY - pending.y) > JITTER_PX) {
+				if (!isDragLifted()) releaseScrollFreeze();
+				pending = null;
+				return;
+			}
+			if (isDragLifted()) {
+				freezeScroll(pending.scrollEl);
+				pending = null;
+				return;
+			}
+			if (performance.now() - pending.at > PENDING_SAFETY_MS) {
+				pending = null;
+				return;
+			}
+			event.stopPropagation();
+		};
+		const onTouchEnd = (event) => {
+			if (event.nsfwRdForwarded) return;
+			pending = null;
+			releaseScrollFreeze();
+		};
+		const onRowClick = (event) => {
+			if (event.defaultPrevented) return;
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const handle = target.closest(RBD_HANDLE);
+			if (!handle) return;
+			const control = target.closest(`${RBD_EXPAND}, [role="button"], button, input, textarea, select, [contenteditable]`);
+			if (control && control !== handle) return;
+			const item = handle.querySelector("[role=listitem]");
+			if (!item) return;
+			if (!item.className.split(/\s+/).some((name) => name.startsWith("collapsed-") || name.startsWith("expanded-"))) return;
+			const expand = handle.querySelector(RBD_EXPAND);
+			if (!expand) return;
+			const link = handle.querySelector("a[href]");
+			if (!link) return;
+			let path;
+			try {
+				path = new URL(link.href, location.href).pathname;
+			} catch {
+				return;
+			}
+			if (path !== location.pathname) return;
+			event.preventDefault();
+			event.stopPropagation();
+			const swallowMouseDown = (downEvent) => downEvent.stopPropagation();
+			const fire = (type, buttons) => expand.dispatchEvent(new MouseEvent(type, {
+				bubbles: true,
+				cancelable: true,
+				view: document.defaultView,
+				button: 0,
+				buttons
+			}));
+			document.addEventListener("mousedown", swallowMouseDown);
+			try {
+				fire("mousedown", 1);
+			} finally {
+				document.removeEventListener("mousedown", swallowMouseDown);
+			}
+			fire("mouseup", 0);
+			fire("click", 0);
+		};
+		const options = {
+			capture: true,
+			passive: true
+		};
+		document.addEventListener("click", onRowClick, true);
+		document.addEventListener("touchstart", onTouchStart, options);
+		document.addEventListener("touchmove", onTouchMove, options);
+		document.addEventListener("touchend", onTouchEnd, options);
+		document.addEventListener("touchcancel", onTouchEnd, options);
+		return () => {
+			style.remove();
+			document.removeEventListener("click", onRowClick, true);
+			document.removeEventListener("touchstart", onTouchStart, options);
+			document.removeEventListener("touchmove", onTouchMove, options);
+			document.removeEventListener("touchend", onTouchEnd, options);
+			document.removeEventListener("touchcancel", onTouchEnd, options);
+			clearBridge();
+			releaseScrollFreeze();
+			pending = null;
+		};
+	}
+	var manifest$3 = {
+		id: "raindrop",
+		order: 90,
+		init: initRaindropHandler
+	};
+	function initRaindropHandler() {
+		if (window.location.hostname !== "app.raindrop.io") return;
+		const media = window.matchMedia(MOBILE_QUERY);
+		const sync = () => {
+			if (media.matches) {
+				if (!cleanup) cleanup = enable();
+			} else if (cleanup) {
+				cleanup();
+				cleanup = null;
+			}
+		};
+		sync();
+		const listen = media.addEventListener ? "addEventListener" : "addListener";
+		const unlisten = media.addEventListener ? "removeEventListener" : "removeListener";
+		media[listen]("change", sync);
+		return () => {
+			media[unlisten]("change", sync);
+			cleanup?.();
+			cleanup = null;
+		};
 	}
 	var TTS_PATH = "/api/tts";
 	var OFFICIAL_MESSAGE_DELETE_SELECTOR = [
@@ -7620,6 +7844,15 @@ ${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
 			}
 		};
 	}
+	var sichang_exports = __exportAll({
+		default: () => initSichangHandler,
+		manifest: () => manifest$2
+	});
+	var manifest$2 = {
+		id: "sichang",
+		order: 80,
+		init: initSichangHandler
+	};
 	function initSichangHandler() {
 		if (window.location.hostname !== "sichang.xyz") return;
 		const ui = createPanel();
@@ -7764,283 +7997,194 @@ ${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
 			ui.dispose();
 		};
 	}
-	var MOBILE_QUERY = "(hover: none), (pointer: coarse), (max-width: 767px)";
-	var RBD_HANDLE = "[data-rbd-drag-handle-draggable-id]";
-	var RBD_EXPAND = ".expand-Wpo0";
-	var RBD_LIFTED = "[data-rbd-draggable-id][style*=\"position: fixed\"]";
-	var STYLE = `
-.element-DxJD .actions-iba3 {
-    /* 站点原本 position: absolute; top/right: var(--padding-medium)，只在悬停时 display: grid */
-    position: relative;
-    inset: auto;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    grid-column: 2;
-    margin: 2px 0 6px;
-    padding-inline-start: calc(var(--padding-medium) - var(--padding-mini));
-}
-/* 极窄屏（卡片只有 120px 宽）放不下三个按钮，换行而不是被裁掉 */
-.element-DxJD .actions-iba3 > * { flex: 0 0 auto; }
+	var tekjam_exports = __exportAll({
+		default: () => initTekjamHandler,
+		manifest: () => manifest$1
+	});
+	var manifest$1 = {
+		id: "tekjam",
+		order: 40,
+		init: initTekjamHandler
+	};
+	function initTekjamHandler() {
+		const url = new URL(window.location.href);
+		if (url.hostname !== "www.tekjam.com" || !url.pathname.startsWith("/album/")) return;
+		const style = document.createElement("style");
+		style.textContent = `
+        .photos-list {
+            column-count: 4 !important;
+        }
 
-/* 标签编辑页：删除叉同样只在 :hover 下出现，触屏上换成常显 */
-.token-IUgz .close-kBsL { display: block !important; }
-.token-IUgz .icon-IS5D { display: none !important; }
-`;
-	var JITTER_PX = 8;
-	var PENDING_SAFETY_MS = 250;
-	var BRIDGE_EVENTS = [
-		"touchmove",
-		"touchend",
-		"touchcancel"
-	];
-	var cleanup = null;
-	function isDragLifted() {
-		return Boolean(document.querySelector(RBD_LIFTED));
+        [data-aview="large"] .photos-list {
+            column-count: auto !important;
+        }
+
+        .photos-list > * {
+            break-inside: avoid;
+        }
+
+        @media (max-width: 1199px) {
+            .photos-list {
+                column-count: 3 !important;
+            }
+
+            [data-aview="large"] .photos-list {
+                column-count: auto !important;
+            }
+        }
+
+        @media (max-width: 991px) {
+            span.view-toggle.d-only {
+                display: inline-flex !important;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .photos-list {
+                column-count: 2 !important;
+            }
+
+            [data-aview="large"] .photos-list {
+                column-count: auto !important;
+            }
+        }
+    `;
+		(document.head || document.documentElement).appendChild(style);
+		return () => style.remove();
 	}
-	function findScrollParent(el) {
-		let node = el?.parentElement;
-		while (node && node !== document.body) {
-			const style = getComputedStyle(node);
-			if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight) return node;
-			node = node.parentElement;
-		}
+	var video_exports = __exportAll({
+		default: () => initVideoHandler,
+		manifest: () => manifest
+	});
+	var VOLUME = .5;
+	var MAX_UNMUTE_ATTEMPTS = 2;
+	var attempts = new WeakMap();
+	function applyVolume(video) {
+		video.volume = VOLUME;
+	}
+	function isMuteButton(button, action) {
+		const label = (button.getAttribute("aria-label") || "").trim().toLowerCase();
+		if (!label) return false;
+		if (action === "unmute") return label.includes("unmute") || label.includes("取消静音") || label.includes("开启声音");
+		return (label === "mute" || label.includes("静音") || label.includes("关闭声音")) && !label.includes("unmute") && !label.includes("取消静音");
+	}
+	function findMuteButton(video, action) {
+		let root = video.parentElement;
+		for (let depth = 0; depth < 4 && root; depth++, root = root.parentElement) for (const button of root.querySelectorAll("button[aria-label]")) if (!button.disabled && isMuteButton(button, action)) return button;
 		return null;
 	}
-	function enable() {
-		const style = document.createElement("style");
-		style.dataset.nsfwRd = "1";
-		style.textContent = `@media ${MOBILE_QUERY} {${STYLE}
-/* 长按时不要弹出文字选择/系统菜单（iOS 的 callout），拖拽由 rbd 接管 */
-${RBD_HANDLE} {
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
-}}`;
-		document.head.appendChild(style);
-		let pending = null;
-		let bridge = null;
-		let scrollFreeze = null;
-		const releaseScrollFreeze = () => {
-			if (!scrollFreeze) return;
-			scrollFreeze.el.removeEventListener("scroll", scrollFreeze.onScroll);
-			scrollFreeze = null;
-		};
-		const freezeScroll = (el) => {
-			if (scrollFreeze || !el) return;
-			const top = el.scrollTop;
-			let locked = false;
-			const onScroll = () => {
-				if (locked) return;
-				if (el.scrollTop === top) return;
-				locked = true;
-				el.scrollTop = top;
-				requestAnimationFrame(() => {
-					locked = false;
-				});
-			};
-			el.addEventListener("scroll", onScroll, { passive: true });
-			scrollFreeze = {
-				el,
-				onScroll
-			};
-		};
-		const clearBridge = () => {
-			if (!bridge) return;
-			for (const type of BRIDGE_EVENTS) bridge.target.removeEventListener(type, onBridgedEvent);
-			bridge = null;
-		};
-		const onBridgedEvent = (event) => {
-			if (!bridge) return;
-			const target = bridge.target;
-			const ended = event.type !== "touchmove";
-			if (target.isConnected) {
-				if (ended) clearBridge();
-				return;
-			}
-			if (!isDragLifted()) {
-				if (ended) clearBridge();
-				return;
-			}
-			freezeScroll(bridge.scrollEl);
-			event.preventDefault();
-			const forwarded = new TouchEvent(event.type, {
-				touches: Array.from(event.touches),
-				targetTouches: Array.from(event.targetTouches),
-				changedTouches: Array.from(event.changedTouches),
-				bubbles: true,
-				cancelable: true,
-				composed: true
-			});
-			forwarded.nsfwRdForwarded = true;
-			document.dispatchEvent(forwarded);
-			if (ended) {
-				clearBridge();
-				releaseScrollFreeze();
-			}
-		};
-		const watchTarget = (target, scrollEl) => {
-			clearBridge();
-			bridge = {
-				target,
-				scrollEl
-			};
-			for (const type of BRIDGE_EVENTS) target.addEventListener(type, onBridgedEvent, { passive: false });
-		};
-		const onTouchStart = (event) => {
-			pending = null;
-			if (event.touches.length !== 1) return;
-			const target = event.target;
-			if (!(target instanceof Element)) return;
-			const handle = target.closest(RBD_HANDLE);
-			if (!handle) return;
-			const interactive = target.closest("button, input, textarea, select, [contenteditable], [role=\"button\"]");
-			if (interactive && interactive !== handle) return;
-			const touch = event.touches[0];
-			const scrollEl = findScrollParent(handle);
-			if (!isDragLifted()) releaseScrollFreeze();
-			freezeScroll(scrollEl);
-			pending = {
-				x: touch.clientX,
-				y: touch.clientY,
-				at: performance.now(),
-				scrollEl
-			};
-			watchTarget(target, scrollEl);
-		};
-		const onTouchMove = (event) => {
-			if (event.nsfwRdForwarded) return;
-			if (!pending) return;
-			if (event.touches.length !== 1) {
-				pending = null;
-				return;
-			}
-			const touch = event.touches[0];
-			if (Math.hypot(touch.clientX - pending.x, touch.clientY - pending.y) > JITTER_PX) {
-				if (!isDragLifted()) releaseScrollFreeze();
-				pending = null;
-				return;
-			}
-			if (isDragLifted()) {
-				freezeScroll(pending.scrollEl);
-				pending = null;
-				return;
-			}
-			if (performance.now() - pending.at > PENDING_SAFETY_MS) {
-				pending = null;
-				return;
-			}
-			event.stopPropagation();
-		};
-		const onTouchEnd = (event) => {
-			if (event.nsfwRdForwarded) return;
-			pending = null;
-			releaseScrollFreeze();
-		};
-		const onRowClick = (event) => {
-			if (event.defaultPrevented) return;
-			const target = event.target;
-			if (!(target instanceof Element)) return;
-			const handle = target.closest(RBD_HANDLE);
-			if (!handle) return;
-			const control = target.closest(`${RBD_EXPAND}, [role="button"], button, input, textarea, select, [contenteditable]`);
-			if (control && control !== handle) return;
-			const item = handle.querySelector("[role=listitem]");
-			if (!item) return;
-			if (!item.className.split(/\s+/).some((name) => name.startsWith("collapsed-") || name.startsWith("expanded-"))) return;
-			const expand = handle.querySelector(RBD_EXPAND);
-			if (!expand) return;
-			const link = handle.querySelector("a[href]");
-			if (!link) return;
-			let path;
-			try {
-				path = new URL(link.href, location.href).pathname;
-			} catch {
-				return;
-			}
-			if (path !== location.pathname) return;
-			event.preventDefault();
-			event.stopPropagation();
-			const swallowMouseDown = (downEvent) => downEvent.stopPropagation();
-			const fire = (type, buttons) => expand.dispatchEvent(new MouseEvent(type, {
-				bubbles: true,
-				cancelable: true,
-				view: document.defaultView,
-				button: 0,
-				buttons
-			}));
-			document.addEventListener("mousedown", swallowMouseDown);
-			try {
-				fire("mousedown", 1);
-			} finally {
-				document.removeEventListener("mousedown", swallowMouseDown);
-			}
-			fire("mouseup", 0);
-			fire("click", 0);
-		};
-		const options = {
-			capture: true,
-			passive: true
-		};
-		document.addEventListener("click", onRowClick, true);
-		document.addEventListener("touchstart", onTouchStart, options);
-		document.addEventListener("touchmove", onTouchMove, options);
-		document.addEventListener("touchend", onTouchEnd, options);
-		document.addEventListener("touchcancel", onTouchEnd, options);
-		return () => {
-			style.remove();
-			document.removeEventListener("click", onRowClick, true);
-			document.removeEventListener("touchstart", onTouchStart, options);
-			document.removeEventListener("touchmove", onTouchMove, options);
-			document.removeEventListener("touchend", onTouchEnd, options);
-			document.removeEventListener("touchcancel", onTouchEnd, options);
-			clearBridge();
-			releaseScrollFreeze();
-			pending = null;
-		};
-	}
-	function initRaindropHandler() {
-		if (window.location.hostname !== "app.raindrop.io") return;
-		const media = window.matchMedia(MOBILE_QUERY);
-		const sync = () => {
-			if (media.matches) {
-				if (!cleanup) cleanup = enable();
-			} else if (cleanup) {
-				cleanup();
-				cleanup = null;
-			}
-		};
-		sync();
-		const listen = media.addEventListener ? "addEventListener" : "addListener";
-		const unlisten = media.addEventListener ? "removeEventListener" : "removeListener";
-		media[listen]("change", sync);
-		return () => {
-			media[unlisten]("change", sync);
-			cleanup?.();
-			cleanup = null;
-		};
-	}
-	var TAG_HEADER_SELECTOR = "button[class*=\"justify-between\"]";
-	var SUPPORTED_HOSTS = ["createporn.com", "createaiasian.com"];
-	function isCreatePage() {
-		return window.location.pathname.split("/").includes("create");
-	}
-	function isTagHeader(button) {
-		return Boolean(button.querySelector(":scope > div") && button.querySelector(":scope > span:last-child > svg"));
-	}
-	function isExpanded(button) {
-		return button.querySelector("svg")?.classList.contains("rotate-180") ?? false;
-	}
-	function initCreatepornHandler() {
-		const { hostname } = window.location;
-		if (!SUPPORTED_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`))) return;
-		new ElementTracker().track(TAG_HEADER_SELECTOR, (button) => {
-			if (!isCreatePage() || !isTagHeader(button) || !isExpanded(button)) return;
+	function unmute(video) {
+		applyVolume(video);
+		if (!video.muted) return;
+		const button = findMuteButton(video, "unmute");
+		if (button) {
 			button.click();
+			if (video.muted) video.muted = false;
+		} else video.muted = false;
+	}
+	function tryUnmute(video) {
+		applyVolume(video);
+		if (!video.muted) return;
+		if (!hasUserActivation() && video.autoplay) return;
+		const wasPlaying = !video.paused;
+		unmute(video);
+		if (!wasPlaying || !video.paused) return;
+		requestAnimationFrame(() => {
+			if (!video.paused) return;
+			const button = findMuteButton(video, "mute");
+			if (button) button.click();
+			if (!video.muted) video.muted = true;
+			video.play().catch(() => {});
 		});
 	}
+	function enforceUnmuted(video) {
+		if (!video.muted) return;
+		const count = attempts.get(video) || 0;
+		if (count >= MAX_UNMUTE_ATTEMPTS) return;
+		attempts.set(video, count + 1);
+		tryUnmute(video);
+	}
+	function hasUserActivation() {
+		return navigator.userActivation?.hasBeenActive ?? false;
+	}
+	var manifest = {
+		id: "video",
+		order: 10,
+		init: initVideoHandler
+	};
+	function initVideoHandler() {
+		new ElementTracker().track("video", (video) => {
+			tryUnmute(video);
+			if (window.location.href.includes("musedam.cc")) video.play().catch(() => {});
+		});
+		const onMediaEvent = (event) => {
+			if (!(event.target instanceof HTMLVideoElement)) return;
+			const video = event.target;
+			queueMicrotask(() => enforceUnmuted(video));
+		};
+		const onGesture = (event) => {
+			if (!event.isTrusted) return;
+			document.querySelectorAll("video").forEach(unmute);
+			document.removeEventListener("pointerdown", onGesture, true);
+			document.removeEventListener("keydown", onGesture, true);
+		};
+		document.addEventListener("loadeddata", onMediaEvent, true);
+		document.addEventListener("canplay", onMediaEvent, true);
+		document.addEventListener("playing", onMediaEvent, true);
+		document.addEventListener("pointerdown", onGesture, true);
+		document.addEventListener("keydown", onGesture, true);
+		return () => {
+			document.removeEventListener("loadeddata", onMediaEvent, true);
+			document.removeEventListener("canplay", onMediaEvent, true);
+			document.removeEventListener("playing", onMediaEvent, true);
+			document.removeEventListener("pointerdown", onGesture, true);
+			document.removeEventListener("keydown", onGesture, true);
+		};
+	}
+	var project_config_default = {
+		id: "monkeyscripts",
+		name: "MonkeyScripts",
+		description: "为各类网站修补浏览体验的油猴脚本集",
+		fileName: "nsfw-tools.user.js",
+		repository: "https://github.com/sherlocknieh/NSFW"
+	};
+	var HANDLER_MATCHES = {
+		video: [
+			"https://musedam.cc/*",
+			"https://nsfw.xxx/*",
+			"https://rule34.xxx/*",
+			"https://anacams.com/post/*"
+		],
+		pornhub: ["https://*.pornhub.com/*"],
+		greasyfork: ["https://greasyfork.org/*", "https://sleazyfork.org/*"],
+		tekjam: ["https://www.tekjam.com/album/*"],
+		imagefree: ["https://*.imagefree.org/*"],
+		chatImagefree: ["https://venice.ai/*", "https://grok.com/*"],
+		photoGrid: [
+			"https://*.elitebabes.com/*",
+			"https://*.hotnakedwomen.com/*",
+			"https://*.hdpornpictures.com/*",
+			"https://*.pornpics.com/*"
+		],
+		sichang: ["https://sichang.xyz/*"],
+		raindrop: ["https://app.raindrop.io/*"],
+		createporn: ["https://*.createporn.com/*", "https://*.createaiasian.com/*"]
+	};
+	[...new Set(Object.values(HANDLER_MATCHES).flat())];
+	var HANDLER_MODULES = Object.assign({
+		"./handlers/chatImagefree.js": chatImagefree_exports,
+		"./handlers/createporn.js": createporn_exports,
+		"./handlers/greasyfork.js": greasyfork_exports,
+		"./handlers/imagefree.js": imagefree_exports,
+		"./handlers/photoGrid.js": photoGrid_exports,
+		"./handlers/pornhub/index.js": pornhub_exports,
+		"./handlers/raindrop.js": raindrop_exports,
+		"./handlers/sichang/index.js": sichang_exports,
+		"./handlers/tekjam.js": tekjam_exports,
+		"./handlers/video.js": video_exports
+	});
+	var TEARDOWN_KEY = `__${project_config_default.id}_teardown__`;
+	var manifests = Object.values(HANDLER_MODULES).map((module) => module.manifest).filter(Boolean).sort((a, b) => a.order - b.order);
 	var disposers = [];
 	var runtime = { initialized: false };
 	function run(init) {
@@ -8051,7 +8195,7 @@ ${RBD_HANDLE} {
 		for (const cleanup of disposers.splice(0).reverse()) try {
 			cleanup();
 		} catch (error) {
-			console.warn("[MonkeyScripts] 清理失败", error);
+			console.warn(`[${project_config_default.name}] 清理失败`, error);
 		}
 		ElementTracker.disposeInstance();
 		runtime.initialized = false;
@@ -8059,19 +8203,13 @@ ${RBD_HANDLE} {
 	function initialize() {
 		if (runtime.initialized) dispose();
 		runtime.initialized = true;
-		run(initVideoHandler);
-		run(initPornhubHandler);
-		run(initGreasyforkHandler);
-		run(initTekjamHandler);
-		run(initImagefreeHandler);
-		run(initChatImagefreeHandler);
-		run(initPhotoGridHandler);
-		run(initSichangHandler);
-		run(initRaindropHandler);
-		run(initCreatepornHandler);
+		for (const { id, init } of manifests) {
+			if (!HANDLER_MATCHES[id]) console.warn(`[${project_config_default.name}] handler ${id} 没有在 src/core/sites.js 登记站点`);
+			run(init);
+		}
 	}
 	var host = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
-	if (typeof host.__USERSCRIPT_TEARDOWN__ === "function") host.__USERSCRIPT_TEARDOWN__();
+	if (typeof host[TEARDOWN_KEY] === "function") host[TEARDOWN_KEY]();
 	initialize();
-	host.__USERSCRIPT_TEARDOWN__ = dispose;
+	host[TEARDOWN_KEY] = dispose;
 })();

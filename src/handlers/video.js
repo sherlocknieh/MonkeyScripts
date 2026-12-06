@@ -80,6 +80,8 @@ function hasUserActivation() {
     return navigator.userActivation?.hasBeenActive ?? false;
 }
 
+export const manifest = { id: 'video', order: 10, init: initVideoHandler };
+
 export default function initVideoHandler() {
     const tracker = new ElementTracker();
     tracker.track('video', video => {

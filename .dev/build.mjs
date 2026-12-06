@@ -13,15 +13,16 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { nextVersion, readVersion, writeVersion } from './version.mjs';
+import project from '../project.config.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_PATH = path.join(root, 'vite.config.js');
-const DIST_PATH = path.join(root, 'dist/nsfw-tools.user.js');
+const DIST_PATH = path.join(root, 'dist', project.fileName);
 // 直接跑本地 vite，避免 npm run build 递归调用自己
 const VITE_BIN = path.join(root, 'node_modules/vite/bin/vite.js');
 
 const argv = process.argv.slice(2);
-const noBump = argv.includes('--no-bump') || process.env.NSFW_NO_BUMP === '1';
+const noBump = argv.includes('--no-bump') || process.env.US_NO_BUMP === '1';
 const dryRun = argv.includes('--dry-run');
 const passthrough = argv.filter((arg) => arg !== '--no-bump' && arg !== '--dry-run');
 

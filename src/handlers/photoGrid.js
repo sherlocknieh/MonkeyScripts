@@ -457,6 +457,8 @@ function teardown() {
     states = new WeakMap();
 }
 
+export const manifest = { id: 'photoGrid', order: 70, init: initPhotoGridHandler };
+
 export default function initPhotoGridHandler() {
     if (isExcludedHost()) return;
 

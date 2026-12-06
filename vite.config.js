@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
-import monkey from 'vite-plugin-monkey';
+import userscript from './.dev/userscript.mjs';
 import { MATCH_PATTERNS } from './src/core/sites.js';
 import project from './project.config.js';
 
@@ -14,14 +14,14 @@ const devBundle = process.env.US_DEV_BUNDLE === '1';
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    monkey({
+    userscript({
       entry: 'src/main.js',
       build: { fileName: project.fileName },
       userscript: {
         name: devBundle ? `server:${project.name}` : project.name,
         namespace: 'https://github.com/sherlocknieh/',
         // 版本号由 .dev/version.mjs 用正则读写，必须保留这行字面量
-        version: '2026.12.06.2315',
+        version: '2026.12.06.2331',
         description: project.description,
         icon: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON_SVG),
         match: MATCH_PATTERNS,
@@ -39,7 +39,4 @@ export default defineConfig({
       },
     }),
   ],
-  server: {
-    open: true,
-  },
 });

@@ -58,7 +58,7 @@ cpSync(path.join(root, entry), path.join(dest, entry), { recursive: true });
 
 // 2. 构建链：不复制 split.mjs 与 build 产物
 mkdirSync(path.join(dest, '.dev'), { recursive: true });
-for (const file of ['build.mjs', 'dev.mjs', 'release.mjs', 'version.mjs']) {
+for (const file of ['build.mjs', 'dev.mjs', 'release.mjs', 'userscript.mjs', 'version.mjs']) {
     cpSync(path.join(root, '.dev', file), path.join(dest, '.dev', file));
 }
 cpSync(path.join(root, '.dev', 'githooks'), path.join(dest, '.dev', 'githooks'), { recursive: true });
@@ -133,6 +133,7 @@ writeFileSync(
         '```bash',
         'npm install',
         'npm run build      # 升版本 + 构建',
+        'npm run dev:csp    # 本地调试服务，改完代码刷新页面',
         'npm run release "feat: 首次发布"',
         '```',
         '',

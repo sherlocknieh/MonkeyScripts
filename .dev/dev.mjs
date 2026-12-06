@@ -1,5 +1,5 @@
 /**
- * 调试服务：`npm run dev:csp`。
+ * 调试服务：`npm run dev` / `npm run dev:csp`。
  *
  * watch 构建自包含产物到 .dev/build/，由脚本管理器从本服务取安装脚本；
  * 安装脚本里同时内联了当前产物，因此严格 CSP 的站点也能先跑起来。
@@ -25,7 +25,7 @@ function readPort() {
     const flag = process.argv.indexOf('--port');
     const value = flag > -1 ? process.argv[flag + 1] : process.env.US_DEV_PORT;
     const port = Number(value);
-    // 默认 5174：避开 vite serve 的 5173
+    // 默认 5174，避开常见的本地开发端口
     return Number.isInteger(port) && port > 0 ? port : 5174;
 }
 

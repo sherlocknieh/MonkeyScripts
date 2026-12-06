@@ -2,13 +2,15 @@
 
 现象 → 原因 → 规避方式。遇到新的站点改版或环境问题，先在这里追加，再改代码。
 
-## 脚本装了却完全没反应（CSP 拦掉 localhost 注入）
+## 调试版刷新后没有新改动（站点 CSP 拦掉 loader 的 eval）
 
-**现象**：开发时 `npm run dev` 已启动、管理器里也看到了脚本，但目标页没有任何效果，控制台报 `violates the following Content Security Policy directive` 或 `Refused to load the script`。
+**现象**：`npm run dev` / `dev:csp` 安装后能跑，但改完代码刷新页面看不到变化，控制台报 `unsafe-eval` 或 `Content Security Policy` 相关错误。
 
-**原因**：`vite-plugin-monkey` 的 serve 模式把入口作为 `<script src="http://127.0.0.1:5173/...">` 插进页面，目标站点的 CSP 会拦掉它，脚本根本没执行。CSP 可能来自响应头，也可能来自 HTML 里的 `<meta http-equiv="Content-Security-Policy">`；raindrop.io 是后者，`script-src 'self' https://app.raindrop.io …` 不含 localhost，控制台会明确报 `Loading the script 'http://127.0.0.1:5173/__vite-plugin-monkey.entry.js' violates…`。
+**原因**：loader 用 `GM_xmlhttpRequest` 拉最新产物后 `eval` 执行；站点 CSP 的 `script-src` 不含 `'unsafe-eval'` 时会拦掉这次 eval。构建已不再往页面插 localhost `<script>`，所以「脚本完全没执行」的老问题不会再出现；这里只剩 eval 被拦。
 
-**规避**：见 `development.md` 的「CSP 站点」：要么装 Disable-CSP 并保持 DevTools 打开（meta CSP 需要扩展改写响应体，Chrome 142+ 还要允许本地网络访问），要么用 `npm run dev:csp` 启动本地调试服务并安装 `server:MonkeyScripts`。如果 raindrop 连 loader 的 `eval` 也拦，刷新只保留安装时内联的版本；需要持续更新就导入 `.dev/build/nsfw-tools.user.js` 本地文件并保持 TM 编辑器打开。不要改 handler 的 hostname 判断或 `@match`，那些和数据注入无关。
+**规避**：安装时内联的那一份仍然生效，只是不更新。需要持续更新就导入 `.dev/build/nsfw-tools.user.js` 本地文件并保持 TM 编辑器打开；不要改 handler 的 hostname 判断或 `@match`，那些和数据注入无关。
+
+历史：旧构建链用 `vite-plugin-monkey` 的 serve 模式，把入口作为 `<script src="http://127.0.0.1:5173/...">` 插进页面，被 raindrop.io 的 meta CSP 直接拦掉，表现是脚本在跑但页面毫无效果；该模式已删除（见 `decisions/0003-replace-vite-plugin-monkey.md`）。
 
 另外 raindrop 的 handler 只在 `(hover: none), (pointer: coarse), (max-width: 767px)` 命中时才注入样式：桌面宽度即使脚本正常执行也看不到变化，必须用 DevTools 设备模拟或真机验证。
 

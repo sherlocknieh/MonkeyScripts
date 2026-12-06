@@ -3,7 +3,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:csp": "vite build --watch --outDir .dev/build",
+    "dev:csp": "node .dev/dev.mjs",
     "build": "node .dev/build.mjs",
     "preview": "vite preview",
     "release": "node .dev/release.mjs",

@@ -40,6 +40,7 @@
 - `dist/nsfw-tools.user.js`：构建产物，由构建脚本生成。
 - `.dev/`：开发构建相关代码。
   - `version.mjs`：版本号生成、比较与读写 `vite.config.js`（`YYYY.MM.DD.HHmm`，始终递增）。
+  - `dev.mjs`：CSP 站点的调试服务（watch 构建 + 本地安装页 + loader）；`npm run dev:csp` 指向它。构建注入 `NSFW_DEV_BUNDLE=1`，脚本名变成 `server:NSFW Tools`。
   - `build.mjs`：构建入口，先升版本再跑 `vite build`，产物版本号不符则还原配置；`npm run build` 指向它。
   - `release.mjs`：发布（升版本 → 构建 → commit → tag → push）。
   - `githooks/pre-commit`：提交前构建（含自动升版本）并 `git add vite.config.js dist`。

@@ -6,15 +6,13 @@
 
 **现象**：`npm run dev` / `dev:csp` 安装后能跑，但改完代码刷新页面看不到变化，控制台报 `unsafe-eval` 或 `Content Security Policy` 相关错误。
 
-**原因**：loader 用 `GM_xmlhttpRequest` 拉最新产物后 `eval` 执行；站点 CSP 的 `script-src` 不含 `'unsafe-eval'` 时会拦掉这次 eval。构建已不再往页面插 localhost `<script>`，所以「脚本完全没执行」的老问题不会再出现；这里只剩 eval 被拦。
+**原因**：loader 用 `GM_xmlhttpRequest` 拉最新产物后 `eval` 执行；站点 CSP 的 `script-src` 不含 `'unsafe-eval'` 时会拦掉这次 eval。
 
 **规避**：安装时内联的那一份仍然生效，只是不更新。需要持续更新就导入 `.dev/build/nsfw-tools.user.js` 本地文件并保持 TM 编辑器打开；不要改 handler 的 hostname 判断或 `@match`，那些和数据注入无关。
 
-历史：旧构建链用 `vite-plugin-monkey` 的 serve 模式，把入口作为 `<script src="http://127.0.0.1:5173/...">` 插进页面，被 raindrop.io 的 meta CSP 直接拦掉，表现是脚本在跑但页面毫无效果；该模式已删除（见 `decisions/0003-replace-vite-plugin-monkey.md`）。
-
 另外 raindrop 的 handler 只在 `(hover: none), (pointer: coarse), (max-width: 767px)` 命中时才注入样式：桌面宽度即使脚本正常执行也看不到变化，必须用 DevTools 设备模拟或真机验证。
 
-## 热更新后出现两份功能
+## 重复注入后出现两份功能
 
 **现象**：改一次源码，页面上出现两套按钮/链接，或背景播放把原型包了多层。
 

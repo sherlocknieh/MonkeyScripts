@@ -93,7 +93,7 @@ function loaderSource() {
     } catch (e) {
       console.error('[${project.name}] 执行最新产物失败', e);
       console.error('[${project.name}] 若站点有严格 CSP，这次 eval 会被拦；安装时内联的版本仍然生效。');
-      console.error('[${project.name}] 需要热更新时，改用 Tampermonkey 导入 .dev/build/${project.fileName} 并保持编辑器打开。');
+      console.error('[${project.name}] 需要跟随磁盘改动更新时，改用 Tampermonkey 导入 .dev/build/${project.fileName} 并保持编辑器打开。');
     }
   });
 })();

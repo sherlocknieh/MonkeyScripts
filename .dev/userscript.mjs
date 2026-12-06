@@ -1,5 +1,5 @@
 /**
- * 自建 userscript 构建插件，替代 vite-plugin-monkey。
+ * 自建 userscript 构建插件，不依赖第三方 userscript 插件。
  *
  * 只做两件事：
  * 1. 把入口按 Vite lib 模式打成单文件 IIFE（`import.meta.glob` 与资源内联仍由 Vite 处理）；

@@ -18,7 +18,7 @@ const manifests = Object.values(HANDLER_MODULES)
     .filter(Boolean)
     .sort((a, b) => a.order - b.order);
 
-// handler 各自返回清理函数，这里统一登记；热更新或重复注入时按逆序执行
+// handler 各自返回清理函数，这里统一登记；重复注入时按逆序执行
 const disposers = [];
 const runtime = { initialized: false };
 
@@ -53,7 +53,7 @@ function initialize() {
 }
 
 // 脚本管理器重新执行同一份脚本时，先拆掉上一轮的观察器、监听器和注入节点，
-// 否则热更新会叠加出多份实例（背景播放还会重复包装原型方法）
+// 否则重复注入会叠加出多份实例（背景播放还会重复包装原型方法）
 const host = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
 if (typeof host[TEARDOWN_KEY] === 'function') host[TEARDOWN_KEY]();
 initialize();

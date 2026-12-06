@@ -432,7 +432,7 @@ function release(el) {
     }
 }
 
-// 热更新或重复注入时把全部图库交还站点
+// 重复注入时把全部图库交还站点
 function teardown() {
     window.removeEventListener('resize', resizeHandler);
     resizeHandler = null;

@@ -1,6 +1,6 @@
 # 开发环境与发布
 
-源码入口 `src/main.js`，用 Vite 构建；原生 ES module + 单引号，不引入前端框架。构建链自带 `.dev/userscript.mjs` 生成 IIFE 与 `==UserScript==` 元数据块，不依赖 `vite-plugin-monkey`。
+源码入口 `src/main.js`，用 Vite 构建；原生 ES module + 单引号，不引入前端框架。构建链自带 `.dev/userscript.mjs` 生成 IIFE 与 `==UserScript==` 元数据块。
 
 ## 开发环境
 
@@ -20,11 +20,9 @@ npm run dev     # 等同 npm run dev:csp
 
 ### 严格 CSP 站点（如 raindrop.io）
 
-构建不再往页面里插 localhost `<script>`，所以站点 CSP 不会拦脚本本身；但 loader 拉取最新产物后是在页面沙箱里 `eval`，站点若连 `eval` 也拦（raindrop 就是），刷新时只有安装脚本里内联的那一份生效。
+loader 拉取最新产物后是在页面沙箱里 `eval`；站点若连 `eval` 也拦（raindrop 就是），刷新时只有安装脚本里内联的那一份生效。
 
 需要持续更新时改用 Tampermonkey 的本地文件跟踪：导入 `.dev/build/nsfw-tools.user.js` 并保持编辑器标签页打开（TM 只在编辑器打开时跟踪磁盘改动）。
-
-历史：旧构建链用 `vite-plugin-monkey` 的 serve 模式，入口以 `<script src="http://127.0.0.1:5173/...">` 注入，被 raindrop 这类 `script-src 'self'` 站点直接拦掉；该模式已随插件一起移除。
 
 ## 注入验证
 

@@ -45,7 +45,7 @@ export default class ElementTracker {
     }
 
     /**
-     * 断开观察并清空状态，供入口在重复注入或热更新前调用。
+     * 断开观察并清空状态，供入口在重复注入前调用。
      * 单例会被多个 handler 共用，因此只在入口统一清理一次，handler 自己不要调。
      */
     dispose() {

@@ -135,7 +135,7 @@ rbd 在指针进入滚动容器边缘 25% 后会自动滚动，并且会随时�
 
 ## 验证
 
-400px 宽（DevTools 设备模拟或真机）打开 https://app.raindrop.io/my/-1 。注意 raindrop 的 CSP 会拦掉 `npm run dev` 的 localhost 注入，看不到效果时先按 `docs/known-issues.md` 的「CSP 拦掉 localhost 注入」换调试方式；桌面宽度下 handler 本来就不注入样式。
+400px 宽（DevTools 设备模拟或真机）打开 https://app.raindrop.io/my/-1 。注意 raindrop 的 CSP 会拦掉调试 loader 的 `eval`，看不到效果时按 `docs/known-issues.md` 的「调试版刷新后没有新改动」改用 TM 本地文件跟踪；桌面宽度下 handler 本来就不注入样式。
 
 1. 列表、卡片、瀑布流三种视图下，每张卡片的文字块下方常显 新标签页 / 编辑 / 删除，卡片高度随之增长，没有大片空白。
 2. 点「编辑」进入编辑页；点「删除」走站点自己的逻辑。

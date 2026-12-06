@@ -2,7 +2,7 @@
 lint: ignore-links
 ---
 
-# NSFW Tools 的 Agent 规则
+# MonkeyScripts 的 Agent 规则
 
 本文件只放流程与硬边界，细节在 `docs/`。遇到 `<...>` 与 `[待定]` 按下方「全局规则」弹窗询问，确认后写回本文件。
 
@@ -12,7 +12,9 @@ AGENTS.md 随对话直接改写对应条目，不留变更史。遇到 `[询问]
 
 ## 项目基本认知
 
-Vite 构建的浏览器用户脚本（原生 ES modules，无框架），增强 PornHub、GreasyFork、SleazyFork、Tekjam、Imagefree、Venice、思畅 AI 等 NSFW 站点；产物为 `dist/nsfw-tools.user.js`。
+Vite 构建的浏览器用户脚本（原生 ES modules，无框架），产物为 `dist/nsfw-tools.user.js`。
+
+定位是**综合站点修补脚本集**：任何网站需要修补，都优先在本仓库实现，NSFW 站点只是其中一部分。新增站点统一走 `src/core/sites.js` 的 `MATCH_PATTERNS`，不要因为站点「不属于 NSFW」而另起项目。
 
 - 受支持站点的唯一真源是 `src/core/sites.js` 的 `MATCH_PATTERNS`；日常门槛只有 `npm run build`（升版本 → 构建），无独立测试 / lint。
 - 目录职责见 [docs/architecture.md](docs/architecture.md)；开发、CSP 调试与发布见 [docs/development.md](docs/development.md)。

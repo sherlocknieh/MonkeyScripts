@@ -24,7 +24,7 @@ function dispose() {
         try {
             cleanup();
         } catch (error) {
-            console.warn('[NSFW Tools] 清理失败', error);
+            console.warn('[MonkeyScripts] 清理失败', error);
         }
     }
     ElementTracker.disposeInstance();

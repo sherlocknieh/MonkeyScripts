@@ -7,7 +7,7 @@
  * 若站点 CSP 连 eval 也拦，loader 会报错，安装时内联的那份仍然生效——
  * 此时改用 Tampermonkey 的本地文件跟踪（导入 .dev/build/nsfw-tools.user.js 并保持编辑器打开）。
  *
- * 构建时注入 NSFW_DEV_BUNDLE=1：脚本名变成 server:NSFW Tools，和正式版共存。
+ * 构建时注入 NSFW_DEV_BUNDLE=1：脚本名变成 server:MonkeyScripts，和正式版共存。
  */
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
@@ -54,7 +54,7 @@ function startBuild() {
 async function readBundle() {
     const text = await readFile(bundlePath, 'utf8');
     // 防止旧 build watch（没有 NSFW_DEV_BUNDLE=1）留下的正式版产物被当成调试脚本安装
-    if (!/^\/\/ @name\s+server:NSFW Tools\s*$/m.test(text)) {
+    if (!/^\/\/ @name\s+server:MonkeyScripts\s*$/m.test(text)) {
         throw new Error('bundle-not-dev');
     }
     return text;
@@ -74,23 +74,23 @@ function loaderSource() {
       onerror() {
         if (warned) return;
         warned = true;
-        console.error('[NSFW dev] 无法连接 ' + ORIGIN + '，请确认 npm run dev:csp 已启动');
+        console.error('[MonkeyScripts] 无法连接 ' + ORIGIN + '，请确认 npm run dev:csp 已启动');
       },
     });
   }
 
   request('/nsfw.dev.js?t=' + Date.now(), (res) => {
     if (res.status !== 200) {
-      console.error('[NSFW dev] 拉取调试产物失败：' + res.status);
+      console.error('[MonkeyScripts] 拉取调试产物失败：' + res.status);
       return;
     }
     try {
       // 直接 eval：和正常安装的脚本同一作用域，能看到 unsafeWindow / GM_*
       eval(res.responseText + '\\n//# sourceURL=nsfw.dev.bundle.js');
     } catch (e) {
-      console.error('[NSFW dev] 执行最新产物失败', e);
-      console.error('[NSFW dev] 若站点有严格 CSP，这次 eval 会被拦；安装时内联的版本仍然生效。');
-      console.error('[NSFW dev] 需要热更新时，改用 Tampermonkey 导入 .dev/build/nsfw-tools.user.js 并保持编辑器打开。');
+      console.error('[MonkeyScripts] 执行最新产物失败', e);
+      console.error('[MonkeyScripts] 若站点有严格 CSP，这次 eval 会被拦；安装时内联的版本仍然生效。');
+      console.error('[MonkeyScripts] 需要热更新时，改用 Tampermonkey 导入 .dev/build/nsfw-tools.user.js 并保持编辑器打开。');
     }
   });
 })();
@@ -101,12 +101,12 @@ const installHtml = `<!DOCTYPE html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <title>NSFW Tools 调试脚本</title>
+    <title>MonkeyScripts 调试脚本</title>
     <style>body{font:14px/1.6 system-ui,sans-serif;margin:40px;max-width:42em}a{color:#2563eb}code{background:#f4f4f4;padding:2px 5px;border-radius:3px}</style>
   </head>
   <body>
-    <h1>NSFW Tools 调试脚本</h1>
-    <p>点击安装 <a href="/install.user.js">install.user.js</a>（脚本名为 <code>server:NSFW Tools</code>，与正式版共存）。</p>
+    <h1>MonkeyScripts 调试脚本</h1>
+    <p>点击安装 <a href="/install.user.js">install.user.js</a>（脚本名为 <code>server:MonkeyScripts</code>，与正式版共存）。</p>
     <p>安装后每次打开/刷新页面都会拉取最新构建产物；改完代码手动刷新即可。</p>
     <p>如果目标站点有严格 CSP 导致刷新后报 eval 错误，请改用 Tampermonkey 的本地文件跟踪：导入 <code>.dev/build/nsfw-tools.user.js</code> 并保持编辑器标签页打开。</p>
   </body>
@@ -117,7 +117,7 @@ function assertLoaderParses() {
     try {
         new Script(loaderSource());
     } catch (e) {
-        console.error(`[NSFW dev] 生成的加载器代码无法解析，请检查模板字符串里的转义：${e.message}`);
+        console.error(`[MonkeyScripts] 生成的加载器代码无法解析，请检查模板字符串里的转义：${e.message}`);
         process.exit(1);
     }
 }
@@ -167,7 +167,7 @@ const server = createServer(async (req, res) => {
     } catch (error) {
         res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
         if (error?.message === 'bundle-not-dev') {
-            res.end('当前产物不是调试构建（@name 不是 server:NSFW Tools）。请先停掉旧的 vite build --watch / dev:csp，再重新运行 npm run dev:csp。');
+            res.end('当前产物不是调试构建（@name 不是 server:MonkeyScripts）。请先停掉旧的 vite build --watch / dev:csp，再重新运行 npm run dev:csp。');
             return;
         }
         res.end(`构建产物还没生成（${bundlePath}），等 watch 构建完成后刷新本页。`);
@@ -178,13 +178,13 @@ let stopping = false;
 const build = noBuild ? null : startBuild();
 build?.on('exit', (code) => {
     if (!stopping && code) {
-        console.error(`[NSFW dev] 构建进程退出（${code}），很可能已有一个旧的 vite build --watch 在跑。`);
-        console.error('[NSFW dev] 先停掉旧的 dev:csp / vite build --watch，再重新运行 npm run dev:csp。');
+        console.error(`[MonkeyScripts] 构建进程退出（${code}），很可能已有一个旧的 vite build --watch 在跑。`);
+        console.error('[MonkeyScripts] 先停掉旧的 dev:csp / vite build --watch，再重新运行 npm run dev:csp。');
     }
 });
 
 server.on('error', (e) => {
-    console.error(`[NSFW dev] 端口 ${port} 不可用：${e.message}（用 --port 或 NSFW_DEV_PORT 换一个）`);
+    console.error(`[MonkeyScripts] 端口 ${port} 不可用：${e.message}（用 --port 或 NSFW_DEV_PORT 换一个）`);
     build?.kill();
     process.exit(1);
 });
@@ -192,10 +192,10 @@ server.on('error', (e) => {
 server.listen(port, '127.0.0.1', async () => {
     const ready = await waitForBundle();
     const installUrl = `${origin}/install.user.js`;
-    console.log(`\n[NSFW dev] 安装地址：${installUrl}`);
-    console.log(`[NSFW dev] 产物：${bundlePath}`);
-    if (!ready) console.log('[NSFW dev] 首次构建还没完成，等构建结束后刷新安装页即可。');
-    console.log('[NSFW dev] 首次安装后无需重装，改完代码刷新页面即可；严格 CSP 站点见安装页说明。\n');
+    console.log(`\n[MonkeyScripts] 安装地址：${installUrl}`);
+    console.log(`[MonkeyScripts] 产物：${bundlePath}`);
+    if (!ready) console.log('[MonkeyScripts] 首次构建还没完成，等构建结束后刷新安装页即可。');
+    console.log('[MonkeyScripts] 首次安装后无需重装，改完代码刷新页面即可；严格 CSP 站点见安装页说明。\n');
     if (noOpen) return;
     openInBrowser(installUrl);
 });

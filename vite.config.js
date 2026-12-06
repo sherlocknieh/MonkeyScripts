@@ -17,11 +17,11 @@ export default defineConfig({
       entry: 'src/main.js',
       build: { fileName: 'nsfw-tools.user.js' },
       userscript: {
-        name: devBundle ? 'server:NSFW Tools' : 'NSFW Tools',
+        name: devBundle ? 'server:MonkeyScripts' : 'MonkeyScripts',
         namespace: 'https://github.com/sherlocknieh/',
         // 版本号由 .dev/version.mjs 用正则读写，必须保留这行字面量
-        version: '2026.12.06.2212',
-        description: '增强一些 NSWF 网站的浏览体验',
+        version: '2026.12.06.2305',
+        description: '为各类网站修补浏览体验的油猴脚本集',
         icon: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON_SVG),
         match: MATCH_PATTERNS,
         ...(devBundle

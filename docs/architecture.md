@@ -18,7 +18,7 @@
 - `src/core/imagefreePrompt.js`：imagefree 提示词直传的 URL 编码/解码；提示词放在 hash 里的 base64url 中，聊天回答入口（Venice / Grok）与 imagefree handler 共用。
 - `src/core/openInBackground.js`：后台新标签打开链接；优先 `GM_openInTab(url, { active: false })`，无脚本管理器环境退回 `window.open`。
 - `src/core/pageWindow.js`：页面自己的 `window`。脚本带 `@grant`，运行在脚本管理器沙箱里；需要包装页面 `fetch` 时必须用这里的 `pageWindow.fetch`，沙箱里的 `window.fetch` 拦不到页面请求。
-- `src/assets/icon.svg`：脚本清单图标，只用于 `@icon`（`vite.config.js` 直接读文件）；炭黑径向渐变圆（`#333333`→`#000000`）配橙环 `#ff9000` 和白字，走 PornHub 黑橙体系，圆底留 15% 透明作兜底。黑底只在开启算法深色化（force dark）时才会被白化，普通深色模式与手机默认环境都不受影响，故**有意接受**该取舍（见 `known-issues.md`）；若被影响，把圆底换回亮橙 `#ff9000` 即可，环与字形路径不用动。`18+` 已转成轮廓路径并按包围盒居中，不受字体回退和 `dominant-baseline` 支持差异影响。
+- `src/assets/icon.svg`：脚本清单图标，只用于 `@icon`（`vite.config.js` 直接读文件）；炭黑径向渐变圆（`#333333`→`#000000`）配橙环 `#ff9000` 和橙色猴子脸，延续站点同款的黑橙配色。黑底只在开启算法深色化（force dark）时才会被白化，普通深色模式与手机默认环境都不受影响，故**有意接受**该取舍（见 `known-issues.md`）；若被影响，把圆底换回亮橙 `#ff9000` 即可，环与五官不用动。猴子脸全部由 `circle`/`ellipse`/`path` 图元拼成，不依赖字体，不受字体回退和 `dominant-baseline` 支持差异影响；主色是橙，深色只用于五官，白化后仍能分辨。
 - `src/assets/pornhub-favicon.svg`：PornHub 标签页图标，只由 `src/handlers/pornhub/favicon.js` 以 `?raw` 导入；黑底白环加白色常规字重 `PH`，与脚本图标的橙底粗体 `18+` 区分，独立维护，改一边不会影响另一边。
 - `src/assets/icons/`：imagefree 标签栏的三个状态图标（`imagefree-generating/success/fail.svg`），由 `src/handlers/imagefree.js` 以 `?raw` 导入并转成 favicon 的 data URI；自带配色、固定 64×64，与按钮图标分开。
 - `src/handlers/video.js`：通用 `<video>` 处理；音量设为 50%、取消静音，并在 Musedam 页面尝试自动播放。取消静音时优先点站点自己的静音图标，让播放器状态和图标同步；站点在 `loadeddata`/`playing` 里重新静音时（如 CreatePorn）在事件分发后用微任务补解；浏览器拦下有生自动播放时退回静音继续播，首次用户手势再真正取消静音。机制见 `docs/logic/video-autoplay-unmute.md`。
@@ -42,7 +42,7 @@
 - `dist/nsfw-tools.user.js`：构建产物，由构建脚本生成。
 - `.dev/`：开发构建相关代码。
   - `version.mjs`：版本号生成、比较与读写 `vite.config.js`（`YYYY.MM.DD.HHmm`，始终递增）。
-  - `dev.mjs`：CSP 站点的调试服务（watch 构建 + 本地安装页 + loader）；`npm run dev:csp` 指向它。构建注入 `NSFW_DEV_BUNDLE=1`，脚本名变成 `server:NSFW Tools`。
+  - `dev.mjs`：CSP 站点的调试服务（watch 构建 + 本地安装页 + loader）；`npm run dev:csp` 指向它。构建注入 `NSFW_DEV_BUNDLE=1`，脚本名变成 `server:MonkeyScripts`。
   - `build.mjs`：构建入口，先升版本再跑 `vite build`，产物版本号不符则还原配置；`npm run build` 指向它。
   - `release.mjs`：发布（升版本 → 构建 → commit → tag → push）。
   - `githooks/pre-commit`：提交前构建（含自动升版本）并 `git add vite.config.js dist`。

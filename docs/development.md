@@ -22,7 +22,7 @@ serve 模式会把入口作为 `<script type="module" src="http://127.0.0.1:5173
 两种绕开方式：
 
 1. **继续用 `npm run dev`**：装 [Disable-CSP](https://github.com/lisonge/Disable-CSP)（Edge / Chrome 商店都有），在目标页点开扩展启用。raindrop 的 CSP 写在 meta 里，扩展需要 **保持 DevTools 打开** 才能改写响应体；Chrome 142+ 还要在地址栏站点设置里允许「本地网络访问」（Local Network Access），然后刷新页面。
-2. **不装扩展**：`npm run dev:csp` 启动本地调试服务（`node .dev/dev.mjs`），watch 构建到 `.dev/build/nsfw-tools.user.js`，并自动打开 `http://127.0.0.1:5174/install.user.js`。脚本名是 `server:NSFW Tools`，和正式版共存，不覆盖 `dist/`，也不改版本号。
+2. **不装扩展**：`npm run dev:csp` 启动本地调试服务（`node .dev/dev.mjs`），watch 构建到 `.dev/build/nsfw-tools.user.js`，并自动打开 `http://127.0.0.1:5174/install.user.js`。脚本名是 `server:MonkeyScripts`，和正式版共存，不覆盖 `dist/`，也不改版本号。
    - 首次安装后，打开/刷新目标页会从服务拉最新产物；改完代码刷新即可。
    - 严格 CSP 站点如果连 loader 的 `eval` 也拦（raindrop 就是），刷新时只有安装脚本里内联的那一份生效；需要持续更新就改用 Tampermonkey 的本地文件跟踪：导入 `.dev/build/nsfw-tools.user.js` 并保持编辑器标签页打开（TM 只在编辑器打开时跟踪磁盘改动）。
    - `--no-open` 不自动开浏览器，`--port 5180` / `NSFW_DEV_PORT=5180` 换端口，`--no-build` 只起服务（已有 build watch 时）。

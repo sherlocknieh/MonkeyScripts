@@ -162,8 +162,10 @@ ${RBD_HANDLE} {
         if (!(target instanceof Element)) return;
         const handle = target.closest(RBD_HANDLE);
         if (!handle) return;
-        // 行内的展开箭头、⋯ 菜单、链接仍是普通触摸，不参与拖拽等待
-        const interactive = target.closest('a, button, input, textarea, select, [contenteditable], [role="button"]');
+        // 行内的 ⋯ 菜单、表单控件仍走普通触摸；行表面那层铺满整行的
+        // <a class="superLink"> 点击链接不算交互控件——rbd 自己也不拦 <a>，
+        // 而且真实手指落点基本都是这层链接，排除它会让整段拖拽增强全部失效。
+        const interactive = target.closest('button, input, textarea, select, [contenteditable], [role="button"]');
         if (interactive && interactive !== handle) return;
         const touch = event.touches[0];
         const scrollEl = findScrollParent(handle);

@@ -4,7 +4,7 @@
 
 `vite-plugin-monkey` 的 serve 模式会把入口作为 `<script src="http://127.0.0.1:5173/...">` 注入页面，被严格 CSP 的站点（如 raindrop.io 的 meta `script-src 'self'`）直接拦掉，调试路径经常要先绕 CSP。另起 `dev:csp` 只能算绕行，默认的 `npm run dev` 仍然会踩。
 
-本仓库实际只用到插件的两件事：把 ESM 打成单文件 IIFE、生成 `==UserScript==` 元数据块。源码没有 CSS、没有动态 import，`import.meta.glob` 与 SVG 内联都归 Vite 核心管，替代面很小。插件本身还带 11 个传递依赖（`systemjs`、`htmlparser2`、`postcss-url`、`open` 等）。
+本仓库实际只用到插件的两件事：把 ESM 打成单文件 IIFE、生成 `==UserScript==` 元数据块。源码没有 CSS、没有动态 import，`import.meta.glob` 与 SVG 内联都归 Vite 核心管，替代面很小。插件自身有 11 个直接依赖（`systemjs`、`htmlparser2`、`postcss-url`、`open` 等），安装时连带多出几十个包。
 
 ## 选项
 

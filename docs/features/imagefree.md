@@ -28,7 +28,7 @@
 - **成功**：`#generated-image` 的 `load` 触发后换成绿色对勾图标，并在下一次生成开始前保持不变。
 - **失败**：loading 隐藏但结果图仍隐藏（失败、超时）时换成黄色圆形感叹号，同样保持到下一次生成。
 - 三张状态图在 `src/assets/icons/imagefree-{generating,success,fail}.svg`，由 `src/handlers/imagefree.js` 以 `?raw` 导入后转成 favicon 的 data URI。
-- 生成态图标的对照页（深浅标签栏、16px 实况、与成功/失败同框）在 `docs/design/imagefree-generating/preview.html`，最终采用的「绿弧环」已写入 `src/assets/icons/imagefree-generating.svg`；以后再改图标只需覆盖该文件，脚本无需改动。
+- 最终采用的「绿弧环」已写入 `src/assets/icons/imagefree-generating.svg`；以后再改图标只需覆盖该文件，脚本无需改动。
 - 成功瞬间页面先隐藏 loading、再显示结果图；因此 loading 隐藏时若图片已可见，进入 `success-pending` 等待 `load`，超过 10 秒仍无结果才按失败处理。
 - 脚本晚注入时会在绑定时同步一次状态，已在生成中就直接显示生成中图标。
 - 站点没有 icon 链接时临时创建一个，清理时移除；有的话只改 `href`/`type`，清理时还原原值。

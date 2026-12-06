@@ -15,13 +15,16 @@ npm run dev
 
 把终端输出的 `http://localhost:5173/__vite-plugin-monkey.install.user.js` 装进脚本管理器，打开目标站点（如 `sichang.xyz`），改源码保存即热更新。
 
-严格 CSP 的站点会拦掉 localhost 注入，这时把 userscript-dev 技能里的 `dev-kit.mjs` 拷到 `.dev/`，用它拉取构建产物再注入：
+### CSP 站点（如 raindrop.io）
 
-```shell
-node .dev/dev-kit.mjs --bundle .dev/build/nsfw-tools.user.js --build "vite build --watch --outDir .dev/build"
-```
+serve 模式会把入口作为 `<script type="module" src="http://127.0.0.1:5173/...">` 插进页面，受目标站点 CSP 约束。raindrop.io 在 `<meta http-equiv="Content-Security-Policy">` 里把 `script-src` 限死为 `'self'` 和几个固定域名，localhost 入口会被直接拦掉，控制台报 `violates the following Content Security Policy directive ... script-src`；表现是脚本管理器里脚本在跑、页面上没有任何效果。此时 `@match`、handler 的 hostname 判断都没问题，别改源码。
 
-`dev-kit.mjs` 是按需拷贝的调试工具，不属于本仓库源码；调试产物写进 `.dev/build/`（已在 `.gitignore` 里），不覆盖要提交的 `dist/`。
+两种绕开方式：
+
+1. **继续用 `npm run dev`**：装 [Disable-CSP](https://github.com/lisonge/Disable-CSP)（Edge / Chrome 商店都有），在目标页点开扩展启用。raindrop 的 CSP 写在 meta 里，扩展需要 **保持 DevTools 打开** 才能改写响应体；Chrome 142+ 还要在地址栏站点设置里允许「本地网络访问」（Local Network Access），然后刷新页面。
+2. **不装扩展**：`npm run dev:csp` 用 `vite build --watch` 把产物持续写到 `.dev/build/nsfw-tools.user.js`；在 Tampermonkey 里导入/打开这个本地文件，并保持它的编辑器标签页打开（TM 只在编辑器打开时跟踪磁盘改动）。每次保存重建后刷新目标页即可。产物写 `.dev/build/`（已在 `.gitignore` 里），不覆盖要提交的 `dist/`，也不改版本号。
+
+`@sandbox DOM` + Tampermonkey「Sandbox Mode = All」理论上也能让注入代码的 `eval` 绕开页面 CSP，但那是全局设置，不建议为了单个站点改；上面的方案二不需要动脚本管理器设置。
 
 ## 注入验证
 

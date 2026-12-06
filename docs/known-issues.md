@@ -2,13 +2,15 @@
 
 现象 → 原因 → 规避方式。遇到新的站点改版或环境问题，先在这里追加，再改代码。
 
-## 脚本装了却完全没反应
+## 脚本装了却完全没反应（CSP 拦掉 localhost 注入）
 
 **现象**：开发时 `npm run dev` 已启动、管理器里也看到了脚本，但目标页没有任何效果，控制台报 `violates the following Content Security Policy directive` 或 `Refused to load the script`。
 
-**原因**：目标站点（如 PornHub）的 CSP 拦掉 `localhost:5173` 注入，脚本根本没执行。
+**原因**：`vite-plugin-monkey` 的 serve 模式把入口作为 `<script src="http://127.0.0.1:5173/...">` 插进页面，目标站点的 CSP 会拦掉它，脚本根本没执行。CSP 可能来自响应头，也可能来自 HTML 里的 `<meta http-equiv="Content-Security-Policy">`；raindrop.io 是后者，`script-src 'self' https://app.raindrop.io …` 不含 localhost，控制台会明确报 `Loading the script 'http://127.0.0.1:5173/__vite-plugin-monkey.entry.js' violates…`。
 
-**规避**：按 `development.md` 的说明，把 userscript-dev 技能里的 `dev-kit.mjs` 拷到 `.dev/`，用「拉取构建产物再注入」的方式调试；构建产物写 `.dev/build/`，不动要提交的 `dist/`。
+**规避**：见 `development.md` 的「CSP 站点」：要么装 Disable-CSP 并保持 DevTools 打开（meta CSP 需要扩展改写响应体，Chrome 142+ 还要允许本地网络访问），要么用 `npm run dev:csp` 持续构建，在 Tampermonkey 里打开 `.dev/build/nsfw-tools.user.js` 本地文件并保持编辑器标签页打开。不要改 handler 的 hostname 判断或 `@match`，那些和数据注入无关。
+
+另外 raindrop 的 handler 只在 `(hover: none), (pointer: coarse), (max-width: 767px)` 命中时才注入样式：桌面宽度即使脚本正常执行也看不到变化，必须用 DevTools 设备模拟或真机验证。
 
 ## 热更新后出现两份功能
 

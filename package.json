@@ -1,12 +1,10 @@
 {
-  "name": "monkeyscripts",
+  "name": "nsfw-tools",
   "type": "module",
   "scripts": {
     "dev": "node .dev/dev.mjs",
-    "dev:csp": "node .dev/dev.mjs",
     "build": "node .dev/build.mjs",
     "release": "node .dev/release.mjs",
-    "split": "node .dev/split.mjs",
     "hooks": "git config core.hooksPath .dev/githooks"
   },
   "devDependencies": {

@@ -3,9 +3,9 @@
 // `.dev/` 下的构建链不用动；`npm run split` 生成的骨架也是这么组织的。
 export default {
     // 清理协议的命名空间：同一页面上装了两份脚本时，各自拆各自的，不会互相拆台
-    id: 'monkeyscripts',
+    id: 'nsfw-tools',
     // 脚本管理器里显示的名字
-    name: 'MonkeyScripts',
+    name: 'NSFW Tools',
     // 脚本描述
     description: '为各类网站修补浏览体验的油猴脚本集',
     // dist/ 下的产物文件名

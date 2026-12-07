@@ -13,7 +13,7 @@ npm run hooks   # 指向 .dev/githooks，启用提交前自动升版本 + 构建
 npm run dev     # 等同 npm run dev:csp
 ```
 
-调试用本地服务：watch 构建到 `.dev/build/nsfw-tools.user.js`，并自动打开 `http://127.0.0.1:5174/install.user.js`。脚本名是 `server:MonkeyScripts`，和正式版共存，不覆盖 `dist/`，也不改版本号。首次安装后，打开/刷新目标页会从服务拉最新产物；改完代码刷新即可。
+调试用本地服务：watch 构建到 `.dev/build/nsfw-tools.user.js`，并自动打开 `http://127.0.0.1:5174/install.user.js`。脚本名是 `server:NSFW Tools`，和正式版共存，不覆盖 `dist/`，也不改版本号。首次安装后，打开/刷新目标页会从服务拉最新产物；改完代码刷新即可。
 
 - `--no-open` 不自动开浏览器，`--port 5180` / `US_DEV_PORT=5180` 换端口，`--no-build` 只起服务（已有 build watch 时）。
 - 如果安装页返回「当前产物不是调试构建」，说明还有旧的 `vite build --watch` / `dev:csp` 在跑，先停掉再重启本服务。
@@ -32,7 +32,7 @@ loader 拉取最新产物后是在页面沙箱里 `eval`；站点若连 `eval` �
 await page.addScriptTag({ path: 'dist/nsfw-tools.user.js' });
 ```
 
-- `main.js` 会先调用 `window.__monkeyscripts_teardown__`（键名来自 `project.config.js` 的 `id`）拆掉上一实例，可重复注入；拆分出去的脚本用各自的键，互不拆台。
+- `main.js` 会先调用 `window.__nsfw-tools_teardown__`（键名来自 `project.config.js` 的 `id`）拆掉上一实例，可重复注入；拆分出去的脚本用各自的键，互不拆台。
 - 注入只对当前页面生效，刷新后回到脚本管理器安装的版本。
 - 只做只读检查（按钮、菜单、控制台）；插入/删除/发送等会写会话的操作先征得用户同意。
 

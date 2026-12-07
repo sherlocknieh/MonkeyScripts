@@ -110,6 +110,33 @@ const MEDIA_CSS = `
     margin: 8px;
     border-radius: 12px;
 }
+/* 两张以上正文图（每张各占一个 <p>）排成一行：图片段落等分并随宽度缩小，
+   其它块用 flex-basis 100% 独占一行，wrap 只发生在块之间，图片本身不换行。 */
+:is(.chat-message-markdown, .chat-message-markdown *):has(> p:has(> img:only-child) ~ p:has(> img:only-child)) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 8px;
+}
+:is(.chat-message-markdown, .chat-message-markdown *):has(> p:has(> img:only-child) ~ p:has(> img:only-child)) > * {
+    flex: 0 0 100%;
+    min-width: 0;
+}
+:is(.chat-message-markdown, .chat-message-markdown *):has(> p:has(> img:only-child) ~ p:has(> img:only-child)) > p:has(> img:only-child) {
+    flex: 1 1 0;
+    max-width: 320px;
+    margin: 0;
+}
+:is(.chat-message-markdown, .chat-message-markdown *):has(> p:has(> img:only-child) ~ p:has(> img:only-child)) > p:has(> img:only-child) > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    max-height: 320px;
+    margin: 8px 0;
+    object-fit: contain;
+    border-radius: 12px;
+}
 `;
 
 // 官方建会话时的标题规则：取正文前 30 字，超出加省略号。

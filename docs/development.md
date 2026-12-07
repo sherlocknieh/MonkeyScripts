@@ -13,9 +13,10 @@ npm run hooks   # 指向 .dev/githooks，启用提交前自动升版本 + 构建
 npm run dev     # 等同 npm run dev:csp
 ```
 
-调试用本地服务：watch 构建到 `.dev/build/nsfw-tools.user.js`，并自动打开 `http://127.0.0.1:5174/install.user.js`。脚本名是 `server:NSFW Tools`，和正式版共存，不覆盖 `dist/`，也不改版本号。首次安装后，打开/刷新目标页会从服务拉最新产物；改完代码刷新即可。
+调试用本地服务：watch 构建到 `.dev/build/nsfw-tools.user.js`，并自动打开 `http://127.0.0.1:5174/install.user.js`（5174 被占用时自动顺延到下一个空闲端口）。脚本名是 `server:NSFW Tools`，和正式版共存，不覆盖 `dist/`，也不改版本号。首次安装后，打开/刷新目标页会从服务拉最新产物；改完代码刷新即可。
 
-- `--no-open` 不自动开浏览器，`--port 5180` / `US_DEV_PORT=5180` 换端口，`--no-build` 只起服务（已有 build watch 时）。
+- `--no-open` 不自动开浏览器，`--port 5180` / `US_DEV_PORT=5180` 换起始端口，`--no-build` 只起服务（已有 build watch 时）。
+- 端口从起始值向上最多试 20 个，占用时打印实际使用的端口；全被占用才报错退出。
 - 如果安装页返回「当前产物不是调试构建」，说明还有旧的 `vite build --watch` / `dev:csp` 在跑，先停掉再重启本服务。
 
 ### 严格 CSP 站点（如 raindrop.io）

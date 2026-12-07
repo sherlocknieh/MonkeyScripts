@@ -87,6 +87,7 @@
 | Imagefree / 在 Imagefree 中打开回答 / 代码块转提示词 | `data-sichang-imagefree`、`IMAGEFREE_BUTTON_LABEL`（`在 Imagefree 中打开这条回答`）、`promptsOf`、`buildImagefreePromptUrl` | `imagefree.js`、`constants.js` |
 | 生成图片提示词 / 转写提示词 / 图片模型 | `CHAT_IMAGE_PATH`（`/api/chat/image`）、`GENERATED_IMAGE_SELECTOR`、`IMAGE_MODEL_STORE_KEY`、`createImagePrompt`、`data-sichang-image-prompt` | `image-prompt.js`、`constants.js` |
 | 图片建议 / 自动建议 / 自拍 / 改图 | `createMessageInsights`、`collectSuggestions`、`data-sichang-image-suggestions`、`sis-head` | `message-insights.js` |
+| 多图排列 / 图片并排 / 回答里图片挤一起 | `MEDIA_CSS`、`img:only-child`、`column-gap` | `add-bubble.js` |
 | 分支模型 / 1/2 变体模型 | `variantInfo`、`data-sichang-variant-model`、`fiberMessage` | `message-insights.js`、`official-page.js` |
 | 积分 / 余额 / 模型消耗 | `.credits`、`createAccountStatus`、`BILLING_PATH`、`MODELS_PATH`、`creditCost` | `account-status.js`、`panel.js`、`constants.js` |
 | 对话代码块折叠、复制 / 展开代码 / 默认一行 | `CHAT_CODE_BLOCK_SELECTOR`（`pre` + `.chat-status-panel`）、`CODE_ACTIONS_SELECTOR`、`CODE_COPY_SELECTOR`、`CODE_FOLD_TOGGLE_SELECTOR`、`data-sichang-code-fold`、`sichang-code-collapsed`、`peekHeight`、`syncBlock` | `code-fold.js`、`constants.js` |

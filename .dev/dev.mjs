@@ -29,8 +29,11 @@ function readPort() {
     return Number.isInteger(port) && port > 0 ? port : 5174;
 }
 
-const port = readPort();
-const origin = `http://127.0.0.1:${port}`;
+// 端口被占用时向后顺延：调试服务常被上一次的 watch 占着，手动腾端口太啰嗦
+const MAX_PORT_TRIES = 20;
+let port = readPort();
+// loader 与安装页在请求时才取 origin，顺延后自动跟随
+let origin = `http://127.0.0.1:${port}`;
 const noOpen = process.argv.includes('--no-open');
 const noBuild = process.argv.includes('--no-build');
 
@@ -186,13 +189,7 @@ build?.on('exit', (code) => {
     }
 });
 
-server.on('error', (e) => {
-    console.error(`[${project.name}] 端口 ${port} 不可用：${e.message}（用 --port 或 US_DEV_PORT 换一个）`);
-    build?.kill();
-    process.exit(1);
-});
-
-server.listen(port, '127.0.0.1', async () => {
+async function onListening() {
     const ready = await waitForBundle();
     const installUrl = `${origin}/install.user.js`;
     console.log(`\n[${project.name}] 安装地址：${installUrl}`);
@@ -201,7 +198,29 @@ server.listen(port, '127.0.0.1', async () => {
     console.log(`[${project.name}] 首次安装后无需重装，改完代码刷新页面即可；严格 CSP 站点见安装页说明。\n`);
     if (noOpen) return;
     openInBrowser(installUrl);
+}
+
+let portTries = 0;
+
+// 不把回调传给 listen：失败重试时回调会累积，成功那次会被调用多次
+server.once('listening', onListening);
+
+server.on('error', (e) => {
+    if (e.code === 'EADDRINUSE' && portTries < MAX_PORT_TRIES) {
+        portTries += 1;
+        const busy = port;
+        port += 1;
+        origin = `http://127.0.0.1:${port}`;
+        console.log(`[${project.name}] 端口 ${busy} 已被占用，改用 ${port}`);
+        server.listen(port, '127.0.0.1');
+        return;
+    }
+    console.error(`[${project.name}] 端口 ${port} 不可用：${e.message}（已尝试 ${portTries + 1} 个端口，用 --port 或 US_DEV_PORT 指定）`);
+    build?.kill();
+    process.exit(1);
 });
+
+server.listen(port, '127.0.0.1');
 
 function shutdown() {
     stopping = true;

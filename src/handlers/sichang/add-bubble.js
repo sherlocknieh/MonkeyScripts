@@ -99,6 +99,8 @@ const MENU_CSS = `
 // 只约束 Markdown 里的图片（生成图排除官方 <a><img></a> 外壳），不影响原消息的图片。
 // 想改大小就调这里的 max-width / max-height。
 const MEDIA_STYLE_ID = 'sichang-add-media-style';
+const MEDIA_ROW_ATTR = 'data-sichang-media-row';
+const MEDIA_CELL_ATTR = 'data-sichang-media-cell';
 const MEDIA_CSS = `
 .chat-message-markdown img[src*="/api/chat/uploads/media?key="],
 .chat-message-markdown img[src*="/api/image/logs/"]:not(a img) {
@@ -110,24 +112,25 @@ const MEDIA_CSS = `
     margin: 8px;
     border-radius: 12px;
 }
-/* 两张以上正文图（每张各占一个 <p>）排成一行：图片段落等分并随宽度缩小，
-   其它块用 flex-basis 100% 独占一行，wrap 只发生在块之间，图片本身不换行。 */
-:is(.chat-message-markdown, .chat-message-markdown *):has(> p:has(> img:only-child) ~ p:has(> img:only-child)) {
+/* 同一块里两张以上正文图时（由 markMediaRows 打标记）排成一行：
+   图片段落等分当前行并随宽度缩小，其它块用 flex-basis 100% 独占一行，
+   wrap 只发生在块之间，图片本身不换行。单图不打标记，保持官方排版。 */
+[data-sichang-media-row] {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     column-gap: 8px;
 }
-:is(.chat-message-markdown, .chat-message-markdown *):has(> p:has(> img:only-child) ~ p:has(> img:only-child)) > * {
+[data-sichang-media-row] > * {
     flex: 0 0 100%;
     min-width: 0;
 }
-:is(.chat-message-markdown, .chat-message-markdown *):has(> p:has(> img:only-child) ~ p:has(> img:only-child)) > p:has(> img:only-child) {
+[data-sichang-media-row] > [data-sichang-media-cell] {
     flex: 1 1 0;
     max-width: 320px;
     margin: 0;
 }
-:is(.chat-message-markdown, .chat-message-markdown *):has(> p:has(> img:only-child) ~ p:has(> img:only-child)) > p:has(> img:only-child) > img {
+[data-sichang-media-row] > [data-sichang-media-cell] > img {
     display: block;
     width: 100%;
     height: auto;
@@ -282,6 +285,34 @@ export function createAddBubble() {
         document.head.appendChild(style);
     }
 
+    // 正文图各有自己的 <p>；只有同一块里出现两张以上时才接管排版，单图保持官方样式。
+    // 只写 data-* 属性，不动官方节点，流式重绘后由 MutationObserver 重新标记。
+    function markMediaRows() {
+        const containers = new Set();
+        for (const img of document.querySelectorAll('.chat-message-markdown p > img:only-child')) {
+            containers.add(img.parentElement?.parentElement);
+        }
+        for (const container of containers) {
+            if (!container) continue;
+            const cells = [...container.children].filter(cell => cell.tagName === 'P'
+                && cell.children.length === 1
+                && cell.firstElementChild.tagName === 'IMG');
+            if (cells.length > 1) {
+                container.setAttribute(MEDIA_ROW_ATTR, '');
+                for (const cell of cells) cell.setAttribute(MEDIA_CELL_ATTR, '');
+                continue;
+            }
+            container.removeAttribute(MEDIA_ROW_ATTR);
+            for (const cell of cells) cell.removeAttribute(MEDIA_CELL_ATTR);
+        }
+        // 消息重绘后旧容器可能已经没有图，清掉残留标记
+        for (const row of document.querySelectorAll(`[${MEDIA_ROW_ATTR}]`)) {
+            if (containers.has(row)) continue;
+            row.removeAttribute(MEDIA_ROW_ATTR);
+            for (const cell of row.querySelectorAll(`[${MEDIA_CELL_ATTR}]`)) cell.removeAttribute(MEDIA_CELL_ATTR);
+        }
+    }
+
     function closeMenu() {
         state.menu?.remove();
         state.menu = null;
@@ -388,6 +419,7 @@ export function createAddBubble() {
             state.timer = 0;
             ensureComposerButton();
             ensureMessageButtons();
+            markMediaRows();
             if (state.menu) {
                 if (state.anchor?.isConnected) positionMenu();
                 else closeMenu();
@@ -794,6 +826,7 @@ export function createAddBubble() {
     ensureMediaStyle();
     ensureComposerButton();
     ensureMessageButtons();
+    markMediaRows();
     // 用文档级委托而不是直接绑在按钮上：官方重绘可能换掉按钮节点，委托仍能收到点击。
     document.addEventListener('click', onAddClick, { capture: true });
     window.addEventListener('keydown', onMenuKeyDown, true);
@@ -815,6 +848,10 @@ export function createAddBubble() {
             closeMenu();
             document.getElementById(MENU_STYLE_ID)?.remove();
             document.getElementById(MEDIA_STYLE_ID)?.remove();
+            for (const row of document.querySelectorAll(`[${MEDIA_ROW_ATTR}]`)) {
+                row.removeAttribute(MEDIA_ROW_ATTR);
+                for (const cell of row.querySelectorAll(`[${MEDIA_CELL_ATTR}]`)) cell.removeAttribute(MEDIA_CELL_ATTR);
+            }
             state.observer?.disconnect();
             state.observer = null;
             unsubscribeSettled();

@@ -43,7 +43,7 @@
 - `dist/nsfw-tools.user.js`：构建产物，由构建脚本生成。
 - `.dev/`：开发构建相关代码。
   - `version.mjs`：版本号生成、比较与读写 `vite.config.js`（`YYYY.MM.DD.HHmm`，始终递增）。
-  - `dev.mjs`：本地调试服务（watch 构建 + 本地安装页 + loader）；`npm run dev` 与 `npm run dev:csp` 都指向它。构建注入 `US_DEV_BUNDLE=1`，脚本名变成 `server:NSFW Tools`。
+  - `dev.mjs`：本地调试服务（watch 构建 + 本地安装页 + loader）；`npm run dev` 与 `npm run dev:csp` 都指向它。构建注入 `US_DEV_BUNDLE=1`：脚本名与正式版相同，额外授予 loader 用的 `GM_xmlhttpRequest`，且不写更新地址。
   - `userscript.mjs`：自建 Vite 插件，按 lib 模式把入口打成单文件 IIFE，并生成 `==UserScript==` 元数据块（含自动补 `@grant`）；不依赖第三方 userscript 插件，不做 serve 注入。
   - `build.mjs`：构建入口，先升版本再跑 `vite build`，产物版本号不符则还原配置；`npm run build` 指向它。
   - `release.mjs`：发布（升版本 → 构建 → commit → tag → push）。

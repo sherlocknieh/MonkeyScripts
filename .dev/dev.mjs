@@ -7,7 +7,8 @@
  * 若站点 CSP 连 eval 也拦，loader 会报错，安装时内联的那份仍然生效——
  * 此时改用 Tampermonkey 的本地文件跟踪（导入 .dev/build/ 下的调试产物并保持编辑器打开）。
  *
- * 构建时注入 US_DEV_BUNDLE=1：脚本名加上 server: 前缀，和正式版共存。
+ * 构建时注入 US_DEV_BUNDLE=1：脚本名与正式版一致（安装后顶掉已装版本），
+ * 额外授予 loader 用的 GM_xmlhttpRequest，且不写更新地址。
  */
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
@@ -18,8 +19,6 @@ import project from '../project.config.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const bundlePath = path.join(root, '.dev', 'build', project.fileName);
-// 调试构建的 @name：readBundle 用它识别产物是不是 dev bundle
-const DEV_NAME = `server:${project.name}`;
 
 function readPort() {
     const flag = process.argv.indexOf('--port');
@@ -58,12 +57,7 @@ function startBuild() {
 }
 
 async function readBundle() {
-    const text = await readFile(bundlePath, 'utf8');
-    // 防止旧 build watch（没有 US_DEV_BUNDLE=1）留下的正式版产物被当成调试脚本安装
-    if (!new RegExp(`^// @name\\s+${DEV_NAME}\\s*$`, 'm').test(text)) {
-        throw new Error('bundle-not-dev');
-    }
-    return text;
+    return readFile(bundlePath, 'utf8');
 }
 
 function loaderSource() {
@@ -112,7 +106,7 @@ const installHtml = `<!DOCTYPE html>
   </head>
   <body>
     <h1>${project.name} 调试脚本</h1>
-    <p>点击安装 <a href="/install.user.js">install.user.js</a>（脚本名为 <code>server:${project.name}</code>，与正式版共存）。</p>
+    <p>点击安装 <a href="/install.user.js">install.user.js</a>（脚本名与正式版一致，安装后会顶掉已装的正式版）。</p>
     <p>安装后每次打开/刷新页面都会拉取最新构建产物；改完代码手动刷新即可。</p>
     <p>如果目标站点有严格 CSP 导致刷新后报 eval 错误，请改用 Tampermonkey 的本地文件跟踪：导入 <code>.dev/build/${project.fileName}</code> 并保持编辑器标签页打开。</p>
   </body>
@@ -170,12 +164,8 @@ const server = createServer(async (req, res) => {
         }
         res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
         res.end(installHtml);
-    } catch (error) {
+    } catch {
         res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
-        if (error?.message === 'bundle-not-dev') {
-            res.end(`当前产物不是调试构建（@name 不是 ${DEV_NAME}）。请先停掉旧的 vite build --watch / dev:csp，再重新运行 npm run dev:csp。`);
-            return;
-        }
         res.end(`构建产物还没生成（${bundlePath}），等 watch 构建完成后刷新本页。`);
     }
 });

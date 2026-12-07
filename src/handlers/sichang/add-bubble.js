@@ -113,8 +113,9 @@ const MEDIA_CSS = `
     border-radius: 12px;
 }
 /* 同一块里两张以上正文图时（由 markMediaRows 打标记）排成一行：
-   图片段落等分当前行并随宽度缩小，其它块用 flex-basis 100% 独占一行，
-   wrap 只发生在块之间，图片本身不换行。单图不打标记，保持官方排版。 */
+   宽度够时图片段落等分当前行并随宽度缩小；单格窄于 160px 时换行。
+   其它块用 flex-basis 100% 独占一行，wrap 只发生在块与块之间。
+   单图不打标记，保持官方排版。 */
 [data-sichang-media-row] {
     display: flex;
     flex-wrap: wrap;
@@ -127,6 +128,7 @@ const MEDIA_CSS = `
 }
 [data-sichang-media-row] > [data-sichang-media-cell] {
     flex: 1 1 0;
+    min-width: 160px;
     max-width: 320px;
     margin: 0;
 }
